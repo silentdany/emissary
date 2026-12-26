@@ -24,6 +24,13 @@ function Factions.AddQuests(id, items, quests)
   end
 end
 
+-- What it sells or gives at a standing, in its own file too (tools/rewards.lua).
+function Factions.AddRewards(id, sellers, rewards)
+  local faction = Factions.byId[id]
+  faction.sellers, faction.rewards = sellers, rewards
+  for _, reward in ipairs(rewards) do faction.items[reward.item] = faction.items[reward.item] or reward.name end
+end
+
 function Factions.Get(id)
   return Factions.byId[id]
 end

@@ -2,11 +2,13 @@
 local Stub = require("helpers.wow_stub")
 local People = require("helpers.people")
 
-local E = Stub.Pure("Domain/Standing.lua", "Domain/Factions.lua", "Domain/Quests.lua", "Data/Themes.lua", "Domain/Spillover.lua")
+local E = Stub.Pure("Domain/Standing.lua", "Domain/Factions.lua", "Domain/Quests.lua", "Data/Themes.lua", "Domain/Spillover.lua",
+  "Domain/Rewards.lua")
 dofile("Emissary/Data/Capitals.lua")
 dofile("Emissary/Data/Cartel.lua")
 dofile("Emissary/Data/Reputations.lua")
-for path in io.popen("ls Emissary/Data/Factions/*.lua"):lines() do dofile(path) end
+-- A list comes after its faction, as in the TOC.
+for _, file in ipairs(Stub.ReadToc("Emissary/Emissary.toc")) do if file:find("^Data/Factions/") then dofile("Emissary/" .. file) end end
 _G.GetLocale = function() return "enUS" end
 dofile("Emissary/Locales/enUS.lua")
 
@@ -72,6 +74,49 @@ describe("The data of", function()
       end
     end)
   end
+end)
+
+describe("The rewards of", function()
+  local RANKS = { [3000] = true, [9000] = true, [21000] = true, [42000] = true, [42999] = true }
+  local NOTES = { SELLER = true, RANK = true, UNSEEN = true }
+  for _, faction in ipairs(E.Factions.list) do
+    it(faction.key .. " are whole", function()
+      local seen, last, used = {}, 0, {}
+      for _, reward in ipairs(faction.rewards or {}) do
+        local where = faction.key .. " " .. reward.item
+        assert.is_nil(seen[reward.item], where .. ": twice")
+        seen[reward.item] = true
+        assert.is_true(#reward.name > 0, where)
+        assert.is_true(RANKS[reward.at] and reward.at >= last, where .. ": standing")
+        last = reward.at
+        assert.is_true((reward.level or 1) <= 60 and (reward.quality or 1) <= 5, where .. ": level or quality")
+        assert.is_true(not reward.note or NOTES[reward.note], where .. ": note")
+        assert.is_true(not reward.price or reward.price > 0 and reward.by ~= nil, where .. ": price")
+        -- Where it comes from, or the note that nobody knows.
+        assert.is_true((reward.by ~= nil or reward.quest ~= nil) ~= (reward.note == "UNSEEN"), where .. ": origin")
+        for _, id in ipairs(reward.by or {}) do
+          assert.is_truthy(faction.sellers[id], where .. ": seller")
+          used[id] = true
+        end
+        if reward.skill then assert.is_truthy(E.Locales.enUS["SKILL_" .. reward.skill[1]], where .. ": profession") end
+        for _, class in ipairs(reward.classes or {}) do assert.is_truthy(E.Rewards.KITS[class], where .. ": class") end
+      end
+      for id, seller in pairs(faction.sellers or {}) do
+        place(faction.key .. " " .. id, seller)
+        assert.is_true(used[id], "a seller of nothing: " .. id)
+      end
+    end)
+  end
+
+  it("a capital are its mounts, at the price of the page of the mount", function()
+    for _, id in ipairs({ 69, 72, 47, 54, 76, 81, 68, 530 }) do
+      local faction, price = E.Factions.Get(id), {}
+      for _, reward in ipairs(faction.rewards) do price[reward.item] = reward.mount and reward.price end
+      for _, cost in ipairs(faction.mount.costs) do
+        if cost.item then assert.are.equal(cost.price, price[cost.item], faction.key .. " " .. cost.item) end
+      end
+    end
+  end)
 end)
 
 describe("A level 60 who does everything", function()

@@ -151,6 +151,16 @@ function Safe.Count(item)
   return Safe.Number(C_Item and C_Item.GetItemCount, item, true) or 0
 end
 
+-- What an item is, in the words of the game: "Armor", "Leather", "INVTYPE_HAND",
+-- then its class and its subclass by number.
+function Safe.ItemKind(id)
+  if not (C_Item and C_Item.GetItemInfoInstant) then return nil end
+  local ok, _, kind, subkind, slot, _, class, subclass = pcall(C_Item.GetItemInfoInstant, id)
+  if not ok then return nil end
+  local V = Safe.Value
+  return V(kind), V(subkind), V(slot), V(class), V(subclass)
+end
+
 -- The rank of a talent of the Legacy tree, found by its spell. The tree is
 -- number 45 of the talent systems of the client.
 local LEGACY = 45

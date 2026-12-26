@@ -11,7 +11,7 @@ end
 
 before_each(function()
   E = Stub.Pure("Domain/Standing.lua", "Domain/Factions.lua", "Domain/Quests.lua", "Domain/Spillover.lua",
-    "Domain/Donations.lua", "Domain/Strategy.lua", "Domain/Mount.lua")
+    "Domain/Donations.lua", "Domain/Strategy.lua", "Domain/Mount.lua", "Domain/Rewards.lua")
   faction = People.Faction()
   E.Factions.Add(faction)
 end)
@@ -281,6 +281,51 @@ describe("A plan", function()
   it("stops once we are there", function()
     assert.are.equal(0, #build("CHEAP", { standings = { [People.ID] = 42000 } }).steps)
     assert.are.equal(1, #build("CHEAP", {}, 500).steps)
+  end)
+end)
+
+describe("The rewards", function()
+  local shop = { id = People.ID, mount = { natives = { 4 } }, sellers = { [1] = { name = "Ann", map = 1 }, [2] = { name = "Ben", map = 2 } }, rewards = {
+    { item = 1, name = "Boots", at = 3000, level = 28, armor = 2 },
+    { item = 2, name = "Greaves", at = 3000, level = 28, armor = 3 },
+    { item = 3, name = "Blade", at = 9000, level = 58, weapon = 7, by = { 1, 2 } },
+    { item = 4, name = "Blade", at = 9000, level = 48, weapon = 7 },
+    { item = 5, name = "Blade", at = 9000, level = 38, weapon = 7 },
+    { item = 6, name = "Pattern", at = 9000, skill = { 197, 250 } },
+    { item = 7, name = "Tabard", at = 42000 },
+    { item = 8, name = "Saber", at = 42000, mount = true },
+    { item = 9, name = "Idol", at = 42000, armor = 8 },
+    { item = 10, name = "Token", at = 42000, classes = { "MAGE" } },
+  } }
+  local function list(options, filter)
+    local out = {}
+    for _, line in ipairs((E.Rewards.List(shop, People.Character(options), filter))) do
+      out[#out + 1] = line.reward and tostring(line.reward.item) or ("[%d %d %d]"):format(line.at, line.missing, line.count)
+    end
+    return table.concat(out, " ")
+  end
+
+  it("come under the standing they ask for", function()
+    assert.are.equal("[3000 0 2] 1 2 [9000 5000 4] 3 4 5 6 [42000 38000 4] 7 8 9 10", list({ standings = { [People.ID] = 4000 } }, "ALL"))
+  end)
+
+  it("keep what the class wears, and the best one for the level", function()
+    assert.are.equal("[3000 3000 1] 1 [9000 9000 1] 4 [42000 42000 2] 7 8", list({ class = "ROGUE", level = 50 }, "MINE"))
+    assert.are.equal("[3000 3000 1] 2 [9000 9000 1] 5 [42000 42000 2] 7 8", list({ class = "WARRIOR", level = 20 }, "MINE"))
+    assert.are.equal("[3000 3000 1] 1 [42000 42000 3] 7 8 9", list({ class = "DRUID" }, "MINE"))
+    assert.are.equal("[9000 9000 2] 3 6 [42000 42000 3] 7 8 10", list({ class = "MAGE", skills = { [197] = 1 } }, "MINE"))
+  end)
+
+  it("ask nothing of the people of the mount", function()
+    assert.are.equal(0, E.Rewards.Asks(shop, shop.rewards[8], People.Character({ race = 4 })))
+    assert.are.equal(42000, E.Rewards.Asks(shop, shop.rewards[8], People.Character({ race = 1 })))
+    assert.are.equal(42000, E.Rewards.Asks(shop, shop.rewards[7], People.Character({ race = 4 })))
+  end)
+
+  it("send us to the seller of our map first", function()
+    assert.are.equal("Ben", E.Rewards.Sellers(shop, shop.rewards[3], People.Character({ map = 2 }))[1].name)
+    assert.are.equal("Ann", E.Rewards.Sellers(shop, shop.rewards[3], People.Character({ map = 3 }))[1].name)
+    assert.are.same({}, E.Rewards.Sellers(shop, shop.rewards[7], People.Character({})))
   end)
 end)
 

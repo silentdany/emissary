@@ -1,11 +1,14 @@
 -- Draws the window as a web page, from the fake client of the tests: a look at
 -- the layout and at texts that do not fit, without the game.
 --
---   lua5.1 tools/preview.lua [art folder] > preview.html
+--   lua5.1 tools/preview.lua [art folder] [catalogue] [locale] > preview.html
 --
 -- The art is Blizzard's and never committed: without the folder, plain colors.
 -- tools/preview_art.py fills it. Open the page through a local web server, or the
--- browser hides the tinted images.
+-- browser hides the tinted images. The catalogue is a folder with the tables
+-- Item, Items_enUS, Items_frFR (ItemSparse in each language) and
+-- ManifestInterfaceData of the client: it names the rewards and their icons.
+-- With a locale, that one alone: both may be drawn at the same time.
 package.path = "./?.lua;./spec/?.lua;" .. package.path
 local Stub = require("helpers.wow_stub")
 local People = require("helpers.people")
@@ -77,6 +80,74 @@ local ITEMS = { frFR = { [2592] = "Etoffe de laine", [4306] = "Etoffe de soie", 
   [18958] = "Noyau d'élémentaire d'eau", [20558] = "Marque d'honneur du goulet des Chanteguerres",
   [20559] = "Marque d'honneur du bassin d'Arathi", [20560] = "Marque d'honneur de la vallée d'Alterac",
 } }
+
+-- What the client says of the rewards, when we have its tables.
+local KINDS = {}
+local SLOTS = {
+  enUS = { [1] = "Head", [2] = "Neck", [3] = "Shoulder", [6] = "Waist", [7] = "Legs", [8] = "Feet", [9] = "Wrist", [10] = "Hands", [11] = "Finger",
+    [12] = "Trinket", [16] = "Back", [19] = "Tabard", [23] = "Held In Off-hand" },
+  frFR = { [1] = "Tête", [2] = "Cou", [3] = "Épaule", [6] = "Taille", [7] = "Jambes", [8] = "Pieds", [9] = "Poignets", [10] = "Mains", [11] = "Doigt",
+    [12] = "Bijou", [16] = "Dos", [19] = "Tabard", [23] = "Tenu(e) en main gauche" },
+}
+local WORDS_OF = {
+  enUS = { [2] = { [0] = "One-Handed Axes", "Two-Handed Axes", "Bows", "Guns", "One-Handed Maces", "Two-Handed Maces", "Polearms", "One-Handed Swords",
+    "Two-Handed Swords", [10] = "Staves", [13] = "Fist Weapons", [15] = "Daggers", [18] = "Crossbows", [19] = "Wands" },
+    [4] = { "Cloth", "Leather", "Mail", "Plate", [6] = "Shields" },
+    [9] = { "Leatherworking", "Tailoring", "Engineering", "Blacksmithing", "Cooking", "Alchemy", "First Aid", "Enchanting" } },
+  frFR = { [2] = { [0] = "Haches à une main", "Haches à deux mains", "Arcs", "Armes à feu", "Masses à une main", "Masses à deux mains", "Armes d'hast",
+    "Epées à une main", "Epées à deux mains", [10] = "Bâtons", [13] = "Armes de pugilat", [15] = "Dagues", [18] = "Arbalètes", [19] = "Baguettes" },
+    [4] = { "Tissu", "Cuir", "Mailles", "Plaques", [6] = "Boucliers" },
+    [9] = { "Travail du cuir", "Couture", "Ingénierie", "Forge", "Cuisine", "Alchimie", "Secourisme", "Enchantement" } },
+}
+
+-- id -> the fields of its line, for a table without quotes in what we read.
+local function rows(name, wanted, read)
+  local file = arg[2] and io.open(arg[2] .. "/" .. name .. ".csv")
+  if not file then return end
+  for line in file:lines() do
+    local id = tonumber(line:match("^(%d+),"))
+    if id and wanted[id] then read(id, line:gsub("\r$", "")) end
+  end
+  file:close()
+end
+
+local function learn()
+  local E = Stub.New({}):Load()
+  local wanted, pictures = {}, {}
+  for _, faction in ipairs(E.Factions.list) do
+    for _, reward in ipairs(faction.rewards or {}) do wanted[reward.item] = true end
+  end
+  rows("Item", wanted, function(id, line)
+    local class, sub, slot, icon = line:match("^%d+,(%d+),(%d+),%-?%d+,(%d+),%d+,%d+,%-?%d+,(%d+)")
+    KINDS[id], pictures[tonumber(icon)] = { tonumber(class), tonumber(sub), tonumber(slot), tonumber(icon) }, true
+  end)
+  local paths = {}
+  rows("ManifestInterfaceData", pictures, function(id, line)
+    local path, name = line:match("^%d+,([^,]+),(.+)%.%a+$")
+    paths[id] = path .. name
+  end)
+  for id, kind in pairs(KINDS) do ICONS[id] = ICONS[id] or paths[kind[4]] end
+  for _, locale in ipairs({ "enUS", "frFR" }) do
+    ITEMS[locale] = ITEMS[locale] or {}
+    rows("Items_" .. locale, wanted, function(id, line)
+      -- ID, Description, Display3, Display2, Display1, Display
+      local rest = line:gsub('^%d+,', "")
+      rest = rest:gsub('^"[^"]*"', ""):gsub("^[^,]*,,,,", "")
+      ITEMS[locale][id] = ITEMS[locale][id] or rest:match('^"(.-)"[,]') and rest:match('^"(.-)",'):gsub('""', '"') or rest:match("^([^,]+)")
+    end)
+  end
+end
+
+local function kinds(locale)
+  local out = {}
+  for id, kind in pairs(KINDS) do
+    local class, sub, slot = kind[1], kind[2], kind[3]
+    local name = slot == 16 and "INVTYPE_CLOAK" or "INVTYPE_" .. slot
+    _G[name] = SLOTS[locale][slot] or ""
+    out[id] = { "", (WORDS_OF[locale][class] or {})[sub] or "", name, class, sub }
+  end
+  return out
+end
 
 -- Where we start with those that do not start at 0, and what the game says of one.
 local STARTS = { [21] = 500, [2827] = 500, [92] = 2000, [93] = 2000, [87] = -6500, [2747] = -3400 }
@@ -196,6 +267,7 @@ local function crowd()
 end
 
 local function open(locale, options)
+  options.kinds = kinds(locale)
   options.locale, options.maps, options.icons, options.items = locale, MAPS[locale], ICONS, ITEMS[locale]
   local stub = Stub.New(options)
   local E = stub:Load(not options.real and function(addon) addon.Factions.Add(crowd()) end or nil)
@@ -207,7 +279,8 @@ local function open(locale, options)
   return stub, E
 end
 
-for _, locale in ipairs({ "frFR", "enUS" }) do
+learn()
+for _, locale in ipairs(arg[3] and { arg[3] } or { "frFR", "enUS" }) do
   local names = { [People.ID] = "Darnassus" }
   local stub, E = open(locale, { character = { faction = People.ID }, level = 34, map = 1, x = 0.5, y = 0.6, factions = names,
     standings = { [People.ID] = 12400, [69] = 12400, [72] = 9000 }, done = { [1] = true, [9] = true }, log = { [2] = true, [202] = true },
@@ -230,7 +303,7 @@ for _, locale in ipairs({ "frFR", "enUS" }) do
     standings = { [69] = 3100, [72] = 9000, [47] = 3100, [54] = 3100, [576] = -3650 }, bags = { [14047] = 143, [2592] = 60 },
     account = { prices = { [14047] = 850 } } })
   show(stub, E.Window.frame, locale .. " real quests")
-  for _, page in ipairs({ "GIFTS", "MOUNT", "PLAN" }) do
+  for _, page in ipairs({ "GIFTS", "MOUNT", "REWARDS", "PLAN" }) do
     E.Window.Open(page)
     show(stub, E.Window.frame, locale .. " real " .. page)
   end
@@ -238,7 +311,7 @@ for _, locale in ipairs({ "frFR", "enUS" }) do
     for _, id in ipairs(list) do
       EmissaryCharDB.faction = id
       local faction = E.Factions.Get(id)
-      for _, page in ipairs({ "FACTIONS", "QUESTS", "PLAN", "GIFTS", "MOUNT" }) do
+      for _, page in ipairs({ "FACTIONS", "QUESTS", "PLAN", "REWARDS", "GIFTS", "MOUNT" }) do
         if page ~= "GIFTS" and page ~= "MOUNT" or page == "GIFTS" and faction.donations or page == "MOUNT" and faction.mount then
           E.Window.page = page
           E.Window.Rebuild()
@@ -256,6 +329,23 @@ for _, locale in ipairs({ "frFR", "enUS" }) do
   stub, E = open(locale, { real = true, side = "Horde", race = 2, level = 60, map = 1454, x = 0.5, y = 0.6, money = 3000000, factions = names,
     spells = { [33388] = true }, standings = { [76] = 4000, [81] = 3100, [68] = 500, [530] = 3100 }, bags = { [14047] = 143, [2592] = 60 } })
   capitals({ 76, 81, 68, 530, 529 })
+  -- The rewards in every way: all of them, and those of a class.
+  for _, look in ipairs({ { 529, "PRIEST", 60, 9500, 1423 }, { 2799, "WARRIOR", 52, 3400, 1413 }, { 509, "ROGUE", 44, 9200, 1417 },
+    { 730, "HUNTER", 60, 21500, 1416 }, { 2819, "MAGE", 60, 0, 1452 }, { 576, "DRUID", 60, 3650, 1448 }, { 59, "PALADIN", 60, 9000, 1428 } }) do
+    stub, E = open(locale, { real = true, class = look[2], level = look[3], map = look[5], x = 0.5, y = 0.6, factions = names,
+      standings = { [look[1]] = look[4] } })
+    EmissaryCharDB.faction, E.Window.page = look[1], "REWARDS"
+    E.Window.Rebuild()
+    show(stub, E.Window.frame, ("%s %s rewards mine"):format(locale, E.Factions.Get(look[1]).key))
+    stub:Click(E.RewardPage.filters.ALL)
+    for _, line in ipairs(E.RewardPage.lines) do -- the longest note, and what is far down
+      if line.reward and line.reward.at >= 9000 then E.RewardPage.Show(line.reward) break end
+    end
+    show(stub, E.Window.frame, ("%s %s rewards all"):format(locale, E.Factions.Get(look[1]).key))
+    E.RewardPage.list.Scroll(-99)
+    E.RewardPage.Show(E.RewardPage.lines[#E.RewardPage.lines].reward)
+    show(stub, E.Window.frame, ("%s %s rewards end"):format(locale, E.Factions.Get(look[1]).key))
+  end
   -- The others, of both sides: only what changes from one to the next.
   for _, id in ipairs({ 21, 2827, 609, 59, 809, 909, 349, 92, 93, 749, 471, 87, 730, 729, 890, 889, 509, 510, 2740, 2747, 2758, 2765,
     2778, 2779, 2782, 2787, 2586, 2587, 2798, 2799, 2819, 2826, 630 }) do

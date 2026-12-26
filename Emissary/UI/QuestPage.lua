@@ -107,7 +107,7 @@ local function reason(faction, quest, status, c)
   if status == "LATER" then return L.STATUS_LATER:format(quest.min) end
   if status == "LOCKED" then
     if not E.Quests.Skilled(quest, c) then
-      return L.STATUS_SKILL:format(E.Safe.SkillName(quest.skill[1]) or L["SKILL_" .. quest.skill[1]], quest.skill[2])
+      return L.STATUS_SKILL:format(E.Names.Skill(quest.skill[1]), quest.skill[2])
     end
     for _, id in ipairs(E.Quests.Before(quest)) do
       local before = faction.quests[id]
@@ -115,10 +115,7 @@ local function reason(faction, quest, status, c)
     end
     if not E.Quests.Welcome(quest, c) then
       local id, points = quest.standing[1], quest.standing[2]
-      local level, into = E.Standing.Of(points)
-      local name = E.Names.Level(level)
-      if into > 0 then name = L.LEVEL_AND:format(name, E.Names.Number(into)) end
-      return L.STATUS_STANDING:format(name, E.Safe.FactionName(id) or E.Reputations[id])
+      return L.STATUS_STANDING:format(E.Names.Standing(points), E.Safe.FactionName(id) or E.Reputations[id])
     end
     return L.STATUS_LOCKED_SOON
   end

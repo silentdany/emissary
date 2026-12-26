@@ -36,6 +36,6 @@ files["tests"] = {
   read_globals = {
     "GetServerTime", "GetTime", "GetBuildInfo", "debugstack", "debugprofilestop", "IsInInstance", "IsInGroup", "UnitIsDead", "UnitIsDeadOrGhost",
     "C_GossipInfo", "C_MerchantFrame", "C_Spell", "GetNumTrainerServices", "GetTrainerServiceInfo", "GetTrainerServiceCost",
-    "GetMerchantNumItems", "GetMerchantItemID",
+    "GetMerchantNumItems", "GetMerchantItemID", "C_TooltipInfo",
   },
 }

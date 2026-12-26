@@ -250,6 +250,47 @@ describe("The probe", function()
     assert.are.equal("NO", (answer("Price of the animals"))) -- no discount given: we are wrong
   end)
 
+  it("compares what a seller of rewards sells with our lists", function()
+    start({ standings = { [529] = 9000 }, factions = { [529] = "Argent Dawn" } })
+    local dawn = E.Factions.Get(529)
+    set("ITEM_REQ_REPUTATION", "Requires %s - %s")
+    set("UnitGUID", function(unit) return unit == "npc" and "Creature-0-1-1-1-10857-0000000000" or nil end)
+    set("UnitName", function() return "Seller" end)
+    stub.goods, stub.asks = {}, {}
+    for _, reward in ipairs(dawn.rewards) do
+      if reward.by and reward.by[#reward.by - 1] == 10857 then
+        stub.goods[#stub.goods + 1] = { reward.item, reward.price and reward.price * 0.9, reward.stack or 1 }
+        stub.asks[#stub.goods] = "Requires Argent Dawn - " .. E.Names.Standing(reward.at)
+      end
+    end
+    set("C_MerchantFrame", { GetItemInfo = function(i) return { price = stub.goods[i][2], stackCount = stub.goods[i][3] } end })
+    set("C_TooltipInfo", { GetMerchantItem = function(i) return { lines = { { leftText = "An item" }, { leftText = stub.asks[i] } } } end })
+    stub:Fire("MERCHANT_SHOW")
+    stub:Advance(2)
+    noProbeError()
+    assert.are.equal("YES", (answer("Rewards sold where our lists say")))
+    assert.are.equal("YES", (answer("Standing of the rewards")))
+    assert.are.equal("YES", (answer("Price of the rewards")))
+    assert.are.equal("NOT SEEN", (answer("Rewards that our lists do not hold")))
+    -- Another seller, whom nobody knows.
+    set("UnitGUID", function(unit) return unit == "npc" and "Creature-0-1-1-1-4242-0000000000" or nil end)
+    stub.goods, stub.asks = { { 5, 100, 1 }, { 6, 100, 1 } }, { "Requires Argent Dawn - Exalted", "Nothing" }
+    stub:Fire("MERCHANT_SHOW")
+    stub:Advance(2)
+    local known, detail = answer("Rewards that our lists do not hold")
+    assert.are.equal("1", known)
+    assert.are.equal("5 (seller 4242, faction 529, 42000 points, 100 copper for 1)", detail)
+    -- A mistake of ours is told.
+    set("UnitGUID", function(unit) return unit == "npc" and "Creature-0-1-1-1-11536-0000000000" or nil end)
+    stub.goods, stub.asks = { { 13482, 15000, 1 }, { 19216, 22000, 1 }, { 19203, 1, 1 } }, { "Requires Argent Dawn - Friendly" }
+    stub:Fire("MERCHANT_SHOW")
+    stub:Advance(2)
+    noProbeError()
+    assert.are.equal("MIXED", (answer("Rewards sold where our lists say")))
+    assert.is_truthy(select(2, answer("Standing of the rewards")):find("13482 asks for 3000, we say 9000", 1, true))
+    assert.is_truthy(select(2, answer("Price of the rewards")):find("seller 11536: 19203 costs 1 for 1, we say 22000 for 1", 1, true))
+  end)
+
   it("tells what a valor token is worth", function()
     start({ standings = { [529] = 200 } })
     stub.bags[12844] = 3

@@ -6,8 +6,8 @@ the terms of the GNU General Public License as published by the Free Software
 Foundation, version 3. It comes WITHOUT ANY WARRANTY. The full text is in
 LICENSE.txt.
 
-Quest lists (Data/Factions/*Quests.lua)
----------------------------------------
+Quest lists and rewards (Data/Factions/*Quests.lua, *Rewards.lua)
+-----------------------------------------------------------------
 
     Data from ForeverDB.net (https://foreverdb.net)
 
@@ -17,7 +17,8 @@ Copyright (C) 2026 ForeverDB.net, GPL-3.0 with an attribution term (section
 link, where the work lists its sources.
 
 Changes made by Emissary: only the quests of one faction and the steps that
-lead to them, another layout, and points at the rate of WoW: Forever.
+lead to them, another layout, and points at the rate of WoW: Forever. For the rewards: only
+the items of one faction, beside what the client of the game says of them.
 
 ForeverDB's data build on:
 - CMaNGOS classic-db (https://github.com/cmangos/classic-db), Copyright (C) the
@@ -31,7 +32,9 @@ The three quests of the Wintersaber Trainers
 they come straight from CMaNGOS classic-db, same licence. So do the camps of
 the creatures we hunt and the points they pay (Timbermaw, CenarionCircle,
 Gelkis, Magram, Hydraxian, Wildhammer and Bloodsail.lua), the repeated quests
-6642, 7942 and 8319, and the highest level of the quests of the battlegrounds.
+6642, 7942 and 8319, the highest level of the quests of the battlegrounds, the
+standings of the rewards of Alterac Valley and of the mantles of the Argent
+Dawn, what Lokhtos Darkbargainer sells, and the rewards given by a quest.
 
 World of Warcraft is a trademark of Blizzard Entertainment, Inc. Emissary is not
 affiliated with or endorsed by Blizzard Entertainment.

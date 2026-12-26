@@ -15,9 +15,34 @@ local TABS = {
   { "FACTIONS", "Interface\\Icons\\Achievement_Reputation_01" }, -- when there is a choice
   { "QUESTS", "Interface\\Icons\\INV_Misc_Book_08" },
   { "PLAN", "Interface\\Icons\\INV_Misc_Map_01" },
+  { "REWARDS", "Interface\\Icons\\INV_Box_02" }, -- when we know some
   { "GIFTS", "Interface\\Icons\\INV_Fabric_PurpleFire_01" }, -- when it takes some
   { "MOUNT" }, -- the animal of the faction, when it has one
 }
+
+-- The tabs share the width of the window. When there are many, those with a long
+-- name take more of it.
+local WIDEST, GAP, AROUND = 146, 4, 49 -- the icon and the edges, around the name
+
+local function tabsOf(frame, faction)
+  local out, ruler, free = {}, Theme.Text(frame, "GameFontNormal", 0, 0, 300, 14), Window.INNER + GAP
+  ruler:Hide()
+  for _, tab in ipairs(TABS) do
+    local id, icon = tab[1], tab[2]
+    if id == "FACTIONS" and #E.Factions.For(E.Character.Read().side) < 2 then icon = nil end
+    if id == "REWARDS" and not E.Rewards.Has(faction) then icon = nil end
+    if id == "MOUNT" then icon = faction.mount and faction.mount.icon end
+    if id == "GIFTS" then icon = faction.donations and (faction.donations.icon or icon) end
+    if icon then
+      ruler:SetText(L["TAB_" .. id])
+      out[#out + 1] = { id = id, icon = icon, width = math.ceil(ruler:GetStringWidth()) + AROUND }
+      free = free - out[#out].width - GAP
+    end
+  end
+  local even = #out * (WIDEST + GAP) <= Window.INNER + GAP
+  for _, tab in ipairs(out) do tab.width = even and WIDEST or tab.width + math.floor(free / #out) end
+  return out
+end
 
 local function pickTarget(level)
   EmissaryCharDB.target = level.from
@@ -48,21 +73,16 @@ local function build(faction)
   header(frame, theme)
   Theme.Close(frame, Window.WIDTH - 41, 15)
   frame.tabs, frame.views = {}, {}
-  local x = 26
-  for _, tab in ipairs(TABS) do
-    local id, icon = tab[1], tab[2]
-    if id == "FACTIONS" and #E.Factions.For(E.Character.Read().side) < 2 then icon = nil end
-    if id == "MOUNT" then icon = faction.mount and faction.mount.icon end
-    if id == "GIFTS" then icon = faction.donations and (faction.donations.icon or icon) end
-    if icon then
-      frame.tabs[id] = Theme.Tab(frame, x, Window.HEIGHT - 2, 146, icon, L["TAB_" .. id], function() Window.Open(id) end)
-      local view = CreateFrame("Frame", nil, frame)
-      view:SetPoint("TOPLEFT", frame, "TOPLEFT", Window.LEFT, -Window.TOP)
-      view:SetSize(Window.INNER, Window.ROOM)
-      view:Hide()
-      frame.views[id] = view
-      x = x + 150
-    end
+  local x = Window.LEFT
+  for _, tab in ipairs(tabsOf(frame, faction)) do
+    local id = tab.id
+    frame.tabs[id] = Theme.Tab(frame, x, Window.HEIGHT - 2, tab.width, tab.icon, L["TAB_" .. id], function() Window.Open(id) end)
+    x = x + tab.width + GAP
+    local view = CreateFrame("Frame", nil, frame)
+    view:SetPoint("TOPLEFT", frame, "TOPLEFT", Window.LEFT, -Window.TOP)
+    view:SetSize(Window.INNER, Window.ROOM)
+    view:Hide()
+    frame.views[id] = view
   end
   frame:SetScript("OnHide", function() Theme.Sound(SOUNDKIT.IG_QUEST_LOG_CLOSE) end)
   return frame

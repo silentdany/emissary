@@ -35,6 +35,40 @@ function Names.ItemIcon(id)
   return Safe.Read(C_Item and C_Item.GetItemIconByID, id)
 end
 
+-- The color of its quality, a little lighter than in the bags: the blue and the
+-- purple of the game are hard to read on our rows. The data do not know every quality.
+local LIGHT = 0.3
+
+function Names.ItemColor(reward)
+  local quality = reward.quality or Safe.Number(C_Item and C_Item.GetItemQualityByID, reward.item)
+  local r, g, b = Safe.Read(quality and C_Item and C_Item.GetItemQualityColor, quality)
+  if type(r) ~= "number" then return nil end
+  return { r + (1 - r) * LIGHT, g + (1 - g) * LIGHT, b + (1 - b) * LIGHT }
+end
+
+-- What it is, in the words of the game: { "Leather", "Hands" }, { "Dagger" },
+-- { "Finger" }, { "Tailoring" } for a pattern.
+local ARMOR = 4
+local CLOTH_ON_ALL = { INVTYPE_CLOAK = true }
+
+function Names.ItemKind(id)
+  local kind, subkind, slot, class, subclass = Safe.ItemKind(id)
+  local out = {}
+  if class == ARMOR then
+    if subclass ~= 0 and not CLOTH_ON_ALL[slot] then out[1] = subkind end
+    local where = type(slot) == "string" and slot ~= "" and _G[slot]
+    if type(where) == "string" and where ~= "" and where ~= out[1] then out[#out + 1] = where end
+  elseif type(subkind) == "string" and subkind ~= "" then
+    out[1] = subkind
+  end
+  if #out == 0 and type(kind) == "string" and kind ~= "" then out[1] = kind end
+  return out
+end
+
+function Names.Skill(line)
+  return Safe.SkillName(line) or L["SKILL_" .. line]
+end
+
 function Names.Map(map)
   local info = map and map > 0 and Safe.Read(C_Map and C_Map.GetMapInfo, map)
   return type(info) == "table" and info.name or L.ELSEWHERE
@@ -57,6 +91,13 @@ end
 function Names.Level(level)
   local word = _G["FACTION_STANDING_LABEL" .. level.id]
   return type(word) == "string" and word or L["LEVEL_" .. level.key]
+end
+
+-- The standing at so many points: "Honored", or "Exalted and 999".
+function Names.Standing(points)
+  local level, into = E.Standing.Of(points)
+  local name = Names.Level(level)
+  return into > 0 and L.LEVEL_AND:format(name, Names.Number(into)) or name
 end
 
 -- 36.6, as the maps of the game and of the guides write it.

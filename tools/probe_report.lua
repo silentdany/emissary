@@ -103,6 +103,31 @@ local function shownPrice(d)
     tostring(d.listed), tostring(d.standing), tostring(d.bartering or 0))
 end
 
+-- The prices of a seller that we do not have right. A discount is the same on
+-- all it sells: only what differs from the others is wrong.
+local function priced(d)
+  local shares, common, out = {}, nil, {}
+  local function share(sale)
+    if type(sale[1]) ~= "number" or not sale[2] or sale[3] ~= sale[4] then return nil end
+    return math.floor(sale[1] / sale[2] * 100 + 0.5)
+  end
+  for _, item in ipairs(sorted(d.prices)) do
+    local part = share(d.prices[item])
+    if part and part <= 100 then
+      shares[part] = (shares[part] or 0) + 1
+      if not common or shares[part] > shares[common] then common = part end
+    end
+  end
+  for _, item in ipairs(sorted(d.prices)) do
+    local sale = d.prices[item]
+    local free = not sale[2] and (sale[1] or 0) == 0 -- not paid in coins, and we say no price
+    if share(sale) ~= common and not free then
+      out[#out + 1] = ("%d costs %s for %s, we say %s for %s"):format(item, tostring(sale[1]), tostring(sale[3]), tostring(sale[2]), tostring(sale[4]))
+    end
+  end
+  return out
+end
+
 local function readable(event)
   return rate(function(d, row)
     if d.event ~= event then return nil end
@@ -203,6 +228,32 @@ local QUESTIONS = {
     local out = {}
     for _, row in ipairs(rows) do
       if not next(row.data.listed or {}) then out[#out + 1] = tostring(row.data.creature) .. ": " .. points(row.data.moved) end
+    end
+    return #out == 0 and "NOT SEEN" or tostring(#out), table.concat(out, "; ")
+  end },
+  { "E15", "Rewards sold where our lists say", rate(function(d)
+    if not d.faction then return nil end
+    return #d.missing == 0 end, function(d) return ("seller %d lacks %s"):format(d.npc, table.concat(d.missing, " ")) end) },
+  { "E15", "Standing of the rewards", rate(function(d)
+    if d.checked == 0 then return nil end
+    return next(d.ranks) == nil end, function(d)
+    local out = {}
+    for _, item in ipairs(sorted(d.ranks)) do
+      out[#out + 1] = ("%d asks for %s, we say %s"):format(item, tostring(d.ranks[item][1]), tostring(d.ranks[item][2]))
+    end
+    return ("seller %d: %s"):format(d.npc, table.concat(out, ", ")) end) },
+  { "E15", "Price of the rewards", rate(function(d)
+    if d.checked == 0 then return nil end
+    return #priced(d) == 0 end, function(d) return ("seller %d: %s"):format(d.npc, table.concat(priced(d), ", ")) end) },
+  { "E15", "Rewards that our lists do not hold", function(rows)
+    local out = {}
+    for _, row in ipairs(rows) do
+      local d = row.data
+      for _, item in ipairs(sorted(d.extra)) do
+        local sale = d.extra[item]
+        out[#out + 1] = ("%d (seller %d, faction %s, %s points, %s copper for %s)"):format(item, d.npc, tostring(sale.faction), tostring(sale.at),
+          tostring(sale.price), tostring(sale.stack))
+      end
     end
     return #out == 0 and "NOT SEEN" or tostring(#out), table.concat(out, "; ")
   end },

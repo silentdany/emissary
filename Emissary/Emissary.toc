@@ -6,7 +6,7 @@
 ## Category: Quests
 ## Category-frFR: Quêtes
 ## Author: silentdany
-## Version: 0.4.0
+## Version: 0.5.0
 ## X-License: GPL-3.0
 ## X-Credits: Data from ForeverDB.net (https://foreverdb.net)
 ## SavedVariables: EmissaryDB
@@ -31,6 +31,7 @@ Domain/Rounds.lua
 Domain/Hunt.lua
 Domain/Strategy.lua
 Domain/Mount.lua
+Domain/Rewards.lua
 
 Data/Themes.lua
 Data/Capitals.lua
@@ -38,39 +39,57 @@ Data/Cartel.lua
 Data/Reputations.lua
 Data/Factions/Darnassus.lua
 Data/Factions/DarnassusQuests.lua
+Data/Factions/DarnassusRewards.lua
 Data/Factions/Stormwind.lua
 Data/Factions/StormwindQuests.lua
+Data/Factions/StormwindRewards.lua
 Data/Factions/Ironforge.lua
 Data/Factions/IronforgeQuests.lua
+Data/Factions/IronforgeRewards.lua
 Data/Factions/Gnomeregan.lua
 Data/Factions/GnomereganQuests.lua
+Data/Factions/GnomereganRewards.lua
 Data/Factions/Orgrimmar.lua
 Data/Factions/OrgrimmarQuests.lua
+Data/Factions/OrgrimmarRewards.lua
 Data/Factions/ThunderBluff.lua
 Data/Factions/ThunderBluffQuests.lua
+Data/Factions/ThunderBluffRewards.lua
 Data/Factions/Undercity.lua
 Data/Factions/UndercityQuests.lua
+Data/Factions/UndercityRewards.lua
 Data/Factions/Darkspear.lua
 Data/Factions/DarkspearQuests.lua
+Data/Factions/DarkspearRewards.lua
 Data/Factions/ArgentDawn.lua
 Data/Factions/ArgentDawnQuests.lua
+Data/Factions/ArgentDawnRewards.lua
 Data/Factions/WintersaberTrainers.lua
+Data/Factions/WintersaberTrainersRewards.lua
 Data/Factions/Timbermaw.lua
 Data/Factions/TimbermawQuests.lua
+Data/Factions/TimbermawRewards.lua
 Data/Factions/BootyBay.lua
 Data/Factions/BootyBayQuests.lua
+Data/Factions/BootyBayRewards.lua
 Data/Factions/Ratchet.lua
 Data/Factions/RatchetQuests.lua
+Data/Factions/RatchetRewards.lua
 Data/Factions/Gadgetzan.lua
 Data/Factions/GadgetzanQuests.lua
+Data/Factions/GadgetzanRewards.lua
 Data/Factions/Everlook.lua
 Data/Factions/EverlookQuests.lua
+Data/Factions/EverlookRewards.lua
 Data/Factions/Powderfuse.lua
 Data/Factions/PowderfuseQuests.lua
+Data/Factions/PowderfuseRewards.lua
 Data/Factions/CenarionCircle.lua
 Data/Factions/CenarionCircleQuests.lua
+Data/Factions/CenarionCircleRewards.lua
 Data/Factions/ThoriumBrotherhood.lua
 Data/Factions/ThoriumBrotherhoodQuests.lua
+Data/Factions/ThoriumBrotherhoodRewards.lua
 Data/Factions/Shendralar.lua
 Data/Factions/ShendralarQuests.lua
 Data/Factions/Darkmoon.lua
@@ -88,30 +107,45 @@ Data/Factions/Bloodsail.lua
 Data/Factions/BloodsailQuests.lua
 Data/Factions/Stormpike.lua
 Data/Factions/StormpikeQuests.lua
+Data/Factions/StormpikeRewards.lua
 Data/Factions/Frostwolf.lua
 Data/Factions/FrostwolfQuests.lua
+Data/Factions/FrostwolfRewards.lua
 Data/Factions/Silverwing.lua
 Data/Factions/SilverwingQuests.lua
+Data/Factions/SilverwingRewards.lua
 Data/Factions/Warsong.lua
 Data/Factions/WarsongQuests.lua
+Data/Factions/WarsongRewards.lua
 Data/Factions/Arathor.lua
 Data/Factions/ArathorQuests.lua
+Data/Factions/ArathorRewards.lua
 Data/Factions/Defilers.lua
 Data/Factions/DefilersQuests.lua
+Data/Factions/DefilersRewards.lua
 Data/Factions/KirinTor.lua
+Data/Factions/KirinTorRewards.lua
 Data/Factions/HighOrder.lua
 Data/Factions/BrotherhoodOfTheHorse.lua
 Data/Factions/CommerceAuthority.lua
+Data/Factions/CommerceAuthorityRewards.lua
 Data/Factions/Theramore.lua
+Data/Factions/TheramoreRewards.lua
 Data/Factions/Windshapers.lua
 Data/Factions/Bolderok.lua
 Data/Factions/EarthenRing.lua
+Data/Factions/EarthenRingRewards.lua
 Data/Factions/DurotarSupply.lua
+Data/Factions/DurotarSupplyRewards.lua
 Data/Factions/DarkspearRaiders.lua
+Data/Factions/DarkspearRaidersRewards.lua
 Data/Factions/Barkskin.lua
 Data/Factions/GuardiansOfHyjal.lua
+Data/Factions/GuardiansOfHyjalRewards.lua
 Data/Factions/Nightclaw.lua
+Data/Factions/NightclawRewards.lua
 Data/Factions/Watchers.lua
+Data/Factions/WatchersRewards.lua
 Data/Factions/Ravasaur.lua
 
 Core/Character.lua
@@ -127,6 +161,7 @@ UI/Theme.lua
 UI/Window.lua
 UI/FactionPage.lua
 UI/QuestPage.lua
+UI/RewardPage.lua
 UI/PlanPage.lua
 UI/DonationPage.lua
 UI/MountPage.lua

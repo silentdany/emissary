@@ -128,6 +128,9 @@ local function newFrame(stub, kind, parent)
   end })
 end
 
+-- The colors of the game: gray, white, green, blue, purple.
+Stub.QUALITIES = { [0] = { 0.62, 0.62, 0.62 }, { 1, 1, 1 }, { 0.12, 1, 0 }, { 0, 0.44, 0.87 }, { 0.64, 0.21, 0.93 } }
+
 -- Installs a fresh client in the global table. `options` describe the character:
 --   level, race, class, side, locale, map, x, y, money
 --   done, log, ready, spells   sets: { [id] = true }
@@ -148,6 +151,7 @@ function Stub.New(options)
   G.GameTooltip.SetText = function(_, text) stub.tooltip = { text } end
   G.GameTooltip.AddLine = function(_, text) table.insert(stub.tooltip, text) end
   G.GameTooltip.AddDoubleLine = function(_, left, right) table.insert(stub.tooltip, left .. " | " .. right) end
+  G.GameTooltip.SetItemByID = function(_, id) stub.tooltip = { id } end
   G.CreateFrame = function(kind, _, parent) return newFrame(stub, kind, parent) end
   G.GetCursorPosition = function() return 0, 0 end
   G.SOUNDKIT = setmetatable({}, { __index = function(_, key) return key end })
@@ -198,6 +202,13 @@ function Stub.New(options)
     GetItemCount = function(id, bank) return bank and stub.bags[id] or 0 end,
     GetItemIconByID = function(id) return (options.icons or {})[id] end,
     GetItemNameByID = function(id) return (options.items or {})[id] end,
+    -- options.kinds: { [id] = { type, subtype, slot, class, subclass } }
+    GetItemInfoInstant = function(id)
+      local kind = (options.kinds or {})[id]
+      if kind then return id, kind[1], kind[2], kind[3], 1, kind[4], kind[5] end
+    end,
+    GetItemQualityByID = function(id) return (options.qualities or {})[id] end,
+    GetItemQualityColor = function(quality) return unpack(Stub.QUALITIES[quality]) end,
     RequestLoadItemDataByID = function() end,
   }
   -- The Legacy tree: one node by talent, numbered by its spell.

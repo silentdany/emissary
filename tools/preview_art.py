@@ -6,6 +6,8 @@ the repository: they are Blizzard's.
     pip install pillow
     python3 tools/preview_art.py <art folder> [build]
     lua5.1 tools/preview.lua <art folder> > <art folder>/preview.html
+
+Run it again once the pages are there: the icons of the rewards come from them.
 """
 import csv, functools, io, pathlib, re, struct, sys, threading, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -75,6 +77,10 @@ def wanted():
     text = sorted((ROOT / "spec/data").glob("client_*.lua"))[-1].read_text(encoding="utf-8")
     names = re.findall(r'\["((?:atlas:|Interface)[^"]+)"\] = "image"', text)
     names += re.findall(r'"(Interface[^"]+)"', (ROOT / "tools/preview.lua").read_text(encoding="utf-8"))
+    icons = {n.rsplit("\\", 1)[-1]: n for n in files() if n.startswith("interface\\icons\\")}
+    for page in FOLDER.glob("preview*.html"):
+        shown = set(re.findall(r"/art/([^'/]+)\.png", page.read_text(encoding="utf-8")))
+        names += [icons[n] for n in shown if n in icons and not (FOLDER / "art" / (n + ".png")).exists()]
     return sorted({n.replace("\\\\", "\\") for n in names})
 
 

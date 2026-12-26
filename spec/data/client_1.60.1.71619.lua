@@ -176,6 +176,7 @@ return {
     ["Interface\\Icons\\Achievement_Zone_Winterspring"] = "image",
     ["Interface\\Icons\\INV_10_Misc_WinterpeltFurbolg_Totem"] = "image",
     ["Interface\\Icons\\INV_BannerPVP_02"] = "image",
+    ["Interface\\Icons\\INV_Box_02"] = "image",
     ["Interface\\Icons\\INV_Box_03"] = "image",
     ["Interface\\Icons\\INV_Crate_01"] = "image",
     ["Interface\\Icons\\INV_Crate_03"] = "image",
@@ -196,6 +197,7 @@ return {
     ["Interface\\Icons\\INV_Misc_Head_Centaur_01"] = "image",
     ["Interface\\Icons\\INV_Misc_Head_Troll_01"] = "image",
     ["Interface\\Icons\\INV_Misc_Map_01"] = "image",
+    ["Interface\\Icons\\INV_Misc_QuestionMark"] = "image",
     ["Interface\\Icons\\INV_Misc_Rune_07"] = "image",
     ["Interface\\Icons\\INV_Misc_Ticket_Darkmoon_01"] = "image",
     ["Interface\\Icons\\INV_Ore_Mithril_01"] = "image",
@@ -397,12 +399,45 @@ return {
         [1] = "icon?",
       },
     },
+    ["C_Item.GetItemInfoInstant"] = {
+      ["args"] = {
+        [1] = "itemInfo",
+      },
+      ["returns"] = {
+        [1] = "itemID",
+        [2] = "itemType",
+        [3] = "itemSubType",
+        [4] = "itemEquipLoc",
+        [5] = "icon",
+        [6] = "classID",
+        [7] = "subClassID",
+      },
+    },
     ["C_Item.GetItemNameByID"] = {
       ["args"] = {
         [1] = "itemInfo",
       },
       ["returns"] = {
         [1] = "itemName?",
+      },
+    },
+    ["C_Item.GetItemQualityByID"] = {
+      ["args"] = {
+        [1] = "itemInfo",
+      },
+      ["returns"] = {
+        [1] = "itemQuality?",
+      },
+    },
+    ["C_Item.GetItemQualityColor"] = {
+      ["args"] = {
+        [1] = "quality",
+      },
+      ["returns"] = {
+        [1] = "colorRGBR",
+        [2] = "colorRGBG",
+        [3] = "colorRGBB",
+        [4] = "qualityString",
       },
     },
     ["C_Item.RequestLoadItemDataByID"] = {
@@ -588,6 +623,14 @@ return {
       },
       ["returns"] = {
         [1] = "cbObject",
+      },
+    },
+    ["C_TooltipInfo.GetMerchantItem"] = {
+      ["args"] = {
+        [1] = "slot",
+      },
+      ["returns"] = {
+        [1] = "data",
       },
     },
     ["C_TradeSkillUI.GetTradeSkillDisplayName"] = {

@@ -33,35 +33,37 @@ describe("The window", function()
     assert.is_false(E.Window.frame:IsShown())
   end)
 
-  it("draws every page for every filter, plan and mount, in both languages", function()
-    start()
-    local all, first = {}, { [69] = true, [72] = true, [47] = true, [54] = true, [529] = true, [589] = true, [576] = true,
-      [People.ID] = true, [76] = true, [81] = true, [68] = true, [530] = true }
-    for i, faction in ipairs(E.Factions.list) do all[i] = faction.id end
-    for _, locale in ipairs({ "enUS", "frFR" }) do
+  -- One test by language: they may run at the same time (busted --filter).
+  for _, locale in ipairs({ "enUS", "frFR" }) do
+    it("draws every page for every filter, plan and mount, in " .. locale, function()
+      start()
+      local all, first = {}, { [69] = true, [72] = true, [47] = true, [54] = true, [529] = true, [589] = true, [576] = true,
+        [People.ID] = true, [76] = true, [81] = true, [68] = true, [530] = true }
+      for i, faction in ipairs(E.Factions.list) do all[i] = faction.id end
       for _, level in ipairs({ 1, 30, 60 }) do
         for _, faction in ipairs(all) do
-          -- The later ones only twice: low in one language, high in the other.
-          local drawn = first[faction] or locale == "enUS" and level == 30 or locale == "frFR" and level == 60
           local horde = faction ~= People.ID and E.Factions.Get(faction).side == "Horde"
-          if drawn then
-          start({ side = horde and "Horde" or nil, race = horde and 2 or nil, locale = locale, level = level, map = 1, x = 0.5, y = 0.5,
-            standings = { [69] = 3100, [72] = 9000 } })
-          _G.EmissaryCharDB.faction = faction
-          E.Window.Open()
-          for _, filter in ipairs(E.Quests.FILTERS) do stub:Click(E.QuestPage.filters[filter]) end
-          E.Window.Open("PLAN")
-          for _, choice in pairs(E.PlanPage.choices) do stub:Click(choice) end
-          E.Window.Open("GIFTS")
-          E.Window.Open("FACTIONS")
-          E.Window.Open("MOUNT")
-          for _, kind in pairs(E.Window.frame.tabs.MOUNT and E.MountPage.kinds or {}) do stub:Click(kind) end
-          assert.are.same({}, stub.errors)
+          -- The later ones only twice: low in one language, high in the other.
+          if first[faction] or locale == "enUS" and level == 30 or locale == "frFR" and level == 60 then
+            start({ side = horde and "Horde" or nil, race = horde and 2 or nil, locale = locale, level = level, map = 1, x = 0.5, y = 0.5,
+              standings = { [69] = 3100, [72] = 9000 } })
+            _G.EmissaryCharDB.faction = faction
+            E.Window.Open()
+            for _, filter in ipairs(E.Quests.FILTERS) do stub:Click(E.QuestPage.filters[filter]) end
+            E.Window.Open("PLAN")
+            for _, choice in pairs(E.PlanPage.choices) do stub:Click(choice) end
+            E.Window.Open("GIFTS")
+            E.Window.Open("FACTIONS")
+            E.Window.Open("MOUNT")
+            for _, kind in pairs(E.Window.frame.tabs.MOUNT and E.MountPage.kinds or {}) do stub:Click(kind) end
+            E.Window.Open("REWARDS")
+            for _, button in pairs(E.Window.frame.tabs.REWARDS and E.RewardPage.filters or {}) do stub:Click(button) end
+            assert.are.same({}, stub.errors)
           end
         end
       end
-    end
-  end)
+    end)
+  end
 
   it("lists the quests and shows the one we click", function()
     start({ map = 1, x = 0.5, y = 0.5 })
@@ -134,6 +136,68 @@ describe("The window", function()
     assert.is_true(E.Window.frame.views.QUESTS:IsShown())
     E.Window.Follow(589)
     assert.is_nil(E.Window.frame.tabs.GIFTS)
+  end)
+end)
+
+describe("The page of the rewards", function()
+  local function names()
+    local out = {}
+    for _, row in ipairs(E.RewardPage.list.rows) do
+      if row:IsShown() then out[#out + 1] = row.item.reward and row.name:GetText() or "[" .. row.title:GetText() .. ", " .. row.left:GetText() .. "]" end
+    end
+    return table.concat(out, ", ")
+  end
+
+  it("lists what suits us by standing, and shows the one we click", function()
+    start({ real = true, class = "PRIEST", standings = { [529] = 9500 }, map = 1423, x = 0.5, y = 0.5,
+      kinds = { [18171] = { "Armor", "Miscellaneous", "INVTYPE_SHOULDER", 4, 0 } } })
+    _G.INVTYPE_SHOULDER = "Shoulder"
+    _G.EmissaryCharDB.faction = 529
+    E.Window.Open("REWARDS")
+    assert.are.equal("[Friendly, You are there], Enriched Manna Biscuit, [Honored, You are there]", names():match("^.-%].-%]"))
+    stub:Click(E.RewardPage.filters.ALL)
+    assert.are.equal("20 rewards of 20", E.RewardPage.count:GetText())
+    for _, line in ipairs(E.RewardPage.lines) do if line.reward and line.reward.item == 18171 then E.RewardPage.Show(line.reward) end end
+    assert.are.equal("Asks for Revered: 11,500 points left", E.RewardPage.state:GetText())
+    assert.are.equal("Shoulder\n10g, before any discount", E.RewardPage.about:GetText())
+    -- The seller of our map first, and the way there.
+    assert.are.equal("Quartermaster Miranda Breechlock", E.RewardPage.from:GetText():match("^[^\n]+"))
+    stub:Click(E.RewardPage.go)
+    assert.are.equal(1423, stub.waypoint.map)
+    assert.is_truthy(E.RewardPage.note:GetText():find("Classic"))
+    _G.INVTYPE_SHOULDER = nil
+  end)
+
+  it("shows the item of the game under the mouse", function()
+    start({ real = true })
+    E.Window.Open("REWARDS")
+    E.RewardPage.list.rows[2].scripts.OnEnter()
+    assert.are.same({ 18766 }, stub.tooltip)
+    E.RewardPage.list.rows[1].scripts.OnEnter()
+    stub:Click(E.RewardPage.list.rows[1]) -- a title: nothing happens
+    assert.are.equal(18766, E.RewardPage.selected.item)
+  end)
+
+  it("knows who needs no reputation, and what we hold", function()
+    start({ real = true, race = 4, bags = { [18766] = 1 } })
+    E.Window.Open("REWARDS")
+    assert.are.equal("Your people need no reputation", E.RewardPage.state:GetText())
+    assert.is_true(E.RewardPage.list.rows[2].check:IsShown())
+    assert.is_false(E.RewardPage.list.rows[3].check:IsShown())
+  end)
+
+  it("has no tab when we know no reward, and keeps the tabs inside the window", function()
+    start({ real = true, standings = { [21] = 500 } })
+    for _, faction in ipairs(E.Factions.For("Alliance")) do
+      _G.EmissaryCharDB.faction = faction.id
+      E.Window.Rebuild()
+      local tabs = E.Window.frame.tabs
+      assert.are.equal(faction.rewards ~= nil, tabs.REWARDS ~= nil, faction.key)
+      for id, tab in pairs(tabs) do
+        assert.is_true(tab.points[1][4] + tab.width <= E.Window.LEFT + E.Window.INNER, faction.key .. " " .. id)
+        assert.is_true(tab.width >= 90, faction.key .. " " .. id)
+      end
+    end
   end)
 end)
 

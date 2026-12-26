@@ -28,6 +28,7 @@ local function characterDefaults()
     target = 42000,
     strategy = "CHEAP",
     filter = "TODO",
+    rewards = "MINE",
     mount = "FAST",
     mini = { shown = false },
     taken = {}, -- quest in the log -> who gave it, and our level then (Core/Notebook.lua)

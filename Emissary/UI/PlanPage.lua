@@ -36,10 +36,7 @@ local function fillRow(row, step)
   elseif step.kind == "ROUND" then
     row.icon:SetTexture(E.Look(PlanPage.faction).icon)
     row.name:SetText((step.times == 1 and L.ROUND_ONE or L.ROUNDS_MANY):format(E.Names.Number(step.times)))
-    local level, into = E.Standing.Of(step.to)
-    local goal = E.Names.Level(level)
-    if into > 0 then goal = L.LEVEL_AND:format(goal, E.Names.Number(into)) end
-    row.what:SetText((#step.entries == 1 and L.ROUND_QUEST or L.ROUND_QUESTS):format(#step.entries, goal))
+    row.what:SetText((#step.entries == 1 and L.ROUND_QUEST or L.ROUND_QUESTS):format(#step.entries, E.Names.Standing(step.to)))
   elseif step.kind == "HUNT" then
     local camp = step.camp
     row.icon:SetTexture(E.ZoneIcons[camp.map] or E.ZONE_ICON)

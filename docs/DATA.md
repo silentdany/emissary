@@ -55,6 +55,21 @@ The capitals of both sides take the same cloth and teach the same lessons: `Data
 
 A cost of the mount: `key` (COST_<key> in the locales), `spell` or `item`, `price` in copper, `discount` (`"HOME"` for the capital of the character, or a faction), `kind` (`SLOW`, `FAST`, both when left out), `foreign` (only for other races), `place`, `icon`, `unsure` (the window says that the price is to be confirmed).
 
+The rewards of a faction are in `<Name>Rewards.lua`, written by `tools/rewards.lua`:
+
+```lua
+Emissary.Factions.AddRewards(id, {
+  [npc] = { name, map, x, y },                     -- the sellers. Without a map, the window has no button to go there
+}, {
+  { item, name, at, level, quality, price, stack,  -- `at`: the points it asks for. `price` in copper, for `stack` of them
+    armor, weapon,                                 -- subclass numbers of the client, for the choice "For me"
+    skill = { profession, rank }, classes, mount,  -- `mount`: the people of the capital need no standing
+    by = { sellers }, quest = { id, name }, note },
+})
+```
+
+`note` tells what is not sure: `SELLER` (known from Classic alone), `RANK` (the standing is that of Classic), `UNSEEN` (in the files of the game, nobody has seen it on sale). A faction without rewards has no such page.
+
 ## Where the numbers come from
 
 | Number | Source |
@@ -176,6 +191,32 @@ A quest of one capital gives a quarter of its points to the three others of its 
 Donations pass nothing on. Checked on 26 December 2026 against what Questie's players measured, donations included (nothing copied from there): 735 of 781 quests of the Alliance (94%) and 605 of 637 of the Horde (95%) give the four capitals exactly what these rules say. `Core/Learn.lua` corrects the rest: it keeps in `EmissaryDB.shared` whether a quest handed in reached the other capitals.
 
 The plan counts these quarters after the quests of the faction, one step for each capital. A quest never counts twice.
+
+## The rewards
+
+746 lines for 33 factions: 604 seen on sale in Forever, 41 with a seller of Classic, 63 with a standing of Classic, 24 nobody has seen, 14 given by a quest. An item sold for several factions counts once for each.
+
+```
+lua5.1 tools/rewards.lua <ForeverDB/Data> <folder with ItemSparse, Item and Faction of the client>
+```
+
+| What | Source |
+| --- | --- |
+| The faction and the standing an item asks for, its level, its quality, the class and the profession it wants | client, table ItemSparse; ForeverDB.net (`Data/Items.lua`, `Data/Gear.lua`) for the items the table lacks |
+| Who sells it, where, for how much, by how many | ForeverDB.net, `Data/NPCs.lua`: what players saw in Forever |
+| The items of the Warsong Gulch and the draughts of every battleground | the client keeps their standing, not their faction: that of the seller |
+| Alterac Valley, and the five mantles of the Argent Dawn | the client no longer asks for a standing: that of CMaNGOS classic-db (GPL-3.0). Note `RANK` |
+| Timbermaw Hold, Wintersaber Trainers | the standing and the price are those of Forever, nobody has recorded the sale yet. Note `SELLER` |
+| Thorium Brotherhood | Lokhtos Darkbargainer, in Blackrock Depths: ForeverDB does not know him. What he sells is from CMaNGOS, the standing and the price from the client. Note `SELLER` |
+| Insignias of Alterac Valley, tabards of Arathi, the Defender of the Timbermaw, the Chromatic Mantle | given by a quest, at the standing of CMaNGOS |
+| Mounts of the capitals | ForeverDB.net, at Exalted for the other peoples |
+| What each class may hold and wear (`Domain/Rewards.lua`) | ForeverDB.net, `Data/Gear.lua`. "For me" keeps the heaviest armor the class wears at the level of the item |
+
+**What is not.** Items of Naxxramas, Zandalar and the Brood; what the client keeps of another version of the game and nobody sells; the discount of Honored, which the window calls "before any discount". No price when ForeverDB gives 0: the item is not paid in coins, or nobody knows.
+
+**No page.** Shen'dralar, Darkmoon Faire, Ravenholdt, both clans of centaurs, the Hydraxian Waterlords, the Wildhammer Clan, the Bloodsail Buccaneers, the High Order, the Brotherhood of the Horse, the Windshapers, Bolder'ok, the Barkskin and the Ravasaur Trainers: no source gives them a reward for a standing.
+
+The probe checks all of it at each seller (E15).
 
 ## The quest lists
 

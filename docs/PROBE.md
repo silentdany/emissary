@@ -43,3 +43,4 @@ The report holds no name of a player. The other files name characters and realms
 | E12 | Is every page drawn, in how long, and does every text fit? |
 | E13 | What is a valor token of the Argent Dawn worth when used, and does Diplomat count on it? |
 | E14 | What does a creature pay when it dies? What Classic says for those we hunt: 5 points for a furbolg, 5 for the Twilight's Hammer or an elemental of Silithus, 10 for a forest troll, 20 for a centaur, 25 for a bruiser? Less when they are far below our level? |
+| E15 | Do the sellers of rewards sell what we list, at the standing and the price we say? What do they sell that we do not list? The standing is read in the tooltip of the seller's window: it settles those we took from Classic (Alterac Valley, the mantles of the Argent Dawn), and Lokhtos Darkbargainer. |
