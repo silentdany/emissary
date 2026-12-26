@@ -31,6 +31,11 @@ function Quests.Skilled(quest, c)
   return not quest.skill or c.skill(quest.skill[1]) >= quest.skill[2]
 end
 
+-- Does the faction it asks think well enough of us?
+function Quests.Welcome(quest, c)
+  return not quest.standing or c.standing(quest.standing[1]) >= quest.standing[2]
+end
+
 -- The quests right before this one, whether all or one of them is needed.
 function Quests.Before(quest)
   local out = {}
@@ -41,7 +46,7 @@ end
 
 -- The status of a quest for this character:
 --   DONE    READY (to hand in)    ACTIVE (in the log)    OPEN (go and take it)
---   LATER   (level too low)       LOCKED (another quest first)
+--   LATER   (level too low)       LOCKED (another quest, a profession or a standing first)
 --   NEVER   (another race, class or side, or a choice already made)
 -- `faction` holds the quests the chain goes through.
 function Quests.Status(faction, quest, c, seen)
@@ -77,7 +82,7 @@ function Quests.Status(faction, quest, c, seen)
     locked = locked or not one
   end
   seen[quest.id] = nil
-  if locked or not Quests.Skilled(quest, c) then return "LOCKED" end
+  if locked or not Quests.Skilled(quest, c) or not Quests.Welcome(quest, c) then return "LOCKED" end
   if c.level < quest.min then return "LATER" end
   return "OPEN"
 end

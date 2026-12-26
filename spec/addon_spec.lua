@@ -36,7 +36,7 @@ describe("The window", function()
   it("draws every page for every filter, plan and mount, in both languages", function()
     for _, locale in ipairs({ "enUS", "frFR" }) do
       for _, level in ipairs({ 1, 30, 60 }) do
-        for _, faction in ipairs({ 69, 72, 47, 54, People.ID, 76, 81, 68, 530 }) do
+        for _, faction in ipairs({ 69, 72, 47, 54, 529, People.ID, 76, 81, 68, 530 }) do
           local horde = E and faction ~= People.ID and E.Factions.Get(faction).side == "Horde"
           start({ side = horde and "Horde" or nil, race = horde and 2 or nil, locale = locale, level = level, map = 1, x = 0.5, y = 0.5,
             standings = { [69] = 3100, [72] = 9000 } })
@@ -44,10 +44,10 @@ describe("The window", function()
           E.Window.Open()
           for _, filter in ipairs(E.Quests.FILTERS) do stub:Click(E.QuestPage.filters[filter]) end
           E.Window.Open("PLAN")
-          for _, id in ipairs(E.Strategy.LIST) do stub:Click(E.PlanPage.choices[id]) end
+          for _, choice in pairs(E.PlanPage.choices) do stub:Click(choice) end
           E.Window.Open("GIFTS")
           E.Window.Open("MOUNT")
-          for _, id in ipairs(E.Mount.LIST) do stub:Click(E.MountPage.kinds[id]) end
+          for _, kind in pairs(E.Window.frame.tabs.MOUNT and E.MountPage.kinds or {}) do stub:Click(kind) end
           assert.are.same({}, stub.errors)
         end
       end
@@ -111,10 +111,30 @@ describe("The window", function()
     assert.are.equal(E.Names.Faction(E.Factions.Get(76)), E.Window.frame.title:GetText())
   end)
 
-  it("tells a character of no side that this is not for them", function()
-    start({ side = "Neutral" })
+  it("gives a character of no side the faction that takes everybody", function()
+    start({ side = "Neutral", real = true })
     E.Window.Open()
-    assert.are.equal(E.L.WRONG_SIDE, E.Window.frame.state:GetText())
+    assert.are.equal("Argent Dawn", E.Window.frame.title:GetText())
+  end)
+
+  it("turns through a faction of both sides and comes back, without its mount page", function()
+    start({ real = true, standings = { [529] = 200 } })
+    E.Window.Open("MOUNT")
+    -- The people of the tests stand between the two.
+    local function turn(arrow, title)
+      local arrows = {}
+      for _, child in ipairs({ E.Window.frame:GetChildren() }) do
+        if child.width == 28 and child.points[1][5] == -26 then arrows[#arrows + 1] = child end
+      end
+      stub:Click(arrows[arrow])
+      stub:Click(arrows[arrow])
+      assert.are.equal(title, E.Window.frame.title:GetText())
+      return E.Window.frame
+    end
+    local frame = turn(1, "Faction529")
+    assert.is_nil(frame.tabs.MOUNT)
+    assert.is_true(frame.views.QUESTS:IsShown())
+    assert.is_true(turn(2, "Darnassus").views.MOUNT:IsShown())
   end)
 end)
 
@@ -148,6 +168,41 @@ describe("The donations page", function()
     assert.are.equal("15,320", rows[5].NEED:GetText())
     assert.are.equal("60", rows[4].OWN:GetText())
     assert.are.equal("40", rows[5].OWN:GetText())
+  end)
+end)
+
+describe("The scourgestones", function()
+  local function open(page, options)
+    options.real, options.level = true, options.level or 60
+    start(options)
+    _G.EmissaryCharDB.faction, _G.EmissaryCharDB.strategy = 529, "FAST"
+    E.Window.Open(page)
+  end
+
+  it("are three ways to the same place, token included, without a price", function()
+    open("GIFTS", { standings = { [529] = 2000 }, bags = { [12841] = 30 }, done = { [5503] = true } })
+    local rows, seen = E.DonationPage.rows, {}
+    for i, row in ipairs(rows) do
+      if row:IsShown() then seen[i] = row.name:GetText() .. " " .. row.NEED:GetText() .. " " .. row.OWN:GetText() end
+      assert.is_false(row.price:IsShown())
+    end
+    -- 40,000 points, 25 for the stones and 25 for the token: 800 times.
+    assert.are.same({ "Minion's Scourgestone 16,000 0", "Invader's Scourgestone 8,000 30", "Corruptor's Scourgestone 800 0" }, seen)
+    assert.are.equal("800 times 20, +40,000", rows[1].what:GetText())
+    assert.is_truthy(E.DonationPage.other:GetText():find("Argent Dawn Valor Token. Using it is worth 25 more", 1, true))
+  end)
+
+  it("wait for the commission", function()
+    open("GIFTS", { standings = { [529] = 2000 } })
+    assert.is_truthy(E.DonationPage.rows[1].what:GetText():find("First: Argent Dawn Commission", 1, true))
+  end)
+
+  it("finish the plan, which has no fast way", function()
+    open("PLAN", { standings = { [529] = 200 } })
+    assert.is_nil(E.PlanPage.choices.FAST)
+    assert.are.equal("60: all that is left", E.PlanPage.title:GetText())
+    local text = E.PlanPage.numbers:GetText()
+    assert.is_truthy(text:find("Minion's Scourgestone\nor [%d,]+ Invader's Scourgestone\nor [%d,]+ Corruptor's Scourgestone$"), text)
   end)
 end)
 

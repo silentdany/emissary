@@ -11,6 +11,11 @@ local E = Emissary
 local Strategy = { LIST = { "LEVELING", "CHEAP", "FAST" }, MAX_LEVEL = 60 }
 E.Strategy = Strategy
 
+-- Gifts bound to the one who finds them cannot be bought: nothing to hurry.
+function Strategy.For(faction)
+  return faction.donations and faction.donations.bound and { "LEVELING", "CHEAP" } or Strategy.LIST
+end
+
 -- Quests grouped by the map of the one who gives them.
 local function zones(entries)
   local out, byMap = {}, {}

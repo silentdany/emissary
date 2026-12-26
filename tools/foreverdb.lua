@@ -4,6 +4,8 @@
 --   lua5.1 tools/foreverdb.lua <ForeverDB/Data> Darnassus Darnassus > Emissary/Data/Factions/DarnassusQuests.lua
 --   lua5.1 tools/foreverdb.lua <ForeverDB/Data> "Gnomeregan Exiles" Gnomeregan > Emissary/Data/Factions/GnomereganQuests.lua
 --
+--   lua5.1 tools/foreverdb.lua <ForeverDB/Data> "Argent Dawn" ArgentDawn > Emissary/Data/Factions/ArgentDawnQuests.lua
+--
 -- First the name of the faction in ForeverDB, then that of our own file: its
 -- quests are left alone.
 -- Their files are run without any access to Lua's functions: they only fill a table.
@@ -32,6 +34,16 @@ local TIERS = { [1] = 1, [5] = 5, [20] = 20, [200] = 200, [10] = 10,
 -- Quests of a holiday are not something to plan. ForeverDB files most of them
 -- under "Seasonal", not these: Children's Week, Hallow's End, Harvest Festival.
 local HOLIDAY = { [1468] = true, [1658] = true, [8149] = true }
+
+-- Quests that need Naxxramas, Ahn'Qiraj or the invasion before Naxxramas. The
+-- raids of Forever are Barrow Deeps, Hyjal Summit and Onyxia's Lair (ForeverDB,
+-- Data/Raids.lua): nobody can do these.
+local NO_RAID = { [8858] = true, [8859] = true, [9121] = true, [9122] = true, [9124] = true, [9126] = true, [9128] = true,
+  [9131] = true, [9136] = true, [9141] = true, [9154] = true, [9257] = true }
+
+-- Purchases, paid in valor tokens: used, these are worth more points than the
+-- quest gives (docs/DATA.md, "Scourgestones").
+local PURCHASE = { [5504] = true, [5524] = true }
 
 local function split(text)
   local out = {}
@@ -138,10 +150,12 @@ local function read(id, points, alone)
   if not name then return nil end
   local flags = classic[14] or ""
   local seasonal = db.qgS[tonumber(split(db.qgQuests[id])[1]) or 0] == "Seasonal"
-  if points > 0 and (db.qcGone[id] or db.qfRemoved[id] or HOLIDAY[id] or seasonal or flags:find("p")) then
+  if points > 0 and (db.qcGone[id] or db.qfRemoved[id] or HOLIDAY[id] or NO_RAID[id] or PURCHASE[id] or seasonal or flags:find("p")) then
     dropped[#dropped + 1] = id .. " " .. name
     return nil
   end
+  local whom, standing = (classic[15] or ""):match("^(%d+):(%d+)")
+  whom, standing = tonumber(whom), tonumber(standing) or 0
   local quest = {
     name = name, rep = points, noSpill = points > 0 and alone or nil,
     level = tonumber(filled(forever[2], questie[2], classic[2])) or 1,
@@ -149,6 +163,7 @@ local function read(id, points, alone)
     start = person(id, "s", filled(forever[5], questie[5], classic[10])),
     finish = person(id, "e", filled(forever[6], questie[6], classic[11])),
     after = ids(classic[7]), any = ids(classic[8]), kind = KINDS[flags:match("[rdg]") or ""],
+    standing = standing > 0 and { whom, standing } or nil,
   }
   quest.zone = quest.start and quest.start.map or quest.finish and quest.finish.map
   if quest.any and #quest.any == 1 then quest.after, quest.any = quest.after or quest.any, nil end
@@ -224,7 +239,7 @@ end
 
 -- Writing it down.
 local FIELDS = { "name", "level", "min", "zone", "rep", "noSpill", "side", "races", "classes", "kind",
-  "start", "finish", "after", "any", "excludes", "skill", "items" }
+  "start", "finish", "after", "any", "excludes", "standing", "skill", "items" }
 local function write(value)
   if type(value) == "string" then return ("%q"):format(value) end
   if type(value) ~= "table" then return tostring(value) end

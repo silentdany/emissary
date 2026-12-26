@@ -56,13 +56,20 @@ local function makeRow(view, i)
   return row
 end
 
-function DonationPage.Build(view)
+function DonationPage.Build(view, faction)
+  -- What is bound to the one who finds it has no price.
+  local bound = faction.donations and faction.donations.bound or false
   DonationPage.view = view
-  Theme.Text(view, "GameFontNormal", 4, 8, 340, 14, { color = Theme.GOLD, text = L.GIFTS_TITLE })
+  Theme.Text(view, "GameFontNormal", 4, 8, 340, 14, { color = Theme.GOLD, text = bound and L.GIFTS_TITLE_BOUND or L.GIFTS_TITLE })
   for key, x in pairs(COLUMNS) do
-    Theme.Text(view, "GameFontNormalSmall", x - 10, 10, key == "PRICE" and 104 or 88, 12, { align = "RIGHT", text = L["COLUMN_" .. key] })
+    if key ~= "PRICE" or not bound then
+      Theme.Text(view, "GameFontNormalSmall", x - 10, 10, key == "PRICE" and 104 or 88, 12, { align = "RIGHT", text = L["COLUMN_" .. key] })
+    end
   end
-  for i = 1, ROWS do DonationPage.rows[i] = makeRow(view, i) end
+  for i = 1, ROWS do
+    DonationPage.rows[i] = makeRow(view, i)
+    DonationPage.rows[i].price:SetShown(not bound)
+  end
   local paper = Theme.Parchment(view, 12, TOP + ROWS * ROW + 16, 724, 96)
   DonationPage.total = Theme.Text(paper, "GameFontNormal", 48, 16, 326, 64, { color = Theme.INK })
   DonationPage.other = Theme.Text(paper, "GameFontNormal", 384, 16, 210, 64, { color = Theme.INK })
@@ -76,6 +83,7 @@ local function fillRow(row, gift, faction)
   row.name:SetText(E.Names.Item(gift.item, faction))
   local times = gift.times > 1 and L.GIFT_TIMES:format(E.Names.Number(gift.times), gift.each) or L.GIFT_ONCE
   if gift.status == "LATER" then times = L.STATUS_LATER:format(gift.quest.min) end
+  if gift.status == "LOCKED" and gift.quest.any then times = L.STATUS_LOCKED:format(E.Names.Quest(faction.quests[gift.quest.any[1]])) end
   row.what:SetText(times .. L.GIFT_POINTS:format(E.Names.Number(gift.points)))
   row.NEED:SetText(E.Names.Number(gift.need))
   row.OWN:SetText(E.Names.Number(math.min(gift.own, gift.need)))
@@ -104,6 +112,8 @@ function DonationPage.Refresh(faction, c)
   local gifts = {}
   for _, gift in ipairs(plan.once) do gifts[#gifts + 1] = gift end
   gifts[#gifts + 1] = plan.again
+  local bound = faction.donations and faction.donations.bound
+  for _, gift in ipairs(bound and plan.others or {}) do gifts[#gifts + 1] = gift end
   local cost, known = E.Donations.Cost(plan, EmissaryDB.prices) -- before the split below
   share(gifts)
   for i, row in ipairs(DonationPage.rows) do
@@ -112,15 +122,19 @@ function DonationPage.Refresh(faction, c)
   end
   local goal = E.Names.Level((E.Standing.Of(target)))
   DonationPage.empty:SetText(#gifts > 0 and "" or points >= target and L.PLAN_ARRIVED or L.GIFTS_NONE)
-  local lines = { L.GIFTS_TOTAL:format(goal) }
-  lines[2] = known and L.GIFTS_COST:format(E.Names.Money(cost)) or L.GIFTS_NO_PRICE
+  local lines = { (bound and L.GIFTS_TOTAL_BOUND or L.GIFTS_TOTAL):format(goal) }
+  if not bound then lines[2] = known and L.GIFTS_COST:format(E.Names.Money(cost)) or L.GIFTS_NO_PRICE end
   if E.Quests.Known(faction) then
-    lines[3] = L.GIFTS_QUESTS:format(E.Names.Number(E.Quests.Progress(faction, c).left))
+    lines[#lines + 1] = L.GIFTS_QUESTS:format(E.Names.Number(E.Quests.Progress(faction, c).left))
   end
+  if bound then lines[#lines + 1] = L.GIFTS_KILLS end
   DonationPage.total:SetText(table.concat(lines, "\n"))
   -- The other donation, alone, for the same distance.
   local other = E.Donations.Compare(faction, c, points, target)[2]
-  DonationPage.other:SetText(other and L.GIFTS_OTHER:format(E.Names.Number(other.need), E.Names.Item(other.item, faction)) or "")
+  local bonus = bound and plan.again and plan.again.quest.bonus
+  local words = bonus and L.GIFTS_BONUS:format(E.Names.Item(bonus[1], faction), bonus[2])
+    or not bound and other and L.GIFTS_OTHER:format(E.Names.Number(other.need), E.Names.Item(other.item, faction))
+  DonationPage.other:SetText(words or "")
   local quest = faction.donations and faction.quests[faction.donations.again[1]]
   DonationPage.place = quest and quest.start
   DonationPage.go:SetShown(DonationPage.place ~= nil)

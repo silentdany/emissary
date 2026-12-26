@@ -341,7 +341,7 @@ local function draw(page, setting, value)
   return name, { ms = ms, cut = #texts > 0 and texts or nil }
 end
 
-P.Auto("E12", { times = 4, each = true }, function(done)
+P.Auto("E12", { times = 5, each = true }, function(done)
   local Window, saved, config = E.Window, EmissaryCharDB, EmissaryDB.config
   local faction = E.Factions.For(E.Safe.Side())[done + 1]
   if not faction or Window.frame and Window.frame:IsShown() then return false end
@@ -361,3 +361,36 @@ P.Auto("E12", { times = 4, each = true }, function(done)
   for key, value in pairs(old) do saved[key] = value end
   Log("E12", fine, { faction = faction.id, locale = GetLocale(), pages = pages })
 end)
+
+---------------------------------------------------------------------------
+-- E13: what an item given with a gift is worth when we use it (the valor token
+-- of the Argent Dawn), and whether the Diplomat talent counts on it
+---------------------------------------------------------------------------
+
+local bonuses, had, watching = {}, {}, false
+
+for _, data in ipairs(E.Factions.list) do
+  for _, quest in pairs(data.quests) do
+    if quest.bonus then bonuses[quest.bonus[1]] = { faction = data.id, listed = quest.bonus[2] } end
+  end
+end
+
+-- One item less and more standing, in the same moment: we used it.
+local function tokens()
+  watching = false
+  for item, bonus in pairs(bonuses) do
+    local old, now = had[item], { count = E.Safe.Count(item), standing = E.Safe.Standing(bonus.faction) }
+    had[item] = now
+    if old and old.standing and now.standing and old.count - now.count == 1 and now.standing > old.standing then
+      Log("E13", true, { item = item, gained = now.standing - old.standing, listed = bonus.listed, diplomat = E.Character.Read().diplomat })
+    end
+  end
+end
+
+for _, event in ipairs({ "BAG_UPDATE_DELAYED", "UPDATE_FACTION" }) do
+  P.On(event, "E13", function()
+    if watching or not E.ready then return end
+    watching = true
+    C_Timer.After(1.5, tokens)
+  end)
+end

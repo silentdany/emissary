@@ -22,6 +22,8 @@ local ICONS = {
   [5656] = "Interface\\Icons\\Ability_Mount_RidingHorse", [18777] = "Interface\\Icons\\Ability_Mount_RidingHorse",
   [5872] = "Interface\\Icons\\Ability_Mount_MountainRam", [18786] = "Interface\\Icons\\Ability_Mount_MountainRam",
   [8595] = "Interface\\Icons\\Ability_Mount_MechaStrider", [18772] = "Interface\\Icons\\Ability_Mount_MechaStrider",
+  [12840] = "Interface\\Icons\\INV_Jewelry_Talisman_14", [12841] = "Interface\\Icons\\INV_Jewelry_Talisman_13",
+  [12843] = "Interface\\Icons\\INV_Jewelry_Talisman_12", [12844] = "Interface\\Icons\\INV_Jewelry_Talisman_08",
   [18766] = "Interface\\Icons\\Ability_Mount_WhiteTiger", [8629] = "Interface\\Icons\\Ability_Mount_BlackPanther",
 }
 local MAPS = {
@@ -49,7 +51,8 @@ local MAPS = {
     [1457] = "Darnassus", [1458] = "Undercity", [1459] = "Alterac Valley" },
 }
 local ITEMS = { frFR = { [2592] = "Etoffe de laine", [4306] = "Etoffe de soie", [4338] = "Etoffe de tisse-mage", [14047] = "Etoffe runique",
-  [11040] = "Fibre d'aurore" } }
+  [11040] = "Fibre d'aurore", [12840] = "Pierre du Fléau des serviteurs", [12841] = "Pierre du Fléau des envahisseurs",
+  [12843] = "Pierre du Fléau des corrupteurs", [12844] = "Marque de valeur de l'Aube d'argent" } }
 
 local out = {}
 local function css(c, a) return ("rgba(%d,%d,%d,%s)"):format(c[1] * 255, c[2] * 255, c[3] * 255, a or c[4] or 1) end
@@ -172,9 +175,9 @@ end
 for _, locale in ipairs({ "frFR", "enUS" }) do
   local names = locale == "frFR"
     and { [People.ID] = "Darnassus", [69] = "Darnassus", [72] = "Hurlevent", [47] = "Forgefer", [54] = "Exilés de Gnomeregan",
-      [76] = "Orgrimmar", [81] = "Thunder Bluff", [68] = "Fossoyeuse", [530] = "Trolls Darkspear" }
+      [76] = "Orgrimmar", [81] = "Thunder Bluff", [68] = "Fossoyeuse", [530] = "Trolls Darkspear", [529] = "Aube d'argent" }
     or { [People.ID] = "Darnassus", [69] = "Darnassus", [72] = "Stormwind", [47] = "Ironforge", [54] = "Gnomeregan Exiles",
-      [76] = "Orgrimmar", [81] = "Thunder Bluff", [68] = "Undercity", [530] = "Darkspear Trolls" }
+      [76] = "Orgrimmar", [81] = "Thunder Bluff", [68] = "Undercity", [530] = "Darkspear Trolls", [529] = "Argent Dawn" }
   local stub, E = open(locale, { character = { faction = People.ID }, level = 34, map = 1, x = 0.5, y = 0.6, factions = names,
     standings = { [People.ID] = 12400, [69] = 12400, [72] = 9000 }, done = { [1] = true, [9] = true }, log = { [2] = true, [202] = true },
     ready = { [2] = true }, bags = { [10] = 7 } })
@@ -202,7 +205,7 @@ for _, locale in ipairs({ "frFR", "enUS" }) do
   local function capitals(list)
     for _, id in ipairs(list) do
       EmissaryCharDB.faction = id
-      for _, page in ipairs({ "QUESTS", "PLAN", "GIFTS", "MOUNT" }) do
+      for _, page in ipairs({ "QUESTS", "PLAN", "GIFTS", E.Factions.Get(id).mount and "MOUNT" or nil }) do
         E.Window.page = page
         E.Window.Rebuild()
         show(stub, E.Window.frame, locale .. " " .. E.Factions.Get(id).key .. " " .. page)
@@ -214,10 +217,10 @@ for _, locale in ipairs({ "frFR", "enUS" }) do
       show(stub, E.MiniPanel.frame, locale .. " " .. E.Factions.Get(id).key .. " mini")
     end
   end
-  capitals({ 72, 47, 54 })
+  capitals({ 72, 47, 54, 529 })
   stub, E = open(locale, { side = "Horde", race = 2, level = 60, map = 1454, x = 0.5, y = 0.6, money = 3000000, factions = names,
     spells = { [33388] = true }, standings = { [76] = 4000, [81] = 3100, [68] = 500, [530] = 3100 }, bags = { [14047] = 143, [2592] = 60 } })
-  capitals({ 76, 81, 68, 530 })
+  capitals({ 76, 81, 68, 530, 529 })
   for _, message in ipairs(stub.errors) do io.stderr:write(message, "\n") end
 end
 

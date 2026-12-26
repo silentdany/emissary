@@ -4,6 +4,12 @@ local E = Emissary
 local Donations = {}
 E.Donations = Donations
 
+-- What one hand-in is worth. `bonus` is an item it gives, used at once: we do
+-- not know whether the talent counts on it, so it does not.
+local function each(quest, c)
+  return E.Standing.Gain(quest.rep, c.diplomat) + (quest.bonus and quest.bonus[2] or 0)
+end
+
 -- One line: the quest, how many times, points in all, items in all.
 local function line(faction, quest, times, c)
   local item = quest.items[1]
@@ -11,17 +17,18 @@ local function line(faction, quest, times, c)
   local own = c.count(item[1])
   return {
     quest = quest, status = E.Quests.Status(faction, quest, c), times = times,
-    points = times * E.Standing.Gain(quest.rep, c.diplomat),
+    points = times * each(quest, c),
     item = item[1], each = item[2], need = need, own = own, missing = math.max(0, need - own),
   }
 end
 
 -- What is left to give to go from `points` to `target`:
---   { once = lines, again = line or nil, points = reached at the end }
+--   { once = lines, again = line or nil, others = lines, points = reached at the end }
+-- `others` is the same distance with each other gift that can be repeated.
 -- Gifts that count once come first: they pay three times as much by cloth and
 -- they open the one that can be repeated.
 function Donations.Plan(faction, c, points, target)
-  local plan = { once = {}, points = points }
+  local plan = { once = {}, others = {}, points = points }
   if not faction.donations then return plan end
   for _, id in ipairs(faction.donations.once) do
     local quest = faction.quests[id]
@@ -32,10 +39,10 @@ function Donations.Plan(faction, c, points, target)
       plan.points = plan.points + gift.points
     end
   end
-  local quest = faction.quests[faction.donations.again[1]]
-  if quest and plan.points < target and E.Quests.Status(faction, quest, c) ~= "NEVER" then
-    local each = E.Standing.Gain(quest.rep, c.diplomat)
-    plan.again = line(faction, quest, math.ceil((target - plan.points) / each), c)
+  if plan.points >= target then return plan end
+  plan.others = Donations.Compare(faction, c, plan.points, target)
+  if plan.others[1] and plan.others[1].quest.id == faction.donations.again[1] then
+    plan.again = table.remove(plan.others, 1)
     plan.points = plan.points + plan.again.points
   end
   return plan
@@ -48,7 +55,7 @@ function Donations.Compare(faction, c, points, target)
     local quest = faction.quests[id]
     local status = E.Quests.Status(faction, quest, c)
     if status ~= "NEVER" then
-      out[#out + 1] = line(faction, quest, math.ceil(math.max(0, target - points) / E.Standing.Gain(quest.rep, c.diplomat)), c)
+      out[#out + 1] = line(faction, quest, math.ceil(math.max(0, target - points) / each(quest, c)), c)
     end
   end
   return out

@@ -2,15 +2,15 @@
 
 An add-on for **World of Warcraft: Forever** (client 1.60.1). It tells you what is left between you and Exalted: which quests, in which order, how much cloth, and what the mount costs at the end.
 
-The capitals of both sides are in: Darnassus, Stormwind, Ironforge and the Gnomeregan Exiles; Orgrimmar, Thunder Bluff, Undercity and the Darkspear Trolls. The engine knows no faction by name: each one is a data file, with its own look.
+The capitals of both sides are in: Darnassus, Stormwind, Ironforge and the Gnomeregan Exiles; Orgrimmar, Thunder Bluff, Undercity and the Darkspear Trolls. So is the Argent Dawn, for everybody. The engine knows no faction by name: each one is a data file, with its own look.
 
-> **In development.** 1,397 quests in all, with the donations and the mount of each capital. The points of a quest are marked "expected" until you hand it in: Emissary then keeps what the game really gave.
+> **In development.** 1,445 quests in all, with the donations and the mount of each capital, and the scourgestones of the Argent Dawn. The points of a quest are marked "expected" until you hand it in: Emissary then keeps what the game really gave.
 
 ## What it does
 
 - **Quests**: to do, at your level, in this zone, done, all. Each quest shows who gives it, who takes it, what to bring and its whole chain.
-- **Plan**: three ways to the level you aim for. While leveling; at 60 for the lowest price (every quest left, then the quarter that the quests of the other capitals pass on, then cloth); at 60 in a hurry (cloth alone).
-- **Donations**: what is left to give, what you hold (bank included) and what the rest costs at the prices you type. No price is ever made up.
+- **Plan**: three ways to the level you aim for. While leveling; at 60 for the lowest price (every quest left, then the quarter that the quests of the other capitals pass on, then cloth); at 60 in a hurry (cloth alone, for the capitals).
+- **Donations**: what is left to give, what you hold (bank included) and what the rest costs at the prices you type. No price is ever made up. For the Argent Dawn: how many scourgestones of each kind.
 - **Mount**: every price, the 10% off from Honored, what you have already paid, what is left.
 - **Map and minimap**: the givers of the quests you can take, and those waiting for a quest you have finished.
 - **Notebook**: a quest new in Forever is written down when you hand it in, with its points. If it pays one of your capitals, it joins the list at once.

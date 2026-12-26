@@ -11,17 +11,18 @@ local Points = {
 E.Points = Points
 
 -- The faction we follow: the first of our side when the one kept is not for us.
+-- There is always one: the Argent Dawn takes everybody.
 function Points.Faction()
   local faction, side = E.Factions.Get(EmissaryCharDB.faction), E.Character.Read().side
   if faction and E.Factions.Open(faction, side) then return faction end
-  return E.Factions.For(side)[1] or faction
+  return E.Factions.For(side)[1]
 end
 
 -- { { x, y, name, kind, entries } } for a map.
 function Points.On(map)
   local faction, out, byPlace = Points.Faction(), {}, {}
   local c = E.Character.Read()
-  if not (faction and map) or not E.Factions.Open(faction, c.side) then return out end
+  if not map then return out end
   for _, entry in ipairs(E.Quests.List(faction, c, "TODO")) do
     local place = entry.place
     -- A quest in the log is on the map of the game already, until it is done.

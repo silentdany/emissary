@@ -48,9 +48,8 @@ end
 
 function MiniPanel.Refresh()
   if not E.ready then return end
-  local faction, open = E.Window.Faction()
-  local shown = EmissaryCharDB.mini.shown and open
-  if not shown then
+  local faction = E.Points.Faction()
+  if not EmissaryCharDB.mini.shown then
     if MiniPanel.frame then MiniPanel.frame:Hide() end
     if MiniPanel.ticker then
       MiniPanel.ticker:Cancel()

@@ -113,6 +113,10 @@ local function reason(faction, quest, status, c)
       local before = faction.quests[id]
       if before and not c.done(id) then return L.STATUS_LOCKED:format(E.Names.Quest(before)) end
     end
+    if not E.Quests.Welcome(quest, c) then
+      local id, points = quest.standing[1], quest.standing[2]
+      return L.STATUS_STANDING:format(E.Names.Level((E.Standing.Of(points))), E.Safe.FactionName(id) or E.Reputations[id])
+    end
     return L.STATUS_LOCKED_SOON
   end
   return L["STATUS_" .. status]

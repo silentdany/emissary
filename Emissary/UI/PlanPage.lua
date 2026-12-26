@@ -51,10 +51,16 @@ function PlanPage.Go(step)
   E.QuestPage.Open(step.entries[1].quest.id)
 end
 
-function PlanPage.Build(view)
+-- The name of a plan. Gifts that cannot be bought ask for other words.
+local function name(id, faction)
+  if id == "CHEAP" and faction.donations and faction.donations.bound then id = "CHEAP_BOUND" end
+  return id
+end
+
+function PlanPage.Build(view, faction)
   PlanPage.choices = {}
-  for i, id in ipairs(E.Strategy.LIST) do
-    PlanPage.choices[id] = Theme.Button(view, (i - 1) * 252, 0, 244, L["STRATEGY_" .. id], function()
+  for i, id in ipairs(E.Strategy.For(faction)) do
+    PlanPage.choices[id] = Theme.Button(view, (i - 1) * 252, 0, 244, L["STRATEGY_" .. name(id, faction)], function()
       EmissaryCharDB.strategy = id
       PlanPage.Refresh(PlanPage.faction, E.Character.Read())
     end)
@@ -85,12 +91,18 @@ local function numbers(plan)
       end
     end
   end
+  -- Any of them does: the others take the place of the last one.
+  if #cloth > 0 and PlanPage.faction.donations.bound then
+    for _, gift in ipairs(plan.gifts.others) do
+      cloth[#cloth + 1] = L.PLAN_OR:format(E.Names.Number(gift.missing), E.Names.Item(gift.item, PlanPage.faction))
+    end
+  end
   if #cloth > 0 then lines[#lines + 1] = L.PLAN_GATHER .. "\n" .. table.concat(cloth, "\n") end
   return table.concat(lines, "\n\n")
 end
 
 function PlanPage.Refresh(faction, c)
-  local id = EmissaryCharDB.strategy
+  local id = PlanPage.choices[EmissaryCharDB.strategy] and EmissaryCharDB.strategy or "CHEAP"
   PlanPage.faction = faction
   local plan = E.Strategy.Build(id, faction, c, EmissaryCharDB.target, EmissaryDB.config.spillover)
   for i, step in ipairs(plan.steps) do step.number = i end
@@ -102,8 +114,8 @@ function PlanPage.Refresh(faction, c)
   local goal = E.Names.Level((E.Standing.Of(plan.target)))
   local flow, Put = PlanPage.flow, PlanPage.flow.Put
   flow.Start(14)
-  Put(PlanPage.title, L["STRATEGY_" .. id])
-  Put(PlanPage.intro, L["INTRO_" .. id], 6)
+  Put(PlanPage.title, L["STRATEGY_" .. name(id, faction)])
+  Put(PlanPage.intro, L["INTRO_" .. name(id, faction)], 6)
   Put(PlanPage.numbers, numbers(plan), 10)
   local result
   if plan.reached then

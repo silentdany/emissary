@@ -184,6 +184,10 @@ local QUESTIONS = {
       if d.pages[name].cut then out[#out + 1] = name .. " (" .. table.concat(d.pages[name].cut, ", ") .. ")" end
     end
     return ("%s %s: %s"):format(tostring(d.faction), tostring(d.locale), table.concat(out, "; ")) end) },
+  { "E13", "Points of a token used", rate(function(d)
+    return math.abs(d.gained - d.listed) < 1 end, function(d)
+    return ("item %s: %s points, we say %s (Diplomat %s)"):format(tostring(d.item), tostring(d.gained), tostring(d.listed),
+      tostring(d.diplomat)) end) },
   { "E12", "Slowest page", function(rows)
     local slow, where = 0, nil
     for _, row in ipairs(rows) do

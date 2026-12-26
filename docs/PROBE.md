@@ -37,7 +37,8 @@ The report holds no name of a player. The other files name characters and realms
 | E06 | Who gives a quest: readable, and where our lists say? |
 | E07 | Is a quest offered one we call open? Which quests do our lists not hold? |
 | E08 | Do our lists forbid a quest the character has done? |
-| E09 | Does the game know the ten repeated gifts? The table QuestV2 of the client holds every other quest of ours, but none of those. |
+| E09 | Does the game know the thirteen repeated gifts? The table QuestV2 of the client holds every other quest of ours, but none of those. |
 | E10 | Price of the riding lessons (100g by analogy for seven of the eight peoples) |
 | E11 | Price of the animals |
 | E12 | Is every page drawn, in how long, and does every text fit? |
+| E13 | What is a valor token of the Argent Dawn worth when used, and does Diplomat count on it? |

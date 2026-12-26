@@ -1,7 +1,8 @@
 -- The look of a people, from the images of the client: nothing is drawn by us.
 -- painting and crest are cut in squares by the game (columns, rows; tile when
--- they are not of 256 pixels); view is the part of the painting we show, in its
--- own pixels, and sky what is seen through its holes. A crest may be an icon.
+-- they are not of 256 pixels; no columns when in one piece). view is the part of
+-- the painting we show, in its own pixels, and sky what is seen through its holes.
+-- A crest may be an icon.
 local E = Emissary
 
 local CREDITS = "Interface\\Glues\\Credits\\"
@@ -83,6 +84,16 @@ E.Themes = {
     icon = "Interface\\Icons\\Inv_Misc_Tournaments_Symbol_Troll",
     bar = { 0.10, 0.45, 0.48 },
     glow = { 0.55, 0.95, 0.90 },
+  },
+  ARGENT = { -- Stratholme in flames, a loading screen of the game: 4 by 3, stored as a square
+    painting = { file = "Interface\\Glues\\LoadingScreens\\LoadScreenStrathome", tile = 2048,
+      view = { 0, 660, 2048, 1219 } },
+    crest = { icon = "Interface\\Icons\\Achievement_Reputation_ArgentChampion" },
+    backdrop = "Artifacts-MageArcane-BG",
+    flag = "Interface\\WorldStateFrame\\ColumnIcon-FlagCapture2",
+    icon = "Interface\\Icons\\Achievement_Reputation_ArgentChampion",
+    bar = { 0.60, 0.50, 0.20 },
+    glow = { 1.00, 0.92, 0.60 },
   },
 }
 

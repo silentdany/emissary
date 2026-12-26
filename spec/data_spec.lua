@@ -4,6 +4,7 @@ local People = require("helpers.people")
 
 local E = Stub.Pure("Domain/Standing.lua", "Domain/Factions.lua", "Domain/Quests.lua", "Data/Themes.lua", "Domain/Spillover.lua")
 dofile("Emissary/Data/Capitals.lua")
+dofile("Emissary/Data/Reputations.lua")
 for path in io.popen("ls Emissary/Data/Factions/*.lua"):lines() do dofile(path) end
 _G.GetLocale = function() return "enUS" end
 dofile("Emissary/Locales/enUS.lua")
@@ -29,13 +30,17 @@ describe("The data of", function()
         assert.is_true(paid[quest.rep], where .. ": reputation")
         for _, spot in ipairs({ quest.start, quest.finish }) do place(where, spot) end
         for _, item in ipairs(quest.items or {}) do assert.is_truthy(faction.items[item[1]], where .. ": item " .. item[1]) end
+        if quest.standing then
+          assert.is_truthy(E.Reputations[quest.standing[1]], where .. ": standing")
+          assert.is_true(quest.standing[2] > 0 and quest.standing[2] < 43000, where .. ": standing")
+        end
         if quest.skill then assert.is_truthy(E.Locales.enUS["SKILL_" .. quest.skill[1]], where .. ": profession") end
         assert.is_true(#E.Quests.Chain(faction, id) >= 1, where)
       end
     end)
 
     it(faction.key .. " has its donations and its mount", function()
-      for _, list in pairs(faction.donations or { {} }) do
+      for _, list in ipairs(faction.donations and { faction.donations.once, faction.donations.again } or {}) do
         for _, id in ipairs(list) do assert.is_true(faction.quests[id].donation, "donation " .. id) end
       end
       for _, id in ipairs(faction.donations and faction.donations.again or {}) do assert.is_true(faction.quests[id].repeatable) end
@@ -58,12 +63,14 @@ describe("A level 60 who does everything", function()
     [6] = "WARRIOR HUNTER SHAMAN DRUID", [8] = "WARRIOR HUNTER ROGUE PRIEST SHAMAN MAGE" } }
   local SKILLS = { [164] = 300, [171] = 300, [185] = 300, [356] = 300, [393] = 300 }
 
-  for _, faction in ipairs(E.Factions.list) do it("opens every quest of " .. faction.key .. " made for them", function()
-    for race, classes in pairs(PEOPLES[faction.side]) do
+  for _, side in ipairs({ "Alliance", "Horde" }) do for _, faction in ipairs(E.Factions.For(side)) do
+    it("opens every quest of " .. faction.key .. " made for them, " .. side, function()
+    for race, classes in pairs(PEOPLES[side]) do
       for class in classes:gmatch("%u+") do
         local done, moved = {}, true
         local c = People.Character({ level = 60, race = race, class = class, skills = SKILLS })
-        c.side = faction.side
+        c.side = side
+        c.standing = function() return 42999 end
         c.done = function(id) return done[id] or false end
         while moved do
           moved = false
@@ -76,7 +83,7 @@ describe("A level 60 who does everything", function()
         end
       end
     end
-  end) end
+  end) end end
 end)
 
 describe("The capitals of a side", function()

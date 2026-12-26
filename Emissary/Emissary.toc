@@ -49,6 +49,8 @@ Data/Factions/Undercity.lua
 Data/Factions/UndercityQuests.lua
 Data/Factions/Darkspear.lua
 Data/Factions/DarkspearQuests.lua
+Data/Factions/ArgentDawn.lua
+Data/Factions/ArgentDawnQuests.lua
 
 Core/Character.lua
 Core/Notebook.lua

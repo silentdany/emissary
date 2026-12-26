@@ -7,7 +7,7 @@ local Window = {
   WIDTH = 800, HEIGHT = 612, HEADER = 172, page = "QUESTS",
   -- The room of a page, below the header.
   LEFT = 26, TOP = 196, INNER = 748, ROOM = 392,
-  pages = {}, -- id -> { Build = function(frame), Refresh = function(faction, c) }
+  pages = {}, -- id -> { Build = function(frame, faction), Refresh = function(faction, c) }
 }
 E.Window = Window
 
@@ -15,7 +15,7 @@ local TABS = {
   { "QUESTS", "Interface\\Icons\\INV_Misc_Book_08" },
   { "PLAN", "Interface\\Icons\\INV_Misc_Map_01" },
   { "GIFTS", "Interface\\Icons\\INV_Fabric_PurpleFire_01" },
-  { "MOUNT" }, -- the animal of the faction
+  { "MOUNT" }, -- the animal of the faction, when it has one
 }
 
 local function pickTarget(level)
@@ -65,56 +65,53 @@ local function build(faction)
   frame:SetFrameStrata("HIGH")
   header(frame, theme)
   Theme.Close(frame, Window.WIDTH - 41, 15)
-  if #E.Factions.For(faction.side) > 1 then
+  if #E.Factions.For(E.Character.Read().side) > 1 then
     arrow(frame, Window.WIDTH - 110, "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Up", -1)
     arrow(frame, Window.WIDTH - 78, "Interface\\Buttons\\UI-SpellbookIcon-NextPage-Up", 1)
   end
   frame.tabs, frame.views = {}, {}
   for i, tab in ipairs(TABS) do
-    local id = tab[1]
-    local icon = tab[2] or faction.mount and faction.mount.icon or E.ZONE_ICON
-    frame.tabs[id] = Theme.Tab(frame, 26 + (i - 1) * 150, Window.HEIGHT - 2, 146, icon, L["TAB_" .. id], function() Window.Open(id) end)
-    local view = CreateFrame("Frame", nil, frame)
-    view:SetPoint("TOPLEFT", frame, "TOPLEFT", Window.LEFT, -Window.TOP)
-    view:SetSize(Window.INNER, Window.ROOM)
-    view:Hide()
-    frame.views[id] = view
+    local id, icon = tab[1], tab[2]
+    if id == "MOUNT" then icon = faction.mount and faction.mount.icon end
+    if id == "GIFTS" and faction.donations and faction.donations.icon then icon = faction.donations.icon end
+    if icon then
+      frame.tabs[id] = Theme.Tab(frame, 26 + (i - 1) * 150, Window.HEIGHT - 2, 146, icon, L["TAB_" .. id], function() Window.Open(id) end)
+      local view = CreateFrame("Frame", nil, frame)
+      view:SetPoint("TOPLEFT", frame, "TOPLEFT", Window.LEFT, -Window.TOP)
+      view:SetSize(Window.INNER, Window.ROOM)
+      view:Hide()
+      frame.views[id] = view
+    end
   end
   frame:SetScript("OnHide", function() Theme.Sound(SOUNDKIT.IG_QUEST_LOG_CLOSE) end)
   return frame
 end
 
--- The page of a faction this character cannot serve says why.
-function Window.Faction()
-  local faction = E.Points.Faction() or E.Factions.list[1]
-  return faction, E.Factions.Open(faction, E.Character.Read().side)
-end
-
 function Window.Refresh()
   local frame = Window.frame
   if not (frame and frame:IsShown()) then return end
-  local faction, open = Window.Faction()
+  local faction = E.Points.Faction()
   local c = E.Character.Read()
   local points = c.standing(faction.id)
   local level, into, length = E.Standing.Of(points)
   local missing = E.Standing.Missing(points, EmissaryCharDB.target)
   local goal = E.Standing.Of(EmissaryCharDB.target)
   frame.title:SetText(E.Names.Faction(faction))
-  if not open then
-    frame.state:SetText(L.WRONG_SIDE)
-  elseif missing > 0 then
+  if missing > 0 then
     frame.state:SetText(L.STATE:format(E.Names.Number(missing), E.Names.Level(goal)))
   else
     frame.state:SetText(L.STATE_DONE:format(E.Names.Level(goal)))
   end
   frame.strip.Set(points, EmissaryCharDB.target)
   frame.strip.text:SetText(length and L.STANDING:format(E.Names.Level(level), E.Names.Number(into), E.Names.Number(length)) or E.Names.Level(level))
+  -- The page we were on, unless this faction has none like it.
+  local page = frame.views[Window.page] and Window.page or "QUESTS"
   for id, view in pairs(frame.views) do
-    local shown = id == Window.page and open
-    frame.tabs[id].Select(id == Window.page)
+    local shown = id == page
+    frame.tabs[id].Select(id == page)
     if shown and not view.built then
       view.built = true
-      Window.pages[id].Build(view)
+      Window.pages[id].Build(view, faction)
     end
     view:SetShown(shown)
     if shown then Window.pages[id].Refresh(faction, c) end
@@ -123,7 +120,7 @@ end
 
 function Window.Open(page)
   if page then Window.page = page end
-  if not Window.frame then Window.frame = build((Window.Faction())) end
+  if not Window.frame then Window.frame = build(E.Points.Faction()) end
   if not Window.frame:IsShown() then
     Window.frame:Show()
     Theme.Sound(SOUNDKIT.IG_QUEST_LOG_OPEN)
