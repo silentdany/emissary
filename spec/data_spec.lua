@@ -51,17 +51,19 @@ describe("The data of", function()
 end)
 
 describe("A level 60 who does everything", function()
-  -- Every class of every people of the Alliance: nothing may stay shut for good.
-  local PEOPLES = { [1] = "WARRIOR PALADIN ROGUE PRIEST MAGE WARLOCK", [3] = "WARRIOR PALADIN HUNTER ROGUE PRIEST",
-    [4] = "WARRIOR HUNTER ROGUE PRIEST DRUID", [7] = "WARRIOR ROGUE MAGE WARLOCK" }
-  local SKILLS = { [164] = 300, [171] = 300, [185] = 300, [356] = 300 }
+  -- Every class of every people of the side: nothing may stay shut for good.
+  local PEOPLES = { Alliance = { [1] = "WARRIOR PALADIN ROGUE PRIEST MAGE WARLOCK", [3] = "WARRIOR PALADIN HUNTER ROGUE PRIEST",
+    [4] = "WARRIOR HUNTER ROGUE PRIEST DRUID", [7] = "WARRIOR ROGUE MAGE WARLOCK" },
+    Horde = { [2] = "WARRIOR HUNTER ROGUE SHAMAN WARLOCK", [5] = "WARRIOR ROGUE PRIEST MAGE WARLOCK",
+    [6] = "WARRIOR HUNTER SHAMAN DRUID", [8] = "WARRIOR HUNTER ROGUE PRIEST SHAMAN MAGE" } }
+  local SKILLS = { [164] = 300, [171] = 300, [185] = 300, [356] = 300, [393] = 300 }
 
   for _, faction in ipairs(E.Factions.list) do it("opens every quest of " .. faction.key .. " made for them", function()
-    for race, classes in pairs(PEOPLES) do
+    for race, classes in pairs(PEOPLES[faction.side]) do
       for class in classes:gmatch("%u+") do
         local done, moved = {}, true
         local c = People.Character({ level = 60, race = race, class = class, skills = SKILLS })
-        c.side = "Alliance"
+        c.side = faction.side
         c.done = function(id) return done[id] or false end
         while moved do
           moved = false
@@ -77,15 +79,15 @@ describe("A level 60 who does everything", function()
   end) end
 end)
 
-describe("The four capitals", function()
+describe("The capitals of a side", function()
   local list = {}
-  for _, id in ipairs({ 69, 72, 47, 54 }) do list[id] = E.Factions.Get(id) end
+  for _, id in ipairs({ 69, 72, 47, 54, 76, 81, 68, 530 }) do list[id] = E.Factions.Get(id) end
 
   it("agree on every quest that pays several of them", function()
     for id, faction in pairs(list) do
       for number, quest in pairs(faction.quests) do
         for other, their in pairs(list) do
-          local twin = id < other and quest.rep > 0 and their.quests[number]
+          local twin = id < other and faction.side == their.side and quest.rep > 0 and their.quests[number]
           if twin and twin.rep > 0 then
             assert.are.equal(quest.rep, twin.rep, number)
             assert.is_true(quest.noSpill and twin.noSpill, number)
@@ -101,5 +103,9 @@ describe("The four capitals", function()
     assert.are.equal(0, gain(72, 54, 69))   -- Report to Goldshire
     assert.are.equal(0, gain(72, 7795, 69)) -- A Donation of Runecloth
     assert.are.equal(37, gain(72, 387, 69)) -- Quell The Uprising, 150 points
+    assert.are.equal(0, gain(76, 7824, 81)) -- A Donation of Runecloth
+    local crossed = 0
+    for _, quest in pairs(list[76].quests) do crossed = crossed + E.Spillover.Gain(list[76], quest, 69, 0, c, { rate = 0.25, cap = 42000 }) end
+    assert.are.equal(0, crossed)            -- nothing from one side to the other
   end)
 end)

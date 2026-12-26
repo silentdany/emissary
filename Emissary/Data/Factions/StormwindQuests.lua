@@ -292,11 +292,6 @@ Emissary.Factions.AddQuests(72, {
   [18962] = "Stinglasher's Glands",
   [19003] = "Head of Nefarian",
   [19020] = "Camp Mojache Zukk'ash Report",
-  [20490] = "Ironforge Mint",
-  [20492] = "Stormwind Nougat",
-  [20494] = "Gnomeregan Gumdrop",
-  [20496] = "Darnassus Marzipan",
-  [21545] = "Smokywood Supplies",
 }, {
   [5] = { name = "Jitters' Growling Gut", level = 20, min = 17, zone = 1431, rep = 25, side = "Alliance", start = { name = "Jitters", map = 1431, x = 18.3, y = 56.5 }, finish = { name = "Chef Grual", map = 1431, x = 73.8, y = 43.6 } },
   [6] = { name = "Bounty on Garrick Padfoot", level = 5, min = 2, zone = 1429, rep = 75, noSpill = true, side = "Alliance", start = { name = "Deputy Willem", map = 1429, x = 48.2, y = 43 }, finish = { name = "Deputy Willem", map = 1429, x = 48.2, y = 42.9 }, after = { 18 }, items = { { 182, 1 } } },
@@ -621,7 +616,6 @@ Emissary.Factions.AddQuests(72, {
   [1421] = { name = "The Lost Caravan", level = 35, min = 30, zone = 1435, rep = 100, side = "Alliance", start = { name = "Watcher Biggs", map = 1435, x = 26.7, y = 59.6 }, finish = { name = "Watcher Biggs", map = 1435, x = 26.7, y = 59.7 }, after = { 1396 }, items = { { 6170, 1 } } },
   [1425] = { name = "Deliver the First Shipment", level = 42, min = 30, zone = 1435, rep = 75, side = "Alliance", start = { name = "Watcher Biggs", map = 1435, x = 26.8, y = 59.7 }, finish = { name = "Quartermaster Lungertz", map = 1419, x = 66.5, y = 21.4 }, after = { 1398 }, items = { { 6178, 1 } } },
   [1447] = { name = "The Missing Diplomat", level = 31, min = 28, zone = 1453, rep = 50, side = "Alliance", start = { name = "Dashel Stonefist", map = 1453, x = 74.1, y = 59.2 }, finish = { name = "Dashel Stonefist", map = 1453, x = 74.1, y = 59.1 }, after = { 1246 } },
-  [1468] = { name = "Children's Week", level = 60, min = 10, zone = 1453, rep = 10, noSpill = true, side = "Alliance", start = { name = "Orphan Matron Nightingale", map = 1453, x = 56.3, y = 54.2 }, finish = { name = "Human Orphan", map = 1453, x = 56.3, y = 54.3 } },
   [1477] = { name = "Vital Supplies", level = 45, min = 40, zone = 1453, rep = 25, side = "Alliance", start = { name = "High Sorcerer Andromath", map = 1453, x = 48.8, y = 87.7 }, finish = { name = "Watchmaster Sorigal", map = 1431, x = 75.7, y = 46.3 } },
   [1598] = { name = "The Stolen Tome", level = 4, min = 1, zone = 1429, rep = 100, noSpill = true, side = "Alliance", classes = { "WARLOCK" }, start = { name = "Drusilla La Salle", map = 1429, x = 49.8, y = 42.7 }, finish = { name = "Drusilla La Salle", map = 1429, x = 49.9, y = 42.7 }, items = { { 6785, 1 } } },
   [1618] = { name = "Gearing Redridge", level = 16, min = 1, zone = 1455, rep = 100, side = "Alliance", start = { name = "Tormus Deepforge", map = 1455, x = 48.8, y = 42.8 }, finish = { name = "Verner Osgood", map = 1433, x = 25.9, y = 47.5 }, skill = { 164, 70 }, items = { { 2857, 4 }, { 6214, 4 } } },
@@ -724,7 +718,5 @@ Emissary.Factions.AddQuests(72, {
   [7647] = { name = "Judgment and Redemption", level = 60, min = 60, zone = 1453, rep = 200, side = "Alliance", races = { 1, 3 }, classes = { "PALADIN" }, kind = "DUNGEON", start = { name = "Lord Grayson Shadowbreaker", map = 1453, x = 48.5, y = 50.1 }, finish = { name = "Darkreaver's Fallen Charger" }, after = { 7646 }, items = { { 18799, 1 }, { 18792, 1 } } },
   [7648] = { name = "Grimand's Finest Work", level = 60, min = 60, zone = 1453, rep = 100, side = "Alliance", races = { 1, 3 }, classes = { "PALADIN" }, start = { name = "Grimand Elmore", map = 1453, x = 59.7, y = 34 }, finish = { name = "Lord Grayson Shadowbreaker", map = 1453, x = 48.5, y = 50.1 }, after = { 7642 }, items = { { 18753, 1 } } },
   [7781] = { name = "The Lord of Blackrock", level = 60, min = 60, zone = 1453, rep = 200, noSpill = true, side = "Alliance", start = { name = "Head of Nefarian" }, finish = { name = "Highlord Bolvar Fordragon", map = 1453, x = 80.1, y = 38.5 }, items = { { 19003, 1 } } },
-  [8311] = { name = "Hallow's End Treats for Jesper!", level = 60, min = 10, zone = 1453, rep = 75, noSpill = true, side = "Alliance", start = { name = "Jesper", map = 1453, x = 56.5, y = 51.8 }, finish = { name = "Jesper", map = 1453, x = 56.5, y = 51.8 }, items = { { 20492, 1 }, { 20494, 1 }, { 20490, 1 }, { 20496, 1 } } },
-  [8860] = { name = "New Year Celebrations!", level = 60, min = 1, zone = 1426, rep = 100, side = "Alliance", start = { name = "Wonderform Operator", map = 1426, x = 53.2, y = 35.6 }, finish = { name = "Innkeeper Allison", map = 1453, x = 60.5, y = 75.1 }, items = { { 21545, 1 } } },
   [98387] = { name = "Blackrock Blockade", level = 21, min = 18, zone = 1433, rep = 0, side = "Alliance", start = { name = "Marshal Marris", map = 1433, x = 28.3, y = 49 }, finish = { name = "Marshal Marris", map = 1433, x = 28.3, y = 49 } },
 })

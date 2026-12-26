@@ -2,9 +2,9 @@
 
 An add-on for **World of Warcraft: Forever** (client 1.60.1). It tells you what is left between you and Exalted: which quests, in which order, how much cloth, and what the mount costs at the end.
 
-The four capitals of the Alliance are in: Darnassus, Stormwind, Ironforge and the Gnomeregan Exiles. The engine knows no faction by name: each one is a data file, with its own look.
+The capitals of both sides are in: Darnassus, Stormwind, Ironforge and the Gnomeregan Exiles; Orgrimmar, Thunder Bluff, Undercity and the Darkspear Trolls. The engine knows no faction by name: each one is a data file, with its own look.
 
-> **In development.** 781 quests in all, with the donations and the mount of each capital. The points of a quest are marked "expected" until you hand it in: Emissary then keeps what the game really gave.
+> **In development.** 1,397 quests in all, with the donations and the mount of each capital. The points of a quest are marked "expected" until you hand it in: Emissary then keeps what the game really gave.
 
 ## What it does
 

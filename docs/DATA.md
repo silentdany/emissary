@@ -36,7 +36,7 @@ A quest:
 | `donation`, `repeatable` | true or left out |
 | `noSpill` | true when the quest passes nothing on to the other capitals |
 
-The four capitals take the same cloth and teach the same lessons: `Data/Capitals.lua` writes their donations and their mount. `animal` picks the words (`MOUNT_SLOW_<animal>`, `COST_<animal>`, ...).
+The capitals of both sides take the same cloth and teach the same lessons: `Data/Capitals.lua` writes their donations and their mount. `animal` picks the words (`MOUNT_SLOW_<animal>`, `COST_<animal>`, ...).
 
 A cost of the mount: `key` (COST_<key> in the locales), `spell` or `item`, `price` in copper, `discount` (`"HOME"` for the capital of the character, or a faction), `kind` (`SLOW`, `FAST`, both when left out), `foreign` (only for other races), `place`, `icon`, `unsure` (the window says that the price is to be confirmed).
 
@@ -45,24 +45,24 @@ A cost of the mount: `key` (COST_<key> in the locales), `spell` or `item`, `pric
 | Number | Source |
 | --- | --- |
 | Riding 100g and 1,000g, Tiger Riding 100g | Dany's notes |
-| Horse, Ram Riding and Mechanostrider Piloting 100g | supposed, from Tiger Riding: no source gives them. `unsure` in the data |
-| Mounts 20g and 200g, skill each one asks for (828, 824, 826, 10907) | client 1.60.1.71619, table ItemSparse |
+| The seven other animal lessons 100g | supposed, from Tiger Riding: no source gives them. `unsure` in the data |
+| Mounts 20g and 200g, skill each one asks for (828, 824, 826, 10907; 825, 18995, 10906, 10861) | client 1.60.1.71619, table ItemSparse |
 | Diplomat 2% by rank, Bartering 5% by rank | client, spells 1225485 and 1225459 |
 | Spillover 25%, up to Exalted | client, table Faction |
 | Donations (60 for 150 points, 20 for 50, 10 Morrowgrain for 50), the three people of Darnassus | Dany's notes |
-| Donations, trainers and sellers of the three other capitals | ForeverDB.net. It does not list 7796 and 7812, the runecloth given again to Stormwind and Gnomeregan: numbers of Classic |
+| Donations, trainers and sellers of the seven other capitals | ForeverDB.net. It does not list the runecloth given again to Stormwind (7796), Gnomeregan (7812), Orgrimmar (7832), Thunder Bluff (7825) and Undercity (7819): numbers of Classic |
 
-Only the live game can confirm: the price of the four riding lessons, and quests 7796 and 7812.
+Only the live game can confirm: the price of the animal lessons, and those five quests.
 
 ## Sharing
 
-A quest of one capital gives a quarter of its points to the three others. Three cases, written by `tools/foreverdb.lua`:
+A quest of one capital gives a quarter of its points to the three others of its side. Three cases, written by `tools/foreverdb.lua`:
 
-- **The cradles.** A quest of Teldrassil, Elwynn Forest or Dun Morogh up to level 12, or a first quest of a class, passes nothing on. In Dun Morogh, Ironforge and Gnomeregan both get the whole.
+- **The cradles.** A quest of Teldrassil, Elwynn Forest, Dun Morogh, Durotar, Mulgore or Tirisfal Glades up to level 12, or a first quest of a class, passes nothing on. In Dun Morogh, Ironforge and Gnomeregan both get the whole.
 - **Several capitals at once.** When two are paid the same, the others get nothing. When three or four are, all four get the whole.
 - **One paid more than the others.** Only that one counts as paid: the others get their quarter, whatever Classic said.
 
-Donations pass nothing on. Checked on 26 December 2026 against what Questie's players measured, donations included (nothing copied from there): 735 of 781 quests, 94%, give the four capitals exactly what these rules say. `Core/Learn.lua` corrects the rest: it keeps in `EmissaryDB.shared` whether a quest handed in reached the other capitals.
+Donations pass nothing on. Checked on 26 December 2026 against what Questie's players measured, donations included (nothing copied from there): 735 of 781 quests of the Alliance (94%) and 605 of 637 of the Horde (95%) give the four capitals exactly what these rules say. `Core/Learn.lua` corrects the rest: it keeps in `EmissaryDB.shared` whether a quest handed in reached the other capitals.
 
 The plan counts these quarters after the quests of the faction, one step for each capital. A quest never counts twice.
 
@@ -75,20 +75,28 @@ lua5.1 tools/foreverdb.lua <ForeverDB/Data> Darnassus Darnassus > Emissary/Data/
 lua5.1 tools/foreverdb.lua <ForeverDB/Data> Stormwind Stormwind > Emissary/Data/Factions/StormwindQuests.lua
 lua5.1 tools/foreverdb.lua <ForeverDB/Data> Ironforge Ironforge > Emissary/Data/Factions/IronforgeQuests.lua
 lua5.1 tools/foreverdb.lua <ForeverDB/Data> "Gnomeregan Exiles" Gnomeregan > Emissary/Data/Factions/GnomereganQuests.lua
+lua5.1 tools/foreverdb.lua <ForeverDB/Data> Orgrimmar Orgrimmar > Emissary/Data/Factions/OrgrimmarQuests.lua
+lua5.1 tools/foreverdb.lua <ForeverDB/Data> "Thunder Bluff" ThunderBluff > Emissary/Data/Factions/ThunderBluffQuests.lua
+lua5.1 tools/foreverdb.lua <ForeverDB/Data> Undercity Undercity > Emissary/Data/Factions/UndercityQuests.lua
+lua5.1 tools/foreverdb.lua <ForeverDB/Data> "Darkspear Trolls" Darkspear > Emissary/Data/Factions/DarkspearQuests.lua
 ```
 
 **Source.** The add-on of [ForeverDB.net](https://foreverdb.net), under GPL-3.0 with a credit to show. That is why Emissary is under GPL-3.0 too, and why the first line of the file and `Emissary/NOTICE.txt` must stay. Wowhead refuses automated readers (robots.txt, "Request blocked"): we do not go around that.
 
-**What is in it.** 781 different quests: some pay several capitals. The donations are not in this count. The last two columns are for a human rogue of level 60 with 3,100 points: runecloth left with the quests of the faction alone, then with those of the other capitals too.
+**What is in it.** 1,397 different quests, 777 for the Alliance and 620 for the Horde: some pay several capitals. The donations are not in this count. The last columns are for a rogue of level 60, human or orc, who still has the points of the first day (4,000 at home, 3,100 elsewhere, 500 for an orc in Undercity): runecloth left with the quests of the faction alone, then with those of the other capitals too.
 
-| Faction | Quests | Points | Steps that pay nothing | Human rogue | Runecloth | With the others |
+| Faction | Quests | Points | Steps that pay nothing | This rogue | Runecloth | With the others |
 | --- | --- | --- | --- | --- | --- | --- |
-| Darnassus | 238 | 20,700 | 54 | 229 for 20,200 | 7,300 | 3,700 |
-| Stormwind | 315 | 25,264 | 114 | 301 for 24,262 | 5,680 | 2,500 |
-| Ironforge | 224 | 20,510 | 88 | 212 for 19,660 | 7,520 | 3,960 |
-| Gnomeregan Exiles | 101 | 9,015 | 45 | 92 for 8,415 | 12,020 | 7,320 |
+| Darnassus | 236 | 20,615 | 54 | 227 for 20,115 | 7,340 | 3,760 |
+| Stormwind | 312 | 25,079 | 114 | 298 for 24,077 | 5,400 | 2,240 |
+| Ironforge | 221 | 20,225 | 87 | 209 for 19,375 | 7,640 | 4,080 |
+| Gnomeregan Exiles | 99 | 8,930 | 45 | 90 for 8,330 | 12,060 | 7,380 |
+| Orgrimmar | 212 | 21,075 | 66 | 205 for 20,515 | 6,820 | 3,960 |
+| Thunder Bluff | 162 | 15,450 | 45 | 145 for 13,975 | 9,800 | 6,420 |
+| Undercity | 209 | 19,105 | 52 | 192 for 17,780 | 9,320 | 6,260 |
+| Darkspear Trolls | 130 | 12,325 | 50 | 121 for 11,665 | 10,720 | 7,000 |
 
-**What is not.** Repeatable quests, those of a holiday, those ForeverDB marks as gone. Quests that are new in Forever: ForeverDB knows them but not what they pay.
+**What is not.** Repeatable quests, those of a holiday ("Seasonal" in ForeverDB, and Children's Week), those ForeverDB marks as gone. Quests that are new in Forever: ForeverDB knows them but not what they pay. Quest 5651 (Undercity): its 60 points fit no tier, and we do not guess.
 
 **Points.** ForeverDB keeps those of Classic. The game stores a tier, and table QuestFactionReward of the client gives its points in Forever:
 

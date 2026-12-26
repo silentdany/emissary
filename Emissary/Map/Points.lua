@@ -10,8 +10,11 @@ local Points = {
 }
 E.Points = Points
 
+-- The faction we follow: the first of our side when the one kept is not for us.
 function Points.Faction()
-  return E.Factions.Get(EmissaryCharDB.faction)
+  local faction, side = E.Factions.Get(EmissaryCharDB.faction), E.Character.Read().side
+  if faction and E.Factions.Open(faction, side) then return faction end
+  return E.Factions.For(side)[1] or faction
 end
 
 -- { { x, y, name, kind, entries } } for a map.

@@ -119,10 +119,6 @@ Emissary.Factions.AddQuests(54, {
   [18962] = "Stinglasher's Glands",
   [19003] = "Head of Nefarian",
   [19020] = "Camp Mojache Zukk'ash Report",
-  [20490] = "Ironforge Mint",
-  [20492] = "Stormwind Nougat",
-  [20494] = "Gnomeregan Gumdrop",
-  [20496] = "Darnassus Marzipan",
 }, {
   [10] = { name = "The Scrimshank Redemption", level = 48, min = 39, zone = 1446, rep = 0, start = { name = "Senior Surveyor Fizzledowser", map = 1446, x = 50.2, y = 27.5 }, finish = { name = "Senior Surveyor Fizzledowser", map = 1446, x = 50.2, y = 27.5 }, after = { 82 }, items = { { 8593, 1 } } },
   [82] = { name = "Noxious Lair Investigation", level = 47, min = 39, zone = 1446, rep = 0, start = { name = "Senior Surveyor Fizzledowser", map = 1446, x = 50.2, y = 27.5 }, finish = { name = "Alchemist Pestlezugg", map = 1446, x = 50.9, y = 27 }, after = { 992 }, items = { { 8587, 5 } } },
@@ -198,7 +194,6 @@ Emissary.Factions.AddQuests(54, {
   [1085] = { name = "On Guard in Stonetalon", level = 21, min = 17, zone = 1442, rep = 25, side = "Alliance", start = { name = "Kaela Shadowspear", map = 1442, x = 59.9, y = 66.9 }, finish = { name = "Gaxim Rustfizzle", map = 1442, x = 59.6, y = 67.1 } },
   [1091] = { name = "Kaela's Update", level = 22, min = 17, zone = 1442, rep = 0, side = "Alliance", start = { name = "Gaxim Rustfizzle", map = 1442, x = 59.4, y = 67.2 }, finish = { name = "Kaela Shadowspear", map = 1442, x = 59.9, y = 66.9 }, after = { 1079, 1080 }, items = { { 5717, 1 } } },
   [1179] = { name = "The Brassbolts Brothers", level = 30, min = 28, zone = 1455, rep = 100, side = "Alliance", start = { name = "Pilot Longbeard", map = 1455, x = 72.5, y = 93.6 }, finish = { name = "Wizzle Brassbolts", map = 1441, x = 78.1, y = 77.1 }, items = { { 5849, 1 } } },
-  [1468] = { name = "Children's Week", level = 60, min = 10, zone = 1453, rep = 10, noSpill = true, side = "Alliance", start = { name = "Orphan Matron Nightingale", map = 1453, x = 56.3, y = 54.2 }, finish = { name = "Human Orphan", map = 1453, x = 56.3, y = 54.3 } },
   [1579] = { name = "Gaffer Jacks", level = 12, min = 10, zone = 1439, rep = 50, side = "Alliance", start = { name = "Wizbang Cranktoggle", map = 1439, x = 37, y = 44.1 }, finish = { name = "Wizbang Cranktoggle", map = 1439, x = 37, y = 44.1 }, skill = { 356, 30 }, items = { { 6717, 8 } } },
   [1580] = { name = "Electropellers", level = 12, min = 10, zone = 1439, rep = 100, side = "Alliance", start = { name = "Wizbang Cranktoggle", map = 1439, x = 37, y = 44.1 }, finish = { name = "Wizbang Cranktoggle", map = 1439, x = 37, y = 44.1 }, after = { 1579 }, skill = { 356, 1 }, items = { { 6718, 12 } } },
   [1599] = { name = "Beginnings", level = 4, min = 1, zone = 1426, rep = 100, noSpill = true, side = "Alliance", classes = { "WARLOCK" }, start = { name = "Alamar Grimm", map = 1426, x = 28.6, y = 66.2 }, finish = { name = "Alamar Grimm", map = 1426, x = 28.6, y = 66.2 }, items = { { 6753, 3 } } },
@@ -268,6 +263,5 @@ Emissary.Factions.AddQuests(54, {
   [6392] = { name = "Return to Brock", level = 10, min = 10, zone = 1455, rep = 150, noSpill = true, side = "Alliance", races = { 3, 7 }, start = { name = "Gryth Thurden", map = 1455, x = 55.8, y = 47.7 }, finish = { name = "Brock Stoneseeker", map = 1432, x = 37.1, y = 47 }, after = { 6388 }, items = { { 16311, 1 } } },
   [7488] = { name = "Lethtendris's Web", level = 57, min = 54, zone = 1444, rep = 150, noSpill = true, side = "Alliance", kind = "DUNGEON", start = { name = "Latronicus Moonspear", map = 1444, x = 30.4, y = 46.1 }, finish = { name = "Latronicus Moonspear", map = 1444, x = 30.4, y = 46.1 }, items = { { 18426, 1 } } },
   [7781] = { name = "The Lord of Blackrock", level = 60, min = 60, zone = 1453, rep = 200, noSpill = true, side = "Alliance", start = { name = "Head of Nefarian" }, finish = { name = "Highlord Bolvar Fordragon", map = 1453, x = 80.1, y = 38.5 }, items = { { 19003, 1 } } },
-  [8311] = { name = "Hallow's End Treats for Jesper!", level = 60, min = 10, zone = 1453, rep = 75, noSpill = true, side = "Alliance", start = { name = "Jesper", map = 1453, x = 56.5, y = 51.8 }, finish = { name = "Jesper", map = 1453, x = 56.5, y = 51.8 }, items = { { 20492, 1 }, { 20494, 1 }, { 20490, 1 }, { 20496, 1 } } },
   [98323] = { name = "Secure the Mountain", level = 8, min = 4, zone = 1426, rep = 0, side = "Alliance", start = { name = "Mountaineer Gretchen", map = 1426, x = 44.1, y = 57 }, finish = { name = "Senir Whitebeard", map = 1426, x = 46.7, y = 53.8 } },
 })

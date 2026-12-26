@@ -40,6 +40,14 @@ Data/Factions/Ironforge.lua
 Data/Factions/IronforgeQuests.lua
 Data/Factions/Gnomeregan.lua
 Data/Factions/GnomereganQuests.lua
+Data/Factions/Orgrimmar.lua
+Data/Factions/OrgrimmarQuests.lua
+Data/Factions/ThunderBluff.lua
+Data/Factions/ThunderBluffQuests.lua
+Data/Factions/Undercity.lua
+Data/Factions/UndercityQuests.lua
+Data/Factions/Darkspear.lua
+Data/Factions/DarkspearQuests.lua
 
 Core/Character.lua
 Core/Learn.lua

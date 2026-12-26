@@ -25,10 +25,13 @@ local build = assert(io.open(folder .. "/QuestGuide.lua")):read("*l"):match("bui
 -- ForeverDB keeps the points of Classic. The game stores a tier, and table
 -- QuestFactionReward of the client 1.60.1 gives its points in Forever. 20, 50
 -- and 100 are no tier of Classic: they are already right.
-local TIERS = { [1] = 1, [5] = 5, [20] = 20, [10] = 10, [25] = 25, [75] = 50, [150] = 75, [250] = 100, [350] = 150, [500] = 200, [50] = 50, [100] = 100 }
+-- So is 200. What fits no tier (60, one quest) is left out: we do not guess.
+local TIERS = { [1] = 1, [5] = 5, [20] = 20, [200] = 200, [10] = 10,
+  [25] = 25, [75] = 50, [150] = 75, [250] = 100, [350] = 150, [500] = 200, [50] = 50, [100] = 100 }
 
--- Quests of a holiday (Hallow's End, Harvest Festival): not something to plan.
-local HOLIDAY = { [1658] = true, [8149] = true }
+-- Quests of a holiday are not something to plan. ForeverDB files most of them
+-- under "Seasonal", not these: Children's Week, Hallow's End, Harvest Festival.
+local HOLIDAY = { [1468] = true, [1658] = true, [8149] = true }
 
 local function split(text)
   local out = {}
@@ -89,12 +92,17 @@ local function person(id, side, who)
 end
 
 local CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", [7] = "SHAMAN", [8] = "MAGE", [9] = "WARLOCK", [11] = "DRUID" }
-local ALLIANCE, RACES = { [1] = true, [3] = true, [4] = true, [7] = true }, { [77] = true, [178] = true, [255] = true, [0] = true }
+local PEOPLES = { Alliance = { [1] = true, [3] = true, [4] = true, [7] = true }, Horde = { [2] = true, [5] = true, [6] = true, [8] = true } }
+local RACES = { [77] = true, [178] = true, [255] = true, [0] = true }
 local KINDS = { d = "DUNGEON", g = "GROUP", r = "RAID" }
 
--- The capitals of the Alliance share what they earn (docs/DATA.md, "Sharing").
-local CAPITALS = { Darnassus = true, Stormwind = true, Ironforge = true, ["Gnomeregan Exiles"] = true }
-local CRADLES = { ["Teldrassil"] = true, ["Elwynn Forest"] = true, ["Dun Morogh"] = true }
+-- The capitals of a side share what they earn (docs/DATA.md, "Sharing").
+local CAPITALS = ({
+  Alliance = { Darnassus = true, Stormwind = true, Ironforge = true, ["Gnomeregan Exiles"] = true },
+  Horde = { Orgrimmar = true, ["Thunder Bluff"] = true, Undercity = true, ["Darkspear Trolls"] = true },
+})[ours.side] or {}
+local CRADLES = { ["Teldrassil"] = true, ["Elwynn Forest"] = true, ["Dun Morogh"] = true,
+  ["Durotar"] = true, ["Mulgore"] = true, ["Tirisfal Glades"] = true }
 
 local items, dropped = {}, {}
 
@@ -106,7 +114,11 @@ local function reward(id)
   for faction, points in (guide[11] or ""):gmatch("(%d+):(%-?%d+)") do
     local name = db.qgS[tonumber(faction)]
     if tonumber(points) > 0 and (name == NAME or CAPITALS[NAME] and CAPITALS[name]) then
-      paid[name] = assert(TIERS[tonumber(points)], "no tier for " .. points)
+      if not TIERS[tonumber(points)] then
+        if name == NAME then dropped[#dropped + 1] = id .. " (no tier for " .. points .. ")" end
+        return nil
+      end
+      paid[name] = TIERS[tonumber(points)]
       best = math.max(best, paid[name])
     end
   end
@@ -125,7 +137,8 @@ local function read(id, points, alone)
   local name = filled(forever[1], classic[1], questie[1])
   if not name then return nil end
   local flags = classic[14] or ""
-  if points > 0 and (db.qcGone[id] or db.qfRemoved[id] or HOLIDAY[id] or flags:find("p")) then
+  local seasonal = db.qgS[tonumber(split(db.qgQuests[id])[1]) or 0] == "Seasonal"
+  if points > 0 and (db.qcGone[id] or db.qfRemoved[id] or HOLIDAY[id] or seasonal or flags:find("p")) then
     dropped[#dropped + 1] = id .. " " .. name
     return nil
   end
@@ -144,7 +157,7 @@ local function read(id, points, alone)
   local races = tonumber(classic[6]) or 0
   if not RACES[races] then
     quest.races = {}
-    for _, race in ipairs(bits(races)) do if ALLIANCE[race] or quest.side ~= "Alliance" then table.insert(quest.races, race) end end
+    for _, race in ipairs(bits(races)) do if not quest.side or PEOPLES[quest.side][race] then table.insert(quest.races, race) end end
   end
   local classes = tonumber(filled(classic[5])) or 0
   if classes > 0 then

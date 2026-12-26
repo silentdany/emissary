@@ -36,8 +36,10 @@ describe("The window", function()
   it("draws every page for every filter, plan and mount, in both languages", function()
     for _, locale in ipairs({ "enUS", "frFR" }) do
       for _, level in ipairs({ 1, 30, 60 }) do
-        for _, faction in ipairs({ 69, 72, 47, 54, People.ID }) do
-          start({ locale = locale, level = level, map = 1, x = 0.5, y = 0.5, standings = { [69] = 3100, [72] = 9000 } })
+        for _, faction in ipairs({ 69, 72, 47, 54, People.ID, 76, 81, 68, 530 }) do
+          local horde = E and faction ~= People.ID and E.Factions.Get(faction).side == "Horde"
+          start({ side = horde and "Horde" or nil, race = horde and 2 or nil, locale = locale, level = level, map = 1, x = 0.5, y = 0.5,
+            standings = { [69] = 3100, [72] = 9000 } })
           _G.EmissaryCharDB.faction = faction
           E.Window.Open()
           for _, filter in ipairs(E.Quests.FILTERS) do stub:Click(E.QuestPage.filters[filter]) end
@@ -100,8 +102,17 @@ describe("The window", function()
     assert.are_not.equal(before, E.Window.frame.title:GetText())
   end)
 
-  it("tells a character of the other side that this is not for them", function()
-    start({ side = "Horde" })
+  it("follows a capital of our side, on the map too", function()
+    start({ side = "Horde", race = 2, level = 60, real = true })
+    assert.are.equal("ORGRIMMAR", E.Points.Faction().key)
+    assert.is_true(#E.Points.On(1454) > 0)
+    assert.are.same({}, E.Points.On(1457))
+    E.Window.Open()
+    assert.are.equal(E.Names.Faction(E.Factions.Get(76)), E.Window.frame.title:GetText())
+  end)
+
+  it("tells a character of no side that this is not for them", function()
+    start({ side = "Neutral" })
     E.Window.Open()
     assert.are.equal(E.L.WRONG_SIDE, E.Window.frame.state:GetText())
   end)
@@ -275,6 +286,17 @@ describe("The points seen in the game", function()
     stub:Advance(5)
     assert.is_true(_G.EmissaryDB.shared[3])
     assert.is_nil(quests[3].noSpill)
+  end)
+
+  it("say nothing of the sharing once the other capitals are Exalted", function()
+    begin({})
+    for _, id in ipairs({ 69, 72, 47, 54 }) do stub.standings[id] = 42999 end
+    stub:Fire("UPDATE_FACTION")
+    stub:Advance(5)
+    handIn(1)
+    gain(75)
+    stub:Advance(5)
+    assert.is_nil(_G.EmissaryDB.shared[1])
   end)
 
   it("wait for points that come late", function()

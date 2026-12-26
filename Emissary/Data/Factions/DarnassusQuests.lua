@@ -183,10 +183,6 @@ Emissary.Factions.AddQuests(69, {
   [18962] = "Stinglasher's Glands",
   [19003] = "Head of Nefarian",
   [19020] = "Camp Mojache Zukk'ash Report",
-  [20490] = "Ironforge Mint",
-  [20492] = "Stormwind Nougat",
-  [20494] = "Gnomeregan Gumdrop",
-  [20496] = "Darnassus Marzipan",
 }, {
   [10] = { name = "The Scrimshank Redemption", level = 48, min = 39, zone = 1446, rep = 0, start = { name = "Senior Surveyor Fizzledowser", map = 1446, x = 50.2, y = 27.5 }, finish = { name = "Senior Surveyor Fizzledowser", map = 1446, x = 50.2, y = 27.5 }, after = { 82 }, items = { { 8593, 1 } } },
   [82] = { name = "Noxious Lair Investigation", level = 47, min = 39, zone = 1446, rep = 0, start = { name = "Senior Surveyor Fizzledowser", map = 1446, x = 50.2, y = 27.5 }, finish = { name = "Alchemist Pestlezugg", map = 1446, x = 50.9, y = 27 }, after = { 992 }, items = { { 8587, 5 } } },
@@ -350,7 +346,6 @@ Emissary.Factions.AddQuests(69, {
   [1439] = { name = "Search for Tyranis", level = 33, min = 30, zone = 1443, rep = 100, side = "Alliance", start = { name = "Dalinda Malem", map = 1443, x = 54.9, y = 26.2 }, finish = { name = "Dalinda Malem", map = 1443, x = 54.9, y = 26.2 }, after = { 1438 }, items = { { 6767, 1 } } },
   [1440] = { name = "Return to Vahlarriel", level = 33, min = 30, zone = 1443, rep = 150, side = "Alliance", start = { name = "Dalinda Malem", map = 1443, x = 54.9, y = 26.2 }, finish = { name = "Vahlarriel Demonslayer", map = 1443, x = 66.5, y = 11.8 }, after = { 1439 } },
   [1465] = { name = "Vahlarriel's Search", level = 33, min = 30, zone = 1443, rep = 75, side = "Alliance", start = { name = "Malem Chest", map = 1443, x = 56.6, y = 17.8 }, finish = { name = "Vahlarriel Demonslayer", map = 1443, x = 66.5, y = 11.8 }, after = { 1437 }, items = { { 6479, 1 } } },
-  [1468] = { name = "Children's Week", level = 60, min = 10, zone = 1453, rep = 10, noSpill = true, side = "Alliance", start = { name = "Orphan Matron Nightingale", map = 1453, x = 56.3, y = 54.2 }, finish = { name = "Human Orphan", map = 1453, x = 56.3, y = 54.3 } },
   [1581] = { name = "Elixirs for the Bladeleafs", level = 8, min = 4, zone = 1438, rep = 100, side = "Alliance", start = { name = "Syral Bladeleaf", map = 1438, x = 56.1, y = 57.8 }, finish = { name = "Syral Bladeleaf", map = 1438, x = 56.1, y = 57.8 }, skill = { 171, 20 }, items = { { 2454, 6 }, { 5997, 2 } } },
   [2118] = { name = "Plagued Lands", level = 14, min = 10, zone = 1439, rep = 100, side = "Alliance", start = { name = "Tharnariun Treetender", map = 1439, x = 38.8, y = 43.4 }, finish = { name = "Tharnariun Treetender", map = 1439, x = 38.8, y = 43.4 } },
   [2138] = { name = "Cleansing of the Infected", level = 16, min = 10, zone = 1439, rep = 100, side = "Alliance", start = { name = "Tharnariun Treetender", map = 1439, x = 38.8, y = 43.4 }, finish = { name = "Tharnariun Treetender", map = 1439, x = 38.8, y = 43.4 }, after = { 2118 } },
@@ -478,6 +473,5 @@ Emissary.Factions.AddQuests(69, {
   [7488] = { name = "Lethtendris's Web", level = 57, min = 54, zone = 1444, rep = 150, noSpill = true, side = "Alliance", kind = "DUNGEON", start = { name = "Latronicus Moonspear", map = 1444, x = 30.4, y = 46.1 }, finish = { name = "Latronicus Moonspear", map = 1444, x = 30.4, y = 46.1 }, items = { { 18426, 1 } } },
   [7733] = { name = "Improved Quality", level = 48, min = 40, zone = 1444, rep = 100, side = "Alliance", start = { name = "Pratt McGrubben", map = 1444, x = 30.6, y = 42.7 }, finish = { name = "Pratt McGrubben", map = 1444, x = 30.6, y = 42.7 }, after = { 2821 }, items = { { 18947, 10 } } },
   [7781] = { name = "The Lord of Blackrock", level = 60, min = 60, zone = 1453, rep = 200, noSpill = true, side = "Alliance", start = { name = "Head of Nefarian" }, finish = { name = "Highlord Bolvar Fordragon", map = 1453, x = 80.1, y = 38.5 }, items = { { 19003, 1 } } },
-  [8311] = { name = "Hallow's End Treats for Jesper!", level = 60, min = 10, zone = 1453, rep = 75, noSpill = true, side = "Alliance", start = { name = "Jesper", map = 1453, x = 56.5, y = 51.8 }, finish = { name = "Jesper", map = 1453, x = 56.5, y = 51.8 }, items = { { 20492, 1 }, { 20494, 1 }, { 20490, 1 }, { 20496, 1 } } },
   [98398] = { name = "The Oracle Tree", level = 12, min = 6, zone = 1438, rep = 0, side = "Alliance", start = { name = "Sentinel Arynia Cloudsbreak", map = 1438, x = 38.3, y = 34.3 }, finish = { name = "Oracle Tree Bark", map = 1438, x = 37, y = 34.1 } },
 })

@@ -28,18 +28,22 @@ function Learn.Apply()
 end
 
 -- `moved` is what each faction gained with this quest. Those it pays directly
--- say nothing, nor one that has all it can take.
+-- say nothing, nor one that has all it can take, nor those of the other side.
 local function share(id, moved)
-  local direct, others, shared = false, false, false
+  local group, others, shared
   for _, data in ipairs(E.Factions.list) do
     local quest = data.quests[id]
-    if quest and quest.rep > 0 then
-      direct = direct or data.group ~= nil and not quest.donation and (moved[data.id] or 0) > 0
-    elseif data.group and moved[data.id] and known[data.id] < EmissaryDB.config.spillover.cap then
+    if quest and quest.rep > 0 and not quest.donation and (moved[data.id] or 0) > 0 then group = group or data.group end
+  end
+  if not group then return end
+  for _, data in ipairs(E.Factions.list) do
+    local quest = data.quests[id]
+    local paid = quest and quest.rep > 0
+    if data.group == group and not paid and moved[data.id] and known[data.id] < EmissaryDB.config.spillover.cap then
       others, shared = true, shared or moved[data.id] > 0
     end
   end
-  if direct and others then EmissaryDB.shared[id] = shared end
+  if others then EmissaryDB.shared[id] = shared end
 end
 
 local wait

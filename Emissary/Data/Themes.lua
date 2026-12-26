@@ -46,6 +46,44 @@ E.Themes = {
     bar = { 0.10, 0.55, 0.58 },
     glow = { 0.55, 0.95, 1.00 },
   },
+  ORC = {
+    painting = { file = PLACES .. "UI_Horde\\Horde_0", columns = 3, rows = 2, tile = 512, view = { 0, 210, 1536, 524 },
+      sky = PLACES .. "UI_Orc\\mm_orc_sky_01" },
+    crest = { file = CREDITS .. "Orcshield", columns = 2, rows = 2 },
+    backdrop = "Artifacts-Rogue-BG",
+    flag = "Interface\\WorldStateFrame\\HordeFlag",
+    icon = "Interface\\Icons\\Spell_Arcane_TeleportOrgrimmar",
+    bar = { 0.62, 0.13, 0.08 },
+    glow = { 1.00, 0.55, 0.40 },
+  },
+  TAUREN = {
+    painting = { file = PLACES .. "UI_Tauren\\UI_Tauren_0", columns = 3, rows = 2, tile = 512, view = { 0, 300, 1536, 614 },
+      sky = PLACES .. "UI_Tauren\\UI_TaurenSky" },
+    crest = { file = CREDITS .. "Taurencrest", columns = 2, rows = 2 },
+    backdrop = "Artifacts-Paladin-BG",
+    flag = "Interface\\WorldStateFrame\\HordeFlag",
+    icon = "Interface\\Icons\\Spell_Arcane_TeleportThunderBluff",
+    bar = { 0.58, 0.40, 0.16 },
+    glow = { 1.00, 0.85, 0.55 },
+  },
+  FORSAKEN = {
+    painting = { file = CREDITS .. "TirisfallGlades", columns = 3, rows = 2, view = { 0, 110, 640, 241 } },
+    crest = { file = CREDITS .. "ForsakenCrest", columns = 2, rows = 2 },
+    backdrop = "Artifacts-Warlock-BG",
+    flag = "Interface\\WorldStateFrame\\HordeFlag",
+    icon = "Interface\\Icons\\Spell_Arcane_TeleportUnderCity",
+    bar = { 0.16, 0.45, 0.30 },
+    glow = { 0.60, 1.00, 0.75 },
+  },
+  TROLL = {
+    painting = { file = CREDITS .. "TrollFacade", columns = 4, rows = 2, view = { 0, 236, 740, 387 } },
+    crest = { file = CREDITS .. "TrollBanner", columns = 2, rows = 2 },
+    backdrop = "Artifacts-Hunter-BG",
+    flag = "Interface\\WorldStateFrame\\HordeFlag",
+    icon = "Interface\\Icons\\Inv_Misc_Tournaments_Symbol_Troll",
+    bar = { 0.10, 0.45, 0.48 },
+    glow = { 0.55, 0.95, 0.90 },
+  },
 }
 
 -- An icon for each zone: those of the exploration achievements.
@@ -66,5 +104,7 @@ E.ZoneIcons = {
   [1449] = ZONE .. "UnGoroCrater_01", [1450] = "Interface\\Icons\\Spell_Nature_Regeneration", [1451] = ZONE .. "Silithus_01",
   [1452] = ZONE .. "Winterspring",
   [1453] = "Interface\\Icons\\Spell_Arcane_TeleportStormWind", [1455] = ZONE .. "Ironforge", [1457] = ZONE .. "Darnassus",
+  [1454] = "Interface\\Icons\\Spell_Arcane_TeleportOrgrimmar", [1456] = "Interface\\Icons\\Spell_Arcane_TeleportThunderBluff",
+  [1458] = "Interface\\Icons\\Spell_Arcane_TeleportUnderCity",
 }
 E.ZONE_ICON = "Interface\\Icons\\INV_Misc_Map_01"

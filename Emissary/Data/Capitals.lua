@@ -1,4 +1,4 @@
--- What the capitals of the Alliance have in common: the same four gifts of
+-- What the capitals of both sides have in common: the same four gifts of
 -- cloth, then runecloth again and again, and the same two lessons of riding.
 -- Each file of Data/Factions says who, where and which quests.
 local Capital = {}

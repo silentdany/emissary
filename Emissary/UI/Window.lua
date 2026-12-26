@@ -87,11 +87,7 @@ end
 -- The page of a faction this character cannot serve says why.
 function Window.Faction()
   local faction = E.Points.Faction() or E.Factions.list[1]
-  local side = E.Character.Read().side
-  if E.Factions.Open(faction, side) then return faction, true end
-  local other = E.Factions.For(side)[1]
-  if other then EmissaryCharDB.faction = other.id end
-  return other or faction, other ~= nil
+  return faction, E.Factions.Open(faction, E.Character.Read().side)
 end
 
 function Window.Refresh()
