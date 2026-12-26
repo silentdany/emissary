@@ -334,14 +334,41 @@ describe("The totems of the centaurs", function()
   it("follow the quests and the hunt, up to Exalted", function()
     for id, gift in pairs({ [92] = 92812, [93] = 92811 }) do
       local steps = plan(id, { standings = { [id] = 2000 }, bags = { [254432] = 20 } }).steps
-      assert.are.equal("ZONE HUNT GIFT", steps[1].kind .. " " .. steps[2].kind .. " " .. steps[3].kind)
-      assert.are.equal(3100, steps[1].points) -- Buying Friendship, and the quest of our side
-      assert.are.equal(195, steps[2].kills)
-      assert.are.same({ gift, 44, 220, 200 }, { steps[3].gift.quest.id, steps[3].gift.times, steps[3].gift.need, steps[3].gift.missing })
-      assert.are.equal(3, #steps)
-      assert.is_truthy(E.PlanPage.note:GetText():find("costs you 3,750 points", 1, true))
+      local kinds, late = {}, 0
+      for i, step in ipairs(steps) do
+        kinds[i] = step.kind
+        if i > 2 and step.kind == "ZONE" then late = late + step.points end
+      end
+      -- The Valley of Bones waits for Honored: the hunt fills the gap.
+      assert.are.equal("ZONE HUNT ZONE ZONE GIFT", table.concat(kinds, " "))
+      assert.are.equal(5250, steps[1].points)
+      assert.are.same({ 88, 9000 }, { steps[2].kills, steps[2].to })
+      assert.are.equal(id == 92 and 10625 or 11125, late)
+      assert.are.same({ 1443, 2652 }, { steps[3].map, steps[4].map }) -- the quest that opens the others goes first
+      local last = steps[5].gift
+      assert.are.same({ gift, 30, 150, 130 }, { last.quest.id, last.times, last.need, last.missing })
+      assert.is_truthy(E.PlanPage.note:GetText():find("five times as much", 1, true))
+      assert.is_truthy(E.PlanPage.numbers:GetText():find("^%d+ quests"))
       assert.is_truthy(E.PlanPage.result:GetText():find("Exalted"))
     end
+  end)
+
+  it("count the quest of a profession for those who have it", function()
+    local function first(skills)
+      start({ level = 60, real = true, standings = { [92] = 2000 } })
+      local c = setmetatable({ skill = function(id) return skills[id] or 0 end }, { __index = E.Character.Read() })
+      return E.Strategy.Build("HUNT", E.Factions.Get(92), c, 42000).steps[1].points
+    end
+    assert.are.equal(5250, first({}))
+    assert.are.equal(6250, first({ [333] = 1 }))
+    assert.are.equal(8250, first({ [333] = 300, [197] = 1, [165] = 75 }))
+  end)
+
+  it("belong to one clan: the friendship of the other closes the door", function()
+    plan(92, { standings = { [92] = 5000 }, done = { [93226] = true } })
+    local gelkis = E.Factions.Get(92)
+    assert.are.equal("NEVER", E.Quests.Status(gelkis, gelkis.quests[93227], E.Character.Read()))
+    assert.are.equal("NEVER", E.Quests.Status(gelkis, gelkis.quests[92812], E.Character.Read()))
   end)
 
   it("are taken from Friendly on, once the friendship is bought", function()

@@ -4,7 +4,7 @@ An add-on for **World of Warcraft: Forever** (client 1.60.1). It tells you what 
 
 The capitals of both sides are in: Darnassus, Stormwind, Ironforge and the Gnomeregan Exiles; Orgrimmar, Thunder Bluff, Undercity and the Darkspear Trolls. So are the five cities of the Steamwheedle Cartel, the Argent Dawn, Timbermaw Hold, the Cenarion Circle, the Thorium Brotherhood, the Shen'dralar, the Darkmoon Faire, Ravenholdt, both clans of centaurs, the Hydraxian Waterlords, the Bloodsail Buccaneers, the Wildhammer Clan, the Wintersaber Trainers and the six factions of the battlegrounds. Fifteen more, absent from Classic, are only followed: no source we may use says what their quests pay, so Emissary writes it down while you play. The engine knows no faction by name: each one is a data file, with its own look.
 
-> **In development.** 1,759 quests in all, with the donations and the mount of each capital, what the other factions take again and again, and what they pay for a hunt. 792 rewards in 36 factions. The points of a quest are marked "expected" until you hand it in: Emissary then keeps what the game really gave.
+> **In development.** 1,794 quests in all, with the donations and the mount of each capital, what the other factions take again and again, and what they pay for a hunt. 792 rewards in 36 factions. The points of a quest are marked "expected" until you hand it in: Emissary then keeps what the game really gave.
 
 ## What it does
 

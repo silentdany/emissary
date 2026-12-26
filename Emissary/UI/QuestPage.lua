@@ -107,7 +107,8 @@ local function reason(faction, quest, status, c)
   if status == "LATER" then return L.STATUS_LATER:format(quest.min) end
   if status == "LOCKED" then
     if not E.Quests.Skilled(quest, c) then
-      return L.STATUS_SKILL:format(E.Names.Skill(quest.skill[1]), quest.skill[2])
+      local name, rank = E.Names.Skill(quest.skill[1]), quest.skill[2]
+      return rank > 1 and L.STATUS_SKILL:format(name, rank) or L.STATUS_TRADE:format(name)
     end
     for _, id in ipairs(E.Quests.Before(quest)) do
       local before = faction.quests[id]

@@ -73,6 +73,24 @@ local TOO_LATE = { [8481] = true }
 -- The text of these quests asks for Neutral, their fields do not.
 local NEUTRAL = { [8470] = 576, [8471] = 576 }
 
+-- The clans of centaurs have their own numbers in Forever, which ForeverDB does
+-- not hold: those of players' guides, the same on all of them (docs/DATA.md,
+-- "The clans of centaurs"). Its own list says what comes before the new quests.
+local CLANS = {
+  ["Gelkis Clan Centaur"] = { [1368] = 250, [1382] = 250, [1384] = 500, [1370] = 500, [1373] = 1000, [92755] = 1000, [92814] = 1000,
+    [92817] = 1000, [93034] = 125, [93035] = 500, [93037] = 500, [93041] = 500, [93044] = 500, [93045] = 500, [93058] = 500,
+    [93062] = 500, [93122] = 500, [93125] = 500, [93128] = 6000 },
+  ["Magram Clan Centaur"] = { [1367] = 250, [1385] = 250, [1386] = 500, [1369] = 500, [92743] = 1000, [1371] = 1000, [92754] = 1000,
+    [92818] = 1000, [92841] = 125, [92844] = 500, [92846] = 500, [92847] = 500, [92873] = 500, [92893] = 500, [92894] = 500,
+    [93066] = 500, [93072] = 500, [93129] = 500, [93188] = 500, [93196] = 6000 },
+}
+-- What the same guides say these quests ask for: Honored, a profession, goods.
+local HONORED = { [93034] = 92, [93125] = 92, [92841] = 93 }
+local TRADE = { [92755] = 333, [92814] = 197, [92817] = 165, [92754] = 171, [92818] = 164, [1371] = 202 }
+local GOODS = { [92755] = { 11135, 3, "Greater Mystic Essence" }, [92814] = { 10008, 1, "White Bandit Mask" },
+  [92817] = { 5739, 1, "Barbaric Harness" }, [92754] = { 13459, 3, "Greater Shadow Protection Potion" },
+  [92818] = { 3855, 2, "Massive Iron Axe" } }
+
 local function split(text)
   local out = {}
   for part in ((text or "") .. "|"):gmatch("([^|]*)|") do out[#out + 1] = part end
@@ -152,6 +170,7 @@ local items, dropped = {}, {}
 -- What a quest pays our faction, and whether the other cities get their share:
 -- the best paid earns, the others get a part of it through the game.
 local function reward(id)
+  if CLANS[NAME] then return CLANS[NAME][id] end
   local guide = split(db.qgQuests[id])
   local paid, best, count = {}, 0, 0
   for faction, points in (guide[11] or ""):gmatch("(%d+):(%-?%d+)") do
@@ -197,7 +216,9 @@ local function read(id, points, alone)
     after = ids(classic[7]), any = ids(classic[8]), kind = KINDS[flags:match("[rdg]") or ""],
     standing = standing > 0 and { whom, standing } or NEUTRAL[id] and { NEUTRAL[id], 0 } or nil,
   }
+  if CLANS[NAME] and not db.qcQuests[id] then quest.after = ids(split(db.qgQuests[id])[12]) end
   if FREE[id] then quest.after = nil end
+  if HONORED[id] then quest.standing = { HONORED[id], 9000 } end
   quest.zone = quest.start and quest.start.map or quest.finish and quest.finish.map
   if quest.any and #quest.any == 1 then quest.after, quest.any = quest.after or quest.any, nil end
   local side = filled(classic[4], forever[11])
@@ -229,6 +250,8 @@ local function read(id, points, alone)
   end
   local skill, rank = (classic[13] or ""):match("^(%d+):(%d+)")
   if skill then quest.skill = { tonumber(skill), tonumber(rank) } end
+  if TRADE[id] then quest.skill = { TRADE[id], 1 } end
+  if GOODS[id] then quest.items, items[GOODS[id][1]] = { { GOODS[id][1], GOODS[id][2] } }, GOODS[id][3] end
   return quest
 end
 
@@ -289,7 +312,8 @@ end
 print("-- Data: ForeverDB.net (https://foreverdb.net), build " .. build .. ". Reuse requires this credit: see NOTICE.txt (GPL-3.0 section 7(b)).")
 print("-- Derived from their Data/QuestForever.lua, QuestClassic.lua (CMaNGOS classic-db, GPL-3.0), QuestQuestie.lua")
 print("-- (QuestieDB, GPL-3.0) and QuestGuide.lua. Written by tools/foreverdb.lua: do not edit by hand.")
-print("-- Points: the tier of Classic, at the rate of table QuestFactionReward of the client. Expected, not yet seen.")
+print(CLANS[NAME] and "-- Points: players' guides (docs/DATA.md, \"The clans of centaurs\"). Expected, not yet seen."
+  or "-- Points: the tier of Classic, at the rate of table QuestFactionReward of the client. Expected, not yet seen.")
 print("-- luacheck: max line length 999")
 print(("Emissary.Factions.AddQuests(%s, {"):format(ours.id))
 local list = {}

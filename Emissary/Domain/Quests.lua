@@ -36,12 +36,33 @@ function Quests.Welcome(quest, c)
   return not quest.standing or c.standing(quest.standing[1]) >= quest.standing[2]
 end
 
+-- Do we have the profession at all, whatever the rank?
+function Quests.InTrade(quest, c)
+  return not quest.skill or c.skill(quest.skill[1]) > 0
+end
+
 -- The quests right before this one, whether all or one of them is needed.
 function Quests.Before(quest)
   local out = {}
   for _, id in ipairs(quest.after or {}) do out[#out + 1] = id end
   for _, id in ipairs(quest.any or {}) do out[#out + 1] = id end
   return out
+end
+
+-- The standing with its own faction a quest waits for, itself or through what
+-- comes before it. Nil when it asks for none.
+function Quests.Gate(faction, quest, c, seen)
+  seen = seen or {}
+  if seen[quest.id] or c.done(quest.id) then return nil end
+  seen[quest.id] = true
+  local gate = quest.standing and quest.standing[1] == faction.id and quest.standing[2] or nil
+  for _, id in ipairs(Quests.Before(quest)) do
+    local before = faction.quests[id]
+    local theirs = before and Quests.Gate(faction, before, c, seen)
+    if theirs and (not gate or theirs > gate) then gate = theirs end
+  end
+  seen[quest.id] = nil
+  return gate
 end
 
 -- The status of a quest for this character:

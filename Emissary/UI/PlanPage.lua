@@ -110,17 +110,17 @@ local function rounds(plan, c)
 end
 
 local function numbers(plan)
-  local quests, points, others, shared, cloth, hunt = 0, 0, 0, 0, {}, nil
+  local quests, points, others, shared, cloth, hunt, kills = 0, 0, 0, 0, {}, nil, 0
   for _, step in ipairs(plan.steps) do
     if step.kind == "ZONE" then quests, points = quests + #step.entries, points + step.points end
     if step.kind == "SHARE" then others, shared = others + #step.entries, shared + step.points end
-    if step.kind == "HUNT" then hunt = step end
+    if step.kind == "HUNT" then hunt, kills = step, kills + step.kills end
   end
   local lines = {}
   if quests > 0 then lines[1] = (quests == 1 and L.PLAN_QUEST or L.PLAN_QUESTS):format(E.Names.Number(quests), E.Names.Number(points)) end
   if others > 0 then lines[#lines + 1] = L.PLAN_SHARED:format(E.Names.Number(others), E.Names.Number(shared)) end
   if hunt then
-    lines[#lines + 1] = L.PLAN_HUNT:format(L["HUNT_" .. PlanPage.faction.hunt.prey]:format(E.Names.Number(hunt.kills)), hunt.each,
+    lines[#lines + 1] = L.PLAN_HUNT:format(L["HUNT_" .. PlanPage.faction.hunt.prey]:format(E.Names.Number(kills)), hunt.each,
       E.Names.Level((E.Standing.Of(hunt.to))))
   end
   if plan.gifts then
@@ -172,9 +172,7 @@ function PlanPage.Refresh(faction, c)
   local note = level and c.level < level and L.PLAN_FOR:format(level) or nil
   if id == "HUNT" then
     local low = E.Hunt.Low(E.Hunt.Camp(faction, c), c) and L.HUNT_LOW or note
-    local gift = plan.gifts and plan.gifts.again
-    local loss = gift and E.Names.Loss(gift.quest)
-    note = L["HUNT_NOTE_" .. faction.hunt.prey] .. (loss and "\n" .. loss or "") .. (low and "\n" .. low or "")
+    note = L["HUNT_NOTE_" .. faction.hunt.prey] .. (low and "\n" .. low or "")
   end
   Put(PlanPage.note, note, 10)
 end

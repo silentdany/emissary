@@ -29,8 +29,10 @@ describe("The data of", function()
       assert.is_truthy(E.Locales.enUS["FACTION_" .. faction.key])
       local paid = { [0] = true, [20] = true }
       for _, points in ipairs(E.Standing.TIERS) do paid[points] = true end
-      -- The totems of the centaurs, from players' guides: no tier.
-      if faction.key == "GELKIS" or faction.key == "MAGRAM" then paid[750], paid[3000] = true, true end
+      -- The clans of centaurs, from players' guides: no tier.
+      if faction.key == "GELKIS" or faction.key == "MAGRAM" then
+        for _, points in ipairs({ 125, 250, 500, 750, 1000, 3000, 6000 }) do paid[points] = true end
+      end
       for id, quest in pairs(faction.quests) do
         local where = faction.key .. " " .. id
         assert.is_true(type(quest.name) == "string" and #quest.name > 0, where)
@@ -150,7 +152,7 @@ describe("A level 60 who does everything", function()
     [4] = "WARRIOR HUNTER ROGUE PRIEST DRUID", [7] = "WARRIOR ROGUE MAGE WARLOCK" },
     Horde = { [2] = "WARRIOR HUNTER ROGUE SHAMAN WARLOCK", [5] = "WARRIOR ROGUE PRIEST MAGE WARLOCK",
     [6] = "WARRIOR HUNTER SHAMAN DRUID", [8] = "WARRIOR HUNTER ROGUE PRIEST SHAMAN MAGE" } }
-  local SKILLS = { [164] = 300, [171] = 300, [185] = 300, [356] = 300, [393] = 300, [197] = 300, [165] = 300, [182] = 300 }
+  local SKILLS = { [164] = 300, [171] = 300, [185] = 300, [356] = 300, [393] = 300, [197] = 300, [165] = 300, [182] = 300, [202] = 300, [333] = 300 }
 
   for _, side in ipairs({ "Alliance", "Horde" }) do for _, faction in ipairs(E.Factions.For(side)) do
     it("opens every quest of " .. faction.key .. " made for them, " .. side, function()

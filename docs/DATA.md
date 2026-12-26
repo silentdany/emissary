@@ -50,7 +50,7 @@ A quest:
 
 A faction with no donation, no hunt and no quest that pays is only followed: the window says so, shows the words of the game about it, and waits for the notebook.
 
-`hunt` replaces the three plans by one: every quest, the hunt up to `cap`, then the donations. `prey` picks the words (`HUNT_<prey>`, `HUNT_NOTE_<prey>`), and `camps` go from the weakest to the strongest.
+`hunt` replaces the three plans by one: every quest, the hunt up to `cap`, then the donations. `prey` picks the words (`HUNT_<prey>`, `HUNT_NOTE_<prey>`), and `camps` go from the weakest to the strongest. `opens = true` when most quests wait for a standing the hunt leads to: the plan then goes from quests to hunt to quests.
 
 The capitals of both sides take the same cloth and teach the same lessons: `Data/Capitals.lua` writes their donations and their mount. `animal` picks the words (`MOUNT_SLOW_<animal>`, `COST_<animal>`, ...).
 
@@ -154,9 +154,15 @@ Quests come from ForeverDB.net, at the rate of the tiers below. The creatures, t
 | Wildhammer Clan | 10 points for each Witherbark or Vilebranch troll, to the end. 5 Troll Tribal Necklaces for 25 (2881, after 2880) | CMaNGOS, ForeverDB.net |
 | Bloodsail Buccaneers | 25 points for each Booty Bay Bruiser, until Revered, and 125 lost with the whole Cartel | CMaNGOS. We start at -6,500 |
 
-**The totems of the centaurs.** New in Forever. Every centaur of Desolace carries them, they are not bound (table ItemSparse) and players sell them (the auction prices of ForeverDB.net). First 5 of them to Captain Pentigast or Gurda Wildmane (93224, 93225: no point known), which opens "Buying Friendship" of the clan we choose (93227, 94873, 93226, 94872), once; then "Economic Warfare", again and again. The quests, who gives them and where: ForeverDB.net. The client does not say what they pay: 3,000 and 750 are on both wowforever.be and rankedboost.com (the pages of "The rewards"). That each hand-in costs 3,750 with the other clan is on rankedboost.com alone; wowforever.be only says that one goes down when the other goes up. The probe looks at all three (E05).
+**The clans of centaurs.** Forever gave each a long chain, and what they pay follows no tier.
 
-Not in the plan: the other quests the same guides give to each clan. The new ones are in ForeverDB without their points.
+- **The quests**, who gives them, where and in which order: ForeverDB.net. `tools/foreverdb.lua` writes them, with the points, goods and professions below (`CLANS`, `HONORED`, `TRADE`, `GOODS`).
+- **The points:** wowforever.be and rankedboost.com (the pages of "The rewards"), which agree on every quest: 125, 250, 500, 1,000, 3,000 for "Buying Friendship" and 6,000 for "Khan Jehn". Checked against what Questie's players measured in Forever (nothing copied from there): all of them, and all of them the same. These two sites keep the points of Classic for older factions, so do not take a number from them without such a check. The first quest of each side pays 250, not the 100 of its tier.
+- **What the other clan loses:** five times what we gain, by quests, kills and totems. Same check.
+- **The standings:** both sites open the Valley of Bones at Honored, and we follow them. QuestieDB asks for Friendly. The probe tells: a quest offered that we call locked (E07).
+- **The professions:** three quests of each clan are for one, whatever the rank. The plan counts them for those who have it.
+- **Totems:** every centaur of Desolace carries them, they are not bound (table ItemSparse) and players sell them (the auction prices of ForeverDB.net). First 5 of them to Captain Pentigast or Gurda Wildmane (93224, 93225: no point known), which opens "Buying Friendship" of the clan we choose (93227, 94873, 93226, 94872), once and for one clan only (QuestieDB); then "Economic Warfare" (92812, 92811), again and again: 5 for 750 points, from Friendly to the end.
+- **Left out:** "Khan Hratha" (96222), which pays neither clan.
 
 What is far below our level may pay less when killed: no source says how much in Forever. The window warns from nine levels up.
 
@@ -250,7 +256,7 @@ And the same way: "Booty Bay" BootyBay, Ratchet Ratchet, Gadgetzan Gadgetzan, Ev
 
 **Source.** The add-on of [ForeverDB.net](https://foreverdb.net), under GPL-3.0 with a credit to show. That is why Emissary is under GPL-3.0 too, and why the first line of the file and `Emissary/NOTICE.txt` must stay. Wowhead refuses automated readers (robots.txt, "Request blocked"): we do not go around that.
 
-**What is in it.** 1,759 different quests. 162 pay the Steamwheedle Cartel, 1,397 pay the capitals, 777 for the Alliance and 620 for the Horde, some of them several. The donations are not in this count. The last columns are for a rogue of level 60, human or orc, who still has the points of the first day (4,000 at home, 3,100 elsewhere, 500 for an orc in Undercity): runecloth left with the quests of the faction alone, then with those of the other capitals too.
+**What is in it.** 1,794 different quests. 162 pay the Steamwheedle Cartel, 1,397 pay the capitals, 777 for the Alliance and 620 for the Horde, some of them several. The donations are not in this count. The last columns are for a rogue of level 60, human or orc, who still has the points of the first day (4,000 at home, 3,100 elsewhere, 500 for an orc in Undercity): runecloth left with the quests of the faction alone, then with those of the other capitals too.
 
 | Faction | Quests | Points | Steps that pay nothing | This rogue | Runecloth | With the others |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -277,7 +283,8 @@ The same rogue with the others, "60: all that is left" or the hunt, and Exalted 
 | Shen'dralar | 14 | 2,800 | 5 for 1,000 | 205 librams |
 | Darkmoon Faire | 5 | 250 | 4 for 200 | 530 eyes, 2,190 widgets |
 | Ravenholdt | 5 | 460 | 5 for 460 | 4,155 junkboxes |
-| Gelkis, Magram | 4 | 6,200 | 2 for 3,100 | 195 kills, 220 totems |
+| Gelkis | 21 | 22,125 | 16 for 15,875 | 88 kills on the way, 150 totems |
+| Magram | 22 | 22,625 | 17 for 16,375 | 88 kills on the way, 150 totems |
 | Hydraxian Waterlords | 0 | 0 | 0 | 1,800 kills, Honored |
 | Wildhammer Clan | 0 | 0 | 0 | 4,200 kills |
 | Bloodsail Buccaneers | 1 | 10 | 1 for 10 | 1,100 kills, Revered |

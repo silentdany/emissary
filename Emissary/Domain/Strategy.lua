@@ -61,10 +61,31 @@ local function addZones(result, list)
   end
 end
 
+-- The quests of a list that come first and open others of it.
+local function openers(entries)
+  local listed, wanted, out = {}, {}, {}
+  for _, entry in ipairs(entries) do listed[entry.quest.id] = true end
+  for _, entry in ipairs(entries) do
+    local first = true
+    for _, id in ipairs(E.Quests.Before(entry.quest)) do
+      if listed[id] then first, wanted[id] = false, true end
+    end
+    out[entry.quest.id] = first
+  end
+  for id, first in pairs(out) do out[id] = first and wanted[id] or nil end
+  return out
+end
+
 -- Every quest left, the zones that pay the most first: the fewer trips the better.
-local function addRichest(result, faction, c)
-  local list = zones(E.Quests.List(faction, c, "TODO"))
+local function addRichest(result, faction, c, entries)
+  local list = zones(entries or E.Quests.List(faction, c, "TODO"))
+  -- In a part of the chain, the zone that opens the rest goes before.
+  local open = openers(entries or {})
+  for _, zone in ipairs(list) do
+    for _, entry in ipairs(zone.entries) do zone.opens = zone.opens or open[entry.quest.id] or false end
+  end
   table.sort(list, function(a, b)
+    if a.opens ~= b.opens then return a.opens end
     if a.points ~= b.points then return a.points > b.points end
     return a.map < b.map
   end)
@@ -78,6 +99,41 @@ local function addShares(result, faction, c, filter)
     share.kind = "SHARE"
     result.steps[#result.steps + 1] = share
     result.points = result.points + share.points
+  end
+end
+
+local function addHunt(result, faction, c, target)
+  local step = E.Hunt.Step(faction, c, result.points, target)
+  if not step then return false end
+  result.steps[#result.steps + 1] = step
+  result.points = result.points + step.points
+  return true
+end
+
+-- When most quests wait for a standing the hunt leads to (`opens`): those we may
+-- take, then the hunt up to what the next ones ask for, and so on. Those of a profession we do not
+-- have are not for us.
+local function addQuestsAndHunt(result, faction, c)
+  local left = {}
+  for _, entry in ipairs(E.Quests.List(faction, c, "TODO")) do
+    if E.Quests.InTrade(entry.quest, c) then left[#left + 1] = entry end
+  end
+  while #left > 0 and result.points < result.target do
+    local now, later, next = {}, {}, nil
+    for _, entry in ipairs(left) do
+      local gate = E.Quests.Gate(faction, entry.quest, c)
+      if gate and gate > result.points then
+        later[#later + 1], next = entry, math.min(next or gate, gate)
+      else
+        now[#now + 1] = entry
+      end
+    end
+    if #now > 0 then
+      addRichest(result, faction, c, now)
+    elseif not addHunt(result, faction, c, math.min(next, result.target)) then
+      return addRichest(result, faction, c, later) -- the hunt does not go that far
+    end
+    left = later
   end
 end
 
@@ -104,12 +160,8 @@ local BUILD = {
     result.steps, result.points = plan.steps, plan.points
   end,
   HUNT = function(result, faction, c)
-    addRichest(result, faction, c)
-    local step = E.Hunt.Step(faction, c, result.points, result.target)
-    if step then
-      result.steps[#result.steps + 1] = step
-      result.points = result.points + step.points
-    end
+    if faction.hunt.opens then addQuestsAndHunt(result, faction, c) else addRichest(result, faction, c) end
+    addHunt(result, faction, c, result.target)
     addGifts(result, faction, c)
   end,
   CHEAP = function(result, faction, c)

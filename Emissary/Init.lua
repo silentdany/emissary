@@ -1,3 +1,3 @@
 -- The only global of the add-on. Every module is a sub-table of it.
 Emissary = Emissary or {}
-Emissary.VERSION = "0.5.2"
+Emissary.VERSION = "0.5.3"
