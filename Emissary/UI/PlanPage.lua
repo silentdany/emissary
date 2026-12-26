@@ -1,0 +1,106 @@
+-- The plan: three ways to the standing we want, step by step.
+local E = Emissary
+local L = E.L
+local Theme = E.Theme
+
+local PlanPage = {}
+E.PlanPage = PlanPage
+E.Window.pages.PLAN = PlanPage
+
+local ROW, LIST, PAPER = 34, 436, 464
+
+local function makeRow(row)
+  Theme.Fill(row, 0, 0, row.width, ROW - 2, { 0, 0, 0, 0.42 }, { layer = "BACKGROUND" })
+  Theme.Image(row, 0, 0, row.width, ROW - 2, { file = "Interface\\QuestFrame\\UI-QuestLogTitleHighlight", layer = "HIGHLIGHT",
+    add = true, color = { 0.78, 0.60, 1.00 } }):SetAlpha(0.6)
+  row.number = Theme.Text(row, "GameFontNormalSmall", 2, 10, 22, 12, { align = "CENTER", color = Theme.GRAY })
+  row.icon = Theme.Icon(row, 28, 3, 26)
+  row.name = Theme.Text(row, "GameFontNormal", 62, 3, row.width - 130, 14, { color = Theme.WHITE, line = true })
+  row.what = Theme.Text(row, "GameFontNormalSmall", 62, 18, row.width - 130, 12, { color = Theme.GRAY, line = true })
+  row.points = Theme.Text(row, "GameFontNormal", row.width - 66, 9, 58, 14, { align = "RIGHT", color = Theme.GOLD })
+  row:SetScript("OnClick", function() PlanPage.Go(row.item) end)
+end
+
+local function fillRow(row, step)
+  row.number:SetText(step.number)
+  row.points:SetText(L.PLUS:format(E.Names.Number(step.points)))
+  if step.kind == "ZONE" then
+    row.icon:SetTexture(E.ZoneIcons[step.map] or E.ZONE_ICON)
+    row.name:SetText(E.Names.Map(step.map))
+    row.what:SetText((#step.entries == 1 and L.QUEST_ONE or L.QUESTS_MANY):format(#step.entries))
+  else
+    local gift = step.gift
+    row.icon:SetTexture(E.Names.ItemIcon(gift.item) or E.ZONE_ICON)
+    row.name:SetText(E.Names.Quest(gift.quest))
+    row.what:SetText(L.GIVE:format(E.Names.Number(gift.need), E.Names.Item(gift.item, PlanPage.faction)))
+  end
+end
+
+-- A step of quests opens the map of its zone, a gift opens the donations.
+function PlanPage.Go(step)
+  if step.kind == "GIFT" then return E.Window.Open("GIFTS") end
+  E.QuestPage.Open(step.entries[1].quest.id)
+end
+
+function PlanPage.Build(view)
+  PlanPage.choices = {}
+  for i, id in ipairs(E.Strategy.LIST) do
+    PlanPage.choices[id] = Theme.Button(view, (i - 1) * 252, 0, 244, L["STRATEGY_" .. id], function()
+      EmissaryCharDB.strategy = id
+      PlanPage.Refresh(PlanPage.faction, E.Character.Read())
+    end)
+  end
+  PlanPage.list = Theme.List(view, 0, 44, LIST, 10 * ROW, ROW, makeRow, fillRow)
+  PlanPage.empty = Theme.Text(view, "GameFontNormal", 40, 160, LIST - 80, 80, { align = "CENTER" })
+  local paper = Theme.Parchment(view, PAPER, 48, 284, 332)
+  local function text(font, color) return Theme.Text(paper, font, 16, 0, 252, 0, { color = color }) end
+  PlanPage.title, PlanPage.intro = text("QuestTitleFont", Theme.INK), text("GameFontNormal", Theme.INK)
+  PlanPage.numbers, PlanPage.result = text("GameFontNormal", Theme.INK), text("GameFontNormal", Theme.GREEN)
+  PlanPage.note = text("GameFontNormalSmall", Theme.FADED)
+  PlanPage.flow = Theme.Flow(paper, 16)
+end
+
+local function numbers(plan)
+  local quests, points, cloth = 0, 0, {}
+  for _, step in ipairs(plan.steps) do
+    if step.kind == "ZONE" then quests, points = quests + #step.entries, points + step.points end
+  end
+  local lines = {}
+  if quests > 0 then lines[1] = L.PLAN_QUESTS:format(E.Names.Number(quests), E.Names.Number(points)) end
+  if plan.gifts then
+    for _, entry in ipairs(E.Donations.Items(plan.gifts)) do
+      cloth[#cloth + 1] = L.PLAN_ITEM:format(E.Names.Number(entry.missing), E.Names.Item(entry.item, PlanPage.faction))
+    end
+  end
+  if #cloth > 0 then lines[#lines + 1] = L.PLAN_GATHER .. "\n" .. table.concat(cloth, "\n") end
+  return table.concat(lines, "\n\n")
+end
+
+function PlanPage.Refresh(faction, c)
+  local id = EmissaryCharDB.strategy
+  PlanPage.faction = faction
+  local plan = E.Strategy.Build(id, faction, c, EmissaryCharDB.target)
+  for i, step in ipairs(plan.steps) do step.number = i end
+  for key, button in pairs(PlanPage.choices) do button.Select(key == id) end
+  PlanPage.list.Set(plan.steps, PlanPage.shown == id)
+  PlanPage.shown = id
+  local arrived = plan.reached and #plan.steps == 0
+  PlanPage.empty:SetText(#plan.steps > 0 and "" or arrived and L.PLAN_ARRIVED or L.PLAN_EMPTY)
+  local goal = E.Names.Level((E.Standing.Of(plan.target)))
+  local flow, Put = PlanPage.flow, PlanPage.flow.Put
+  flow.Start(14)
+  Put(PlanPage.title, L["STRATEGY_" .. id])
+  Put(PlanPage.intro, L["INTRO_" .. id], 6)
+  Put(PlanPage.numbers, numbers(plan), 10)
+  local result
+  if plan.reached then
+    result = L.PLAN_REACHED:format(goal)
+  elseif id == "LEVELING" then
+    result = L.PLAN_LATER:format(E.Names.Number(plan.later))
+  else
+    result = L.PLAN_SHORT:format(E.Names.Number(plan.target - plan.points), goal)
+  end
+  Theme.Color(PlanPage.result, plan.reached and Theme.GREEN or Theme.RED)
+  Put(PlanPage.result, result, 10)
+  Put(PlanPage.note, id ~= "LEVELING" and c.level < E.Strategy.MAX_LEVEL and L.PLAN_FOR_60 or nil, 10)
+end

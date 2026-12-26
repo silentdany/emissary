@@ -1,0 +1,81 @@
+-- Three ways to the same standing. Pure.
+--   LEVELING  the quests of our level, zone by zone, while we grow
+--   FAST      level 60, gold is no object: only donations
+--   CHEAP     level 60, time is no object: every quest left, then donations
+-- Each answers { steps, points, target, reached }. A step is
+--   { kind = "ZONE", map, entries, points }  or  { kind = "GIFT", gift, points }
+local E = Emissary
+
+local Strategy = { LIST = { "LEVELING", "CHEAP", "FAST" }, MAX_LEVEL = 60 }
+E.Strategy = Strategy
+
+-- Quests grouped by the map of the one who gives them.
+local function zones(entries)
+  local out, byMap = {}, {}
+  for _, entry in ipairs(entries) do
+    local map = entry.place and entry.place.map or entry.quest.zone or 0
+    local zone = byMap[map]
+    if not zone then
+      zone = { kind = "ZONE", map = map, entries = {}, points = 0, level = 99 }
+      byMap[map] = zone
+      out[#out + 1] = zone
+    end
+    zone.entries[#zone.entries + 1] = entry
+    zone.points = zone.points + entry.points
+    zone.level = math.min(zone.level, entry.quest.level)
+  end
+  return out
+end
+
+local function addGifts(result, faction, c)
+  local plan = E.Donations.Plan(faction, c, result.points, result.target)
+  for _, gift in ipairs(plan.once) do
+    result.steps[#result.steps + 1] = { kind = "GIFT", gift = gift, points = gift.points }
+  end
+  if plan.again then result.steps[#result.steps + 1] = { kind = "GIFT", gift = plan.again, points = plan.again.points } end
+  result.points, result.gifts = plan.points, plan
+end
+
+-- Quests count until the target is reached: the rest is not needed.
+local function addZones(result, list)
+  for _, zone in ipairs(list) do
+    if result.points >= result.target then return end
+    result.steps[#result.steps + 1] = zone
+    result.points = result.points + zone.points
+  end
+end
+
+local BUILD = {
+  -- Our zone first, then the zones whose quests are the lowest: they are the
+  -- ones we will outgrow. What the quests cannot give is left to donations.
+  LEVELING = function(result, faction, c)
+    local list = zones(E.Quests.List(faction, c, "LEVEL"))
+    table.sort(list, function(a, b)
+      if (a.map == c.map) ~= (b.map == c.map) then return a.map == c.map end
+      if a.level ~= b.level then return a.level < b.level end
+      return a.map < b.map
+    end)
+    addZones(result, list)
+    result.later = 0 -- points of the quests that will open while we grow
+    for _, entry in ipairs(E.Quests.List(faction, c, "TODO")) do result.later = result.later + entry.points end
+    for _, step in ipairs(result.steps) do result.later = result.later - step.points end
+  end,
+  FAST = addGifts,
+  -- The zones that pay the most first: the fewer trips the better.
+  CHEAP = function(result, faction, c)
+    local list = zones(E.Quests.List(faction, c, "TODO"))
+    table.sort(list, function(a, b)
+      if a.points ~= b.points then return a.points > b.points end
+      return a.map < b.map
+    end)
+    addZones(result, list)
+    addGifts(result, faction, c)
+  end,
+}
+
+function Strategy.Build(id, faction, c, target)
+  local result = { id = id, steps = {}, points = c.standing(faction.id), target = target }
+  if result.points < target then BUILD[id](result, faction, c) end
+  result.reached = result.points >= target
+  return result
+end

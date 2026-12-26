@@ -1,0 +1,49 @@
+## Interface: 16001
+## Title: Emissary, Reputation Planner
+## Notes: Every quest, chain and donation left to reach Exalted, at your level and in your zone.
+## Notes-frFR: Toutes les quêtes, chaînes et dons qui vous séparent d'Exalté, à votre niveau et dans votre zone.
+## IconTexture: Interface\Icons\Achievement_Zone_Darnassus
+## Category: Quests
+## Category-frFR: Quêtes
+## Author: silentdany
+## Version: 0.1.0
+## SavedVariables: EmissaryDB
+## SavedVariablesPerCharacter: EmissaryCharDB
+
+Init.lua
+
+Locales/enUS.lua
+Locales/frFR.lua
+Locales/Locale.lua
+
+Core/Core.lua
+Core/Safe.lua
+Core/DB.lua
+
+Domain/Standing.lua
+Domain/Factions.lua
+Domain/Quests.lua
+Domain/Spillover.lua
+Domain/Donations.lua
+Domain/Strategy.lua
+Domain/Mount.lua
+
+Data/Themes.lua
+Data/Factions/Darnassus.lua
+
+Core/Character.lua
+Core/Names.lua
+
+Map/Points.lua
+Map/WorldMap.lua
+Map/Minimap.lua
+
+UI/Theme.lua
+UI/Window.lua
+UI/QuestPage.lua
+UI/PlanPage.lua
+UI/DonationPage.lua
+UI/MountPage.lua
+UI/MiniPanel.lua
+UI/MinimapButton.lua
+Core/Slash.lua

@@ -1,0 +1,38 @@
+-- The look of a people, from the images of the client: nothing is drawn by us.
+-- painting and crest are cut in squares of 256 pixels by the game (columns,
+-- rows); view is the part of the painting we show, in its own pixels.
+local E = Emissary
+
+local CREDITS = "Interface\\Glues\\Credits\\"
+
+E.Themes = {
+  NIGHT_ELF = {
+    painting = { file = CREDITS .. "Darnasis", columns = 3, rows = 2, view = { 0, 165, 640, 290 } },
+    crest = { file = CREDITS .. "Nightelfcrest", columns = 2, rows = 2 },
+    backdrop = "Artifacts-Druid-BG",
+    flag = "Interface\\WorldStateFrame\\AllianceFlag",
+    icon = "Interface\\Icons\\Achievement_Zone_Darnassus",
+    bar = { 0.47, 0.27, 0.66 },
+    glow = { 0.78, 0.66, 1.00 },
+  },
+}
+
+-- An icon for each zone: those of the exploration achievements.
+local ZONE = "Interface\\Icons\\Achievement_Zone_"
+E.ZoneIcons = {
+  [1411] = ZONE .. "Durotar", [1412] = ZONE .. "Mulgore_01", [1413] = ZONE .. "Barrens_01",
+  [1416] = ZONE .. "AlteracMountains_01", [1417] = ZONE .. "ArathiHighlands_01", [1418] = ZONE .. "Badlands_01",
+  [1419] = ZONE .. "BlastedLands_01", [1420] = ZONE .. "TirisfalGlades_01", [1421] = ZONE .. "Silverpine_01",
+  [1422] = ZONE .. "WesternPlaguelands_01", [1423] = ZONE .. "EasternPlaguelands", [1424] = ZONE .. "HillsbradFoothills",
+  [1425] = ZONE .. "Hinterlands_01", [1426] = ZONE .. "DunMorogh", [1427] = ZONE .. "SearingGorge_01",
+  [1428] = ZONE .. "BurningSteppes_01", [1429] = ZONE .. "ElwynnForest", [1430] = ZONE .. "DeadwindPass",
+  [1431] = ZONE .. "Duskwood", [1432] = ZONE .. "LochModan", [1433] = ZONE .. "RedridgeMountains",
+  [1434] = ZONE .. "Stranglethorn_01", [1435] = ZONE .. "SwampSorrows_01", [1436] = ZONE .. "WestFall_01",
+  [1437] = ZONE .. "Wetlands_01", [1438] = ZONE .. "Darnassus", [1439] = ZONE .. "Darkshore_01",
+  [1440] = ZONE .. "Ashenvale_01", [1441] = ZONE .. "ThousandNeedles_01", [1442] = ZONE .. "Stonetalon_01",
+  [1443] = ZONE .. "Desolace", [1444] = ZONE .. "Feralas", [1445] = ZONE .. "DustwallowMarsh",
+  [1446] = ZONE .. "Tanaris_01", [1447] = ZONE .. "Azshara_01", [1448] = ZONE .. "Felwood",
+  [1449] = ZONE .. "UnGoroCrater_01", [1450] = "Interface\\Icons\\Spell_Nature_Regeneration", [1451] = ZONE .. "Silithus_01",
+  [1452] = ZONE .. "Winterspring", [1455] = ZONE .. "Ironforge", [1457] = ZONE .. "Darnassus",
+}
+E.ZONE_ICON = "Interface\\Icons\\INV_Misc_Map_01"

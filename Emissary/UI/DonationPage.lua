@@ -1,0 +1,125 @@
+-- The donations: how much cloth is left to give, how much we hold, what the
+-- rest costs at the prices the player types.
+local E = Emissary
+local L = E.L
+local Theme = E.Theme
+
+local DonationPage = { rows = {}, others = {} }
+E.DonationPage = DonationPage
+E.Window.pages.GIFTS = DonationPage
+
+local ROWS, ROW, TOP = 5, 46, 40
+local COLUMNS = { NEED = 360, OWN = 448, MISSING = 536, PRICE = 640 }
+
+-- Silver typed by the player -> copper for one. Nil when it is not a number.
+function DonationPage.ReadPrice(text)
+  local value = tonumber(((text or ""):gsub(",", ".")))
+  return value and value > 0 and math.floor(value * 100 + 0.5) or nil
+end
+
+local function priceBox(parent, x, y, onPrice)
+  local box = CreateFrame("EditBox", nil, parent)
+  box:SetPoint("TOPLEFT", parent, "TOPLEFT", x, -y)
+  box:SetSize(66, 22)
+  Theme.Fill(box, -5, 0, 76, 22, { 0, 0, 0, 0.55 }, { layer = "BACKGROUND" })
+  Theme.Fill(box, -5, 21, 76, 1, Theme.EDGE, { layer = "BORDER" })
+  box:SetFontObject("GameFontHighlight")
+  box:SetAutoFocus(false)
+  box:SetMaxLetters(8)
+  box:SetJustifyH("RIGHT")
+  box:SetScript("OnEscapePressed", box.ClearFocus)
+  box:SetScript("OnEnterPressed", box.ClearFocus)
+  box:SetScript("OnEditFocusLost", function() onPrice(DonationPage.ReadPrice(box:GetText())) end)
+  Theme.Tooltip(box, function(tip)
+    tip:SetText(L.PRICE)
+    tip:AddLine(L.PRICE_HINT, 1, 1, 1, true)
+  end)
+  return box
+end
+
+local function makeRow(view, i)
+  local row = CreateFrame("Frame", nil, view)
+  row:SetPoint("TOPLEFT", view, "TOPLEFT", 0, -(TOP + (i - 1) * ROW))
+  row:SetSize(748, ROW - 4)
+  Theme.Fill(row, 0, 0, 748, ROW - 4, { 0, 0, 0, 0.42 }, { layer = "BACKGROUND" })
+  row.icon = Theme.Icon(row, 6, 5, 32)
+  row.name = Theme.Text(row, "GameFontNormal", 48, 6, 306, 14, { color = Theme.WHITE, line = true })
+  row.what = Theme.Text(row, "GameFontNormalSmall", 48, 23, 306, 12, { color = Theme.GRAY, line = true })
+  for key, x in pairs(COLUMNS) do
+    if key ~= "PRICE" then row[key] = Theme.Text(row, "GameFontNormal", x, 14, 78, 14, { align = "RIGHT", color = Theme.PALE }) end
+  end
+  row.price = priceBox(row, COLUMNS.PRICE + 24, 10, function(price)
+    if not row.item or EmissaryDB.prices[row.item] == price then return end
+    EmissaryDB.prices[row.item] = price
+    E:Fire("EMISSARY_CHANGED")
+  end)
+  return row
+end
+
+function DonationPage.Build(view)
+  DonationPage.view = view
+  Theme.Text(view, "GameFontNormal", 4, 8, 340, 14, { color = Theme.GOLD, text = L.GIFTS_TITLE })
+  for key, x in pairs(COLUMNS) do
+    Theme.Text(view, "GameFontNormalSmall", x - 10, 10, key == "PRICE" and 104 or 88, 12, { align = "RIGHT", text = L["COLUMN_" .. key] })
+  end
+  for i = 1, ROWS do DonationPage.rows[i] = makeRow(view, i) end
+  local paper = Theme.Parchment(view, 12, TOP + ROWS * ROW + 16, 724, 96)
+  DonationPage.total = Theme.Text(paper, "GameFontNormal", 20, 14, 336, 72, { color = Theme.INK })
+  DonationPage.other = Theme.Text(paper, "GameFontNormal", 376, 14, 226, 72, { color = Theme.INK })
+  DonationPage.go = Theme.Button(paper, 610, 34, 100, L.MAP, function() E.Points.Go(DonationPage.place) end)
+  DonationPage.empty = Theme.Text(view, "GameFontNormal", 160, 130, 428, 60, { align = "CENTER" })
+end
+
+local function fillRow(row, gift, faction)
+  row.item = gift.item
+  row.icon:SetTexture(E.Names.ItemIcon(gift.item) or E.ZONE_ICON)
+  row.name:SetText(E.Names.Item(gift.item, faction))
+  local times = gift.times > 1 and L.GIFT_TIMES:format(E.Names.Number(gift.times), gift.each) or L.GIFT_ONCE
+  if gift.status == "LATER" then times = L.STATUS_LATER:format(gift.quest.min) end
+  row.what:SetText(times .. L.GIFT_POINTS:format(E.Names.Number(gift.points)))
+  row.NEED:SetText(E.Names.Number(gift.need))
+  row.OWN:SetText(E.Names.Number(math.min(gift.own, gift.need)))
+  row.MISSING:SetText(E.Names.Number(gift.missing))
+  Theme.Color(row.MISSING, gift.missing > 0 and Theme.WHITE or Theme.GRAY)
+  local price = EmissaryDB.prices[gift.item]
+  -- Never under the fingers of the player.
+  if not row.price:HasFocus() then row.price:SetText(price and tostring(price / 100) or "") end
+end
+
+-- The same item twice (60 to give once, then by 20): what we hold counts once.
+local function share(gifts)
+  local left = {}
+  for _, gift in ipairs(gifts) do
+    left[gift.item] = left[gift.item] or gift.own
+    gift.own = left[gift.item]
+    gift.missing = math.max(0, gift.need - gift.own)
+    left[gift.item] = math.max(0, left[gift.item] - gift.need)
+  end
+end
+
+function DonationPage.Refresh(faction, c)
+  local target = EmissaryCharDB.target
+  local points = c.standing(faction.id)
+  local plan = E.Donations.Plan(faction, c, points, target)
+  local gifts = {}
+  for _, gift in ipairs(plan.once) do gifts[#gifts + 1] = gift end
+  gifts[#gifts + 1] = plan.again
+  local cost, known = E.Donations.Cost(plan, EmissaryDB.prices) -- before the split below
+  share(gifts)
+  for i, row in ipairs(DonationPage.rows) do
+    row:SetShown(gifts[i] ~= nil)
+    if gifts[i] then fillRow(row, gifts[i], faction) end
+  end
+  local goal = E.Names.Level((E.Standing.Of(target)))
+  DonationPage.empty:SetText(#gifts > 0 and "" or points >= target and L.PLAN_ARRIVED or L.GIFTS_NONE)
+  local lines = { L.GIFTS_TOTAL:format(goal) }
+  lines[2] = known and L.GIFTS_COST:format(E.Names.Money(cost)) or L.GIFTS_NO_PRICE
+  lines[3] = L.GIFTS_QUESTS:format(E.Names.Number(E.Quests.Progress(faction, c).left))
+  DonationPage.total:SetText(table.concat(lines, "\n"))
+  -- The other donation, alone, for the same distance.
+  local other = E.Donations.Compare(faction, c, points, target)[2]
+  DonationPage.other:SetText(other and L.GIFTS_OTHER:format(E.Names.Number(other.need), E.Names.Item(other.item, faction)) or "")
+  local quest = faction.donations and faction.quests[faction.donations.again[1]]
+  DonationPage.place = quest and quest.start
+  DonationPage.go:SetShown(DonationPage.place ~= nil)
+end

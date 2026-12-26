@@ -1,0 +1,201 @@
+-- The engine, without the game: quests, donations, plans, mount.
+local Stub = require("helpers.wow_stub")
+local People = require("helpers.people")
+
+local E, faction
+local function names(entries)
+  local out = {}
+  for i, entry in ipairs(entries) do out[i] = (entry.quest or entry).name end
+  return table.concat(out, ", ")
+end
+
+before_each(function()
+  E = Stub.Pure("Domain/Standing.lua", "Domain/Factions.lua", "Domain/Quests.lua", "Domain/Spillover.lua",
+    "Domain/Donations.lua", "Domain/Strategy.lua", "Domain/Mount.lua")
+  faction = People.Faction()
+  E.Factions.Add(faction)
+end)
+
+describe("Standing", function()
+  it("finds the level, the points into it and its length", function()
+    local level, into, length = E.Standing.Of(3100)
+    assert.are.same({ "FRIENDLY", 100, 6000 }, { level.key, into, length })
+    level, into, length = E.Standing.Of(42000)
+    assert.are.same({ "EXALTED", 0 }, { level.key, into })
+    assert.is_nil(length)
+    assert.are.equal("UNFRIENDLY", E.Standing.Of(-1).key)
+  end)
+
+  it("adds the talent, two percent by rank, rounded down", function()
+    assert.are.equal(100, E.Standing.Gain(100, 0))
+    assert.are.equal(110, E.Standing.Gain(100, 5))
+    assert.are.equal(76, E.Standing.Gain(75, 1))
+  end)
+end)
+
+describe("A quest", function()
+  local function status(id, options) return E.Quests.Status(faction, faction.quests[id], People.Character(options)) end
+
+  it("follows the character", function()
+    assert.are.equal("OPEN", status(1))
+    assert.are.equal("LATER", status(1, { level = 7 }))
+    assert.are.equal("ACTIVE", status(1, { log = { 1 } }))
+    assert.are.equal("READY", status(1, { log = { 1 }, ready = { 1 } }))
+    assert.are.equal("DONE", status(1, { done = { 1 } }))
+    assert.are.equal("LOCKED", status(3, { done = { 1 } }))
+    assert.are.equal("OPEN", status(3, { done = { 1, 2 } }))
+  end)
+
+  it("is closed to the other classes, and so is what follows it", function()
+    assert.are.equal("NEVER", status(4))
+    assert.are.equal("NEVER", status(5))
+    assert.are.equal("OPEN", status(4, { class = "DRUID" }))
+    assert.are.equal("LOCKED", status(5, { class = "DRUID" }))
+  end)
+
+  it("closes when the other road was taken", function()
+    assert.are.equal("NEVER", status(8, { done = { 7 } }))
+    assert.are.equal("NEVER", status(8, { log = { 7 } }))
+    assert.are.equal("OPEN", status(8))
+  end)
+
+  it("stays open after a donation that repeats", function()
+    assert.are.equal("OPEN", status(104, { done = { 104 } }))
+  end)
+
+  it("survives a loop in the data", function()
+    faction.quests[1].after = { 3 }
+    assert.are.equal("LOCKED", status(1))
+    assert.are.equal(3, #E.Quests.Chain(faction, 1))
+  end)
+end)
+
+describe("The list", function()
+  local function list(filter, options) return names(E.Quests.List(faction, People.Character(options), filter)) end
+
+  it("sorts what is open first, by level, and leaves donations and empty steps out", function()
+    assert.are.equal("Cradle, First, This road, That road, High, Third", list("TODO"))
+  end)
+
+  it("keeps what suits our level", function()
+    assert.are.equal("Cradle, First", list("LEVEL", { level = 10 }))
+    assert.are.equal("", list("LEVEL", { level = 6, done = { 9 } }))
+  end)
+
+  it("puts the nearest first in our zone", function()
+    faction.quests[9].start = { name = "Far", map = 1, x = 90, y = 90 }
+    local entries = E.Quests.List(faction, People.Character({ x = 0.5, y = 0.4 }), "HERE")
+    assert.are.equal("First, Cradle", names(entries))
+    assert.are.equal(100, math.floor(entries[1].distance + 0.5))
+  end)
+
+  it("sends us to the one who takes a quest once it is done", function()
+    assert.are.equal("Cradle", list("HERE", { map = 1, log = { 1 }, ready = { 1 } }))
+    assert.is_truthy(list("HERE", { map = 2, log = { 1 }, ready = { 1 } }):find("First"))
+  end)
+
+  it("counts how far we are", function()
+    local p = E.Quests.Progress(faction, People.Character({ done = { 1, 9 }, diplomat = 5 }))
+    assert.are.same({ done = 2, total = 6, left = 385 + 550 + 220 + 220 }, p)
+  end)
+
+  it("gives the whole chain from any step", function()
+    for id = 1, 3 do assert.are.equal("First, Second, Third", names(E.Quests.Chain(faction, id))) end
+    assert.are.equal("Cradle", names(E.Quests.Chain(faction, 9)))
+  end)
+end)
+
+describe("Spillover", function()
+  local rules = { rate = 0.25, cap = 42000 }
+  local function gain(id, target, standing) return E.Spillover.Gain(faction, faction.quests[id], target, standing or 0, People.Character(), rules) end
+
+  it("passes a quarter to the capitals of the same side", function()
+    assert.are.equal(25, gain(1, 72))
+    assert.are.equal(0, gain(1, 76))
+  end)
+
+  it("passes nothing from the starting zones, nor over the cap", function()
+    assert.are.equal(0, gain(9, 72))
+    assert.are.equal(0, gain(1, 72, 42000))
+    assert.are.equal(10, gain(1, 72, 41990))
+  end)
+end)
+
+describe("The donations", function()
+  it("take what counts once first, then repeat", function()
+    local plan = E.Donations.Plan(faction, People.Character(), 0, 1000)
+    assert.are.equal("Red gift, Blue gift", names(plan.once))
+    assert.are.equal(14, plan.again.times)
+    assert.are.equal(1000, plan.points)
+    assert.are.equal(60 + 14 * 20, E.Donations.Items(plan)[2].need)
+  end)
+
+  it("count what we hold and what we gave", function()
+    local c = People.Character({ done = { 101 }, bags = { [11] = 100 } })
+    local items = E.Donations.Items(E.Donations.Plan(faction, c, 0, 1000))
+    assert.are.same({ { item = 11, need = 400, own = 100, missing = 300 } }, items)
+  end)
+
+  it("never invent a price", function()
+    local plan = E.Donations.Plan(faction, People.Character(), 0, 300)
+    local cost, known = E.Donations.Cost(plan, { [10] = 100 })
+    assert.are.same({ 6000, false }, { cost, known })
+    cost, known = E.Donations.Cost(plan, { [10] = 100, [11] = 200 })
+    assert.are.same({ 18000, true }, { cost, known })
+  end)
+
+  it("compare with the other donation alone", function()
+    local lines = E.Donations.Compare(faction, People.Character({ diplomat = 5 }), 0, 1100)
+    assert.are.same({ 400, 200 }, { lines[1].need, lines[2].need })
+  end)
+end)
+
+describe("A plan", function()
+  local function build(id, options, target)
+    return E.Strategy.Build(id, faction, People.Character(options), target or 42000)
+  end
+
+  it("at the lowest price takes every quest left, then cloth", function()
+    local plan = build("CHEAP")
+    assert.are.equal("ZONE", plan.steps[1].kind)
+    assert.are.equal(2, plan.steps[1].map) -- 500 + 200 + 200 + 350: the richest
+    assert.are.equal("GIFT", plan.steps[#plan.steps].kind)
+    assert.is_true(plan.reached)
+    assert.is_true(plan.points >= 42000)
+  end)
+
+  it("in a hurry takes cloth alone", function()
+    for _, step in ipairs(build("FAST").steps) do assert.are.equal("GIFT", step.kind) end
+  end)
+
+  it("while leveling starts with our zone, and says what comes later", function()
+    local plan = build("LEVELING", { level = 20, map = 1 })
+    assert.are.equal(1, plan.steps[1].map)
+    assert.is_false(plan.reached)
+    assert.are.equal(500 + 350, plan.later)
+  end)
+
+  it("stops once we are there", function()
+    assert.are.equal(0, #build("CHEAP", { standings = { [People.ID] = 42000 } }).steps)
+    assert.are.equal(1, #build("CHEAP", {}, 500).steps)
+  end)
+end)
+
+describe("The mount", function()
+  it("costs what the trainers ask, less ten percent from Honored", function()
+    local cost = E.Mount.Cost(faction, People.Character(), "FAST")
+    assert.are.same({ 4, 14000000, 14000000, 42000 }, { #cost.lines, cost.total, cost.left, cost.missing })
+    cost = E.Mount.Cost(faction, People.Character({ standings = { [72] = 9000, [People.ID] = 42000 }, spells = { 501 } }), "FAST")
+    assert.are.same({ 12600000, 11700000, 0 }, { cost.total, cost.left, cost.missing })
+  end)
+
+  it("counts Bartering on the animal, never on the training", function()
+    local cost = E.Mount.Cost(faction, People.Character({ bartering = 2 }), "SLOW")
+    assert.are.same({ 1000000, 1000000, 180000 }, { cost.lines[1].price, cost.lines[2].price, cost.lines[3].price })
+  end)
+
+  it("asks nothing more of those of the race", function()
+    local cost = E.Mount.Cost(faction, People.Character({ race = 4 }), "FAST")
+    assert.are.same({ true, 0, 3 }, { cost.native, cost.missing, #cost.lines })
+  end)
+end)

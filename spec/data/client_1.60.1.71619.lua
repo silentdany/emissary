@@ -1,0 +1,516 @@
+-- Written by tools/client_api.lua. Do not edit.
+return {
+  ["art"] = {
+    ["GameFontHighlight"] = "xml",
+    ["GameFontNormal"] = "xml",
+    ["GameFontNormalSmall"] = "xml",
+    ["Interface\\Buttons\\UI-CheckBox-Check"] = "image",
+    ["Interface\\Buttons\\UI-GroupLoot-Pass-Up"] = "image",
+    ["Interface\\Buttons\\UI-SpellbookIcon-NextPage-Up"] = "image",
+    ["Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Up"] = "image",
+    ["Interface\\Buttons\\UI-StopButton"] = "image",
+    ["Interface\\Glues\\Credits\\Darnasis1"] = "image",
+    ["Interface\\Glues\\Credits\\Darnasis2"] = "image",
+    ["Interface\\Glues\\Credits\\Darnasis3"] = "image",
+    ["Interface\\Glues\\Credits\\Darnasis4"] = "image",
+    ["Interface\\Glues\\Credits\\Darnasis5"] = "image",
+    ["Interface\\Glues\\Credits\\Darnasis6"] = "image",
+    ["Interface\\Glues\\Credits\\Nightelfcrest1"] = "image",
+    ["Interface\\Glues\\Credits\\Nightelfcrest2"] = "image",
+    ["Interface\\Glues\\Credits\\Nightelfcrest3"] = "image",
+    ["Interface\\Glues\\Credits\\Nightelfcrest4"] = "image",
+    ["Interface\\GossipFrame\\ActiveQuestIcon"] = "image",
+    ["Interface\\GossipFrame\\AvailableQuestIcon"] = "image",
+    ["Interface\\GossipFrame\\IncompleteQuestIcon"] = "image",
+    ["Interface\\Icons\\Ability_Mount_WhiteTiger"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_AlteracMountains_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_ArathiHighlands_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Ashenvale_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Azshara_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Badlands_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Barrens_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_BlastedLands_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_BurningSteppes_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Darkshore_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Darnassus"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_DeadwindPass"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Desolace"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_DunMorogh"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Durotar"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Duskwood"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_DustwallowMarsh"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_EasternPlaguelands"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_ElwynnForest"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Felwood"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Feralas"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_HillsbradFoothills"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Hinterlands_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Ironforge"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_LochModan"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Mulgore_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_RedridgeMountains"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_SearingGorge_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Silithus_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Silverpine_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Stonetalon_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Stranglethorn_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_SwampSorrows_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Tanaris_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_ThousandNeedles_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_TirisfalGlades_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_UnGoroCrater_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_WestFall_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_WesternPlaguelands_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Wetlands_01"] = "image",
+    ["Interface\\Icons\\Achievement_Zone_Winterspring"] = "image",
+    ["Interface\\Icons\\INV_Fabric_PurpleFire_01"] = "image",
+    ["Interface\\Icons\\INV_Misc_Book_08"] = "image",
+    ["Interface\\Icons\\INV_Misc_Map_01"] = "image",
+    ["Interface\\Icons\\Spell_Nature_Regeneration"] = "image",
+    ["Interface\\Minimap\\MiniMap-TrackingBorder"] = "image",
+    ["Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight"] = "image",
+    ["Interface\\PetBattles\\PetBattle-LockIcon"] = "image",
+    ["Interface\\QuestFrame\\UI-QuestLogTitleHighlight"] = "image",
+    ["Interface\\TargetingFrame\\UI-StatusBar"] = "image",
+    ["Interface\\WorldStateFrame\\AllianceFlag"] = "image",
+    ["QuestTitleFont"] = "xml",
+    ["atlas:!ui-frame-diamondmetal-edgeleft"] = "image",
+    ["atlas:!ui-frame-diamondmetal-edgeright"] = "image",
+    ["atlas:Artifacts-Druid-BG"] = "image",
+    ["atlas:_ui-frame-diamondmetal-edgebottom"] = "image",
+    ["atlas:_ui-frame-diamondmetal-edgetop"] = "image",
+    ["atlas:_ui-frame-diamondmetal-header-tile"] = "image",
+    ["atlas:_uiframe-activetab-center"] = "image",
+    ["atlas:_uiframe-tab-center"] = "image",
+    ["atlas:ui-frame-diamondmetal-cornerbottomleft"] = "image",
+    ["atlas:ui-frame-diamondmetal-cornerbottomright"] = "image",
+    ["atlas:ui-frame-diamondmetal-cornertopleft"] = "image",
+    ["atlas:ui-frame-diamondmetal-cornertopright"] = "image",
+    ["atlas:ui-frame-diamondmetal-header-cornerleft"] = "image",
+    ["atlas:ui-frame-diamondmetal-header-cornerright"] = "image",
+    ["atlas:ui-squarebuttonbrown-up"] = "image",
+    ["atlas:uiframe-activetab-left"] = "image",
+    ["atlas:uiframe-activetab-right"] = "image",
+    ["atlas:uiframe-tab-left"] = "image",
+    ["atlas:uiframe-tab-right"] = "image",
+    ["atlas:warboard-parchment"] = "image",
+  },
+  ["enums"] = {
+  },
+  ["events"] = {
+    ["ADDON_LOADED"] = {
+      ["payload"] = {
+        [1] = "addOnName",
+        [2] = "containsBindings",
+      },
+    },
+    ["BAG_UPDATE_DELAYED"] = {
+      ["payload"] = {
+      },
+    },
+    ["GET_ITEM_INFO_RECEIVED"] = {
+      ["payload"] = {
+        [1] = "itemID",
+        [2] = "success",
+      },
+    },
+    ["PLAYER_ENTERING_WORLD"] = {
+      ["payload"] = {
+        [1] = "isInitialLogin",
+        [2] = "isReloadingUi",
+      },
+    },
+    ["PLAYER_LEVEL_UP"] = {
+      ["payload"] = {
+        [1] = "level",
+        [2] = "healthDelta",
+        [3] = "powerDelta",
+        [4] = "numNewTalents",
+        [5] = "numNewPvpTalentSlots",
+        [6] = "strengthDelta",
+        [7] = "agilityDelta",
+        [8] = "staminaDelta",
+        [9] = "intellectDelta",
+        [10] = "spiritDelta",
+      },
+    },
+    ["PLAYER_LOGIN"] = {
+      ["payload"] = {
+      },
+    },
+    ["QUEST_ACCEPTED"] = {
+      ["payload"] = {
+        [1] = "questId",
+      },
+    },
+    ["QUEST_DATA_LOAD_RESULT"] = {
+      ["payload"] = {
+        [1] = "questID",
+        [2] = "success",
+      },
+    },
+    ["QUEST_LOG_UPDATE"] = {
+      ["payload"] = {
+      },
+    },
+    ["QUEST_REMOVED"] = {
+      ["payload"] = {
+        [1] = "questID",
+        [2] = "wasReplayQuest",
+      },
+    },
+    ["QUEST_TURNED_IN"] = {
+      ["payload"] = {
+        [1] = "questID",
+        [2] = "xpReward",
+        [3] = "moneyReward",
+      },
+    },
+    ["SKILL_LINES_CHANGED"] = {
+      ["payload"] = {
+      },
+    },
+    ["TRAIT_CONFIG_UPDATED"] = {
+      ["payload"] = {
+        [1] = "configID",
+      },
+    },
+    ["UPDATE_FACTION"] = {
+      ["payload"] = {
+      },
+    },
+    ["ZONE_CHANGED_NEW_AREA"] = {
+      ["payload"] = {
+      },
+    },
+  },
+  ["functions"] = {
+    ["C_CVar.GetCVarBool"] = {
+      ["args"] = {
+        [1] = "name",
+      },
+      ["returns"] = {
+        [1] = "value?",
+      },
+    },
+    ["C_Item.GetItemCount"] = {
+      ["args"] = {
+        [1] = "itemInfo",
+        [2] = "includeBank",
+        [3] = "includeUses",
+        [4] = "includeReagentBank",
+        [5] = "includeAccountBank",
+      },
+      ["returns"] = {
+        [1] = "count",
+      },
+    },
+    ["C_Item.GetItemIconByID"] = {
+      ["args"] = {
+        [1] = "itemInfo",
+      },
+      ["returns"] = {
+        [1] = "icon?",
+      },
+    },
+    ["C_Item.GetItemNameByID"] = {
+      ["args"] = {
+        [1] = "itemInfo",
+      },
+      ["returns"] = {
+        [1] = "itemName?",
+      },
+    },
+    ["C_Item.RequestLoadItemDataByID"] = {
+      ["args"] = {
+        [1] = "itemInfo",
+      },
+      ["returns"] = {
+      },
+    },
+    ["C_Map.CanSetUserWaypointOnMap"] = {
+      ["args"] = {
+        [1] = "uiMapID",
+      },
+      ["returns"] = {
+        [1] = "canSet",
+      },
+    },
+    ["C_Map.GetBestMapForUnit"] = {
+      ["args"] = {
+        [1] = "unitToken",
+      },
+      ["returns"] = {
+        [1] = "uiMapID?",
+      },
+    },
+    ["C_Map.GetMapInfo"] = {
+      ["args"] = {
+        [1] = "uiMapID",
+      },
+      ["returns"] = {
+        [1] = "info",
+      },
+    },
+    ["C_Map.GetMapWorldSize"] = {
+      ["args"] = {
+        [1] = "uiMapID",
+      },
+      ["returns"] = {
+        [1] = "width",
+        [2] = "height",
+      },
+    },
+    ["C_Map.GetPlayerMapPosition"] = {
+      ["args"] = {
+        [1] = "uiMapID",
+        [2] = "unitToken",
+      },
+      ["returns"] = {
+        [1] = "position?",
+      },
+    },
+    ["C_Map.OpenWorldMap"] = {
+      ["args"] = {
+        [1] = "uiMapID?",
+      },
+      ["restricted"] = true,
+      ["returns"] = {
+      },
+    },
+    ["C_Map.SetUserWaypoint"] = {
+      ["args"] = {
+        [1] = "point",
+      },
+      ["returns"] = {
+        [1] = "wasSet",
+      },
+    },
+    ["C_Minimap.GetViewRadius"] = {
+      ["args"] = {
+      },
+      ["returns"] = {
+        [1] = "yards",
+      },
+    },
+    ["C_QuestLog.GetTitleForQuestID"] = {
+      ["args"] = {
+        [1] = "questID",
+      },
+      ["returns"] = {
+        [1] = "title?",
+      },
+    },
+    ["C_QuestLog.IsOnQuest"] = {
+      ["args"] = {
+        [1] = "questID",
+      },
+      ["returns"] = {
+        [1] = "isOnQuest",
+      },
+    },
+    ["C_QuestLog.IsQuestFlaggedCompleted"] = {
+      ["args"] = {
+        [1] = "questID",
+      },
+      ["returns"] = {
+        [1] = "isCompleted",
+      },
+    },
+    ["C_QuestLog.ReadyForTurnIn"] = {
+      ["args"] = {
+        [1] = "questID",
+      },
+      ["returns"] = {
+        [1] = "readyForTurnIn?",
+      },
+    },
+    ["C_QuestLog.RequestLoadQuestByID"] = {
+      ["args"] = {
+        [1] = "questID",
+      },
+      ["returns"] = {
+      },
+    },
+    ["C_Reputation.GetFactionDataByID"] = {
+      ["args"] = {
+        [1] = "factionID",
+      },
+      ["returns"] = {
+        [1] = "factionData?",
+      },
+    },
+    ["C_SpellBook.IsSpellKnown"] = {
+      ["args"] = {
+        [1] = "spellID",
+        [2] = "spellBank",
+      },
+      ["returns"] = {
+        [1] = "isKnown",
+      },
+    },
+    ["C_SuperTrack.SetSuperTrackedUserWaypoint"] = {
+      ["args"] = {
+        [1] = "superTracked",
+      },
+      ["returns"] = {
+      },
+    },
+    ["C_Timer.After"] = {
+      ["args"] = {
+        [1] = "seconds",
+        [2] = "callback",
+      },
+      ["returns"] = {
+      },
+    },
+    ["C_Timer.NewTicker"] = {
+      ["args"] = {
+        [1] = "seconds",
+        [2] = "callback",
+        [3] = "iterations?",
+      },
+      ["returns"] = {
+        [1] = "cbObject",
+      },
+    },
+    ["C_Traits.GetConfigIDBySystemID"] = {
+      ["args"] = {
+        [1] = "systemID",
+      },
+      ["returns"] = {
+        [1] = "configID",
+      },
+    },
+    ["C_Traits.GetConfigInfo"] = {
+      ["args"] = {
+        [1] = "configID",
+      },
+      ["returns"] = {
+        [1] = "configInfo",
+      },
+    },
+    ["C_Traits.GetDefinitionInfo"] = {
+      ["args"] = {
+        [1] = "definitionID",
+      },
+      ["returns"] = {
+        [1] = "definitionInfo",
+      },
+    },
+    ["C_Traits.GetEntryInfo"] = {
+      ["args"] = {
+        [1] = "configID",
+        [2] = "entryID",
+      },
+      ["returns"] = {
+        [1] = "entryInfo",
+      },
+    },
+    ["C_Traits.GetNodeInfo"] = {
+      ["args"] = {
+        [1] = "configID",
+        [2] = "nodeID",
+      },
+      ["returns"] = {
+        [1] = "nodeInfo",
+      },
+    },
+    ["C_Traits.GetTreeNodes"] = {
+      ["args"] = {
+        [1] = "treeID",
+      },
+      ["returns"] = {
+        [1] = "nodeIDs",
+      },
+    },
+    ["CreateFrame"] = "undocumented",
+    ["GameTooltip"] = "undocumented",
+    ["GetCursorPosition"] = {
+      ["args"] = {
+      },
+      ["returns"] = {
+        [1] = "cursorPosition",
+      },
+    },
+    ["GetLocale"] = {
+      ["args"] = {
+      },
+      ["returns"] = {
+        [1] = "result",
+      },
+    },
+    ["GetMoney"] = {
+      ["args"] = {
+      },
+      ["returns"] = {
+        [1] = "result",
+      },
+    },
+    ["GetPlayerFacing"] = {
+      ["args"] = {
+      },
+      ["returns"] = {
+        [1] = "result?",
+      },
+    },
+    ["InCombatLockdown"] = "undocumented",
+    ["Minimap"] = "undocumented",
+    ["PlaySound"] = "undocumented",
+    ["SOUNDKIT"] = "undocumented",
+    ["SlashCmdList"] = "undocumented",
+    ["UIParent"] = "undocumented",
+    ["UiMapPoint"] = "undocumented",
+    ["UnitClass"] = {
+      ["args"] = {
+        [1] = "unit",
+      },
+      ["returns"] = {
+        [1] = "className",
+        [2] = "classFilename",
+        [3] = "classID",
+      },
+      ["secret"] = "SecretWhenUnitIdentityRestricted",
+    },
+    ["UnitFactionGroup"] = {
+      ["args"] = {
+        [1] = "unitName",
+        [2] = "checkDisplayRace",
+      },
+      ["returns"] = {
+        [1] = "factionGroupTag",
+        [2] = "localized",
+      },
+    },
+    ["UnitLevel"] = {
+      ["args"] = {
+        [1] = "name",
+      },
+      ["returns"] = {
+        [1] = "result",
+      },
+    },
+    ["UnitRace"] = {
+      ["args"] = {
+        [1] = "unit",
+      },
+      ["returns"] = {
+        [1] = "localizedRaceName",
+        [2] = "englishRaceName",
+        [3] = "raceID",
+      },
+      ["secret"] = "SecretWhenUnitIdentityRestricted",
+    },
+    ["WorldMapFrame"] = "undocumented",
+    ["canaccessvalue"] = {
+      ["args"] = {
+        [1] = "value",
+      },
+      ["returns"] = {
+        [1] = "canAccessValue",
+      },
+    },
+    ["geterrorhandler"] = "undocumented",
+    ["hooksecurefunc"] = "undocumented",
+  },
+}
