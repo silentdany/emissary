@@ -118,7 +118,15 @@ function Quests.List(faction, c, filter)
   return out
 end
 
--- { done, total, points, left }: how far we are in the quests of a faction.
+-- Does the file of this faction hold more than its donations?
+function Quests.Known(faction)
+  for _, quest in pairs(faction.quests) do
+    if quest.rep > 0 and not quest.donation then return true end
+  end
+  return false
+end
+
+-- { done, total, left }: how far we are in the quests of a faction.
 function Quests.Progress(faction, c)
   local p = { done = 0, total = 0, left = 0 }
   for _, entry in ipairs(Quests.List(faction, c, "ALL")) do

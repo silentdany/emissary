@@ -64,9 +64,9 @@ function DonationPage.Build(view)
   end
   for i = 1, ROWS do DonationPage.rows[i] = makeRow(view, i) end
   local paper = Theme.Parchment(view, 12, TOP + ROWS * ROW + 16, 724, 96)
-  DonationPage.total = Theme.Text(paper, "GameFontNormal", 20, 14, 336, 72, { color = Theme.INK })
-  DonationPage.other = Theme.Text(paper, "GameFontNormal", 376, 14, 226, 72, { color = Theme.INK })
-  DonationPage.go = Theme.Button(paper, 610, 34, 100, L.MAP, function() E.Points.Go(DonationPage.place) end)
+  DonationPage.total = Theme.Text(paper, "GameFontNormal", 48, 16, 326, 64, { color = Theme.INK })
+  DonationPage.other = Theme.Text(paper, "GameFontNormal", 384, 16, 210, 64, { color = Theme.INK })
+  DonationPage.go = Theme.Button(paper, 602, 34, 92, L.MAP, function() E.Points.Go(DonationPage.place) end)
   DonationPage.empty = Theme.Text(view, "GameFontNormal", 160, 130, 428, 60, { align = "CENTER" })
 end
 
@@ -114,7 +114,9 @@ function DonationPage.Refresh(faction, c)
   DonationPage.empty:SetText(#gifts > 0 and "" or points >= target and L.PLAN_ARRIVED or L.GIFTS_NONE)
   local lines = { L.GIFTS_TOTAL:format(goal) }
   lines[2] = known and L.GIFTS_COST:format(E.Names.Money(cost)) or L.GIFTS_NO_PRICE
-  lines[3] = L.GIFTS_QUESTS:format(E.Names.Number(E.Quests.Progress(faction, c).left))
+  if E.Quests.Known(faction) then
+    lines[3] = L.GIFTS_QUESTS:format(E.Names.Number(E.Quests.Progress(faction, c).left))
+  end
   DonationPage.total:SetText(table.concat(lines, "\n"))
   -- The other donation, alone, for the same distance.
   local other = E.Donations.Compare(faction, c, points, target)[2]

@@ -1,0 +1,23 @@
+# A tag "v1.2.3" builds the zip and publishes it. Before the first one: create
+# the project on CurseForge, write its number in Emissary.toc
+# (## X-Curse-Project-ID) and save its key as the secret CF_API_KEY.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: BigWigsMods/packager@v2
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}

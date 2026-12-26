@@ -1,0 +1,12 @@
+# For the BigWigs packager.
+package-as: Emissary
+
+move-folders:
+  Emissary/Emissary: Emissary
+
+ignore:
+  - docs
+  - spec
+  - tools
+  - CLAUDE.md
+  - README.md

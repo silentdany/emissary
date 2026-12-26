@@ -17,13 +17,13 @@ local function makeRow(row)
   row.icon = Theme.Icon(row, 28, 3, 26)
   row.name = Theme.Text(row, "GameFontNormal", 62, 3, row.width - 130, 14, { color = Theme.WHITE, line = true })
   row.what = Theme.Text(row, "GameFontNormalSmall", 62, 18, row.width - 130, 12, { color = Theme.GRAY, line = true })
-  row.points = Theme.Text(row, "GameFontNormal", row.width - 66, 9, 58, 14, { align = "RIGHT", color = Theme.GOLD })
+  row.gain = Theme.Text(row, "GameFontNormal", row.width - 66, 9, 58, 14, { align = "RIGHT", color = Theme.GOLD })
   row:SetScript("OnClick", function() PlanPage.Go(row.item) end)
 end
 
 local function fillRow(row, step)
   row.number:SetText(step.number)
-  row.points:SetText(L.PLUS:format(E.Names.Number(step.points)))
+  row.gain:SetText(L.PLUS:format(E.Names.Number(step.points)))
   if step.kind == "ZONE" then
     row.icon:SetTexture(E.ZoneIcons[step.map] or E.ZONE_ICON)
     row.name:SetText(E.Names.Map(step.map))
@@ -53,7 +53,7 @@ function PlanPage.Build(view)
   PlanPage.list = Theme.List(view, 0, 44, LIST, 10 * ROW, ROW, makeRow, fillRow)
   PlanPage.empty = Theme.Text(view, "GameFontNormal", 40, 160, LIST - 80, 80, { align = "CENTER" })
   local paper = Theme.Parchment(view, PAPER, 48, 284, 332)
-  local function text(font, color) return Theme.Text(paper, font, 16, 0, 252, 0, { color = color }) end
+  local function text(font, color) return Theme.Text(paper, font, 16, 0, 244, 0, { color = color }) end
   PlanPage.title, PlanPage.intro = text("QuestTitleFont", Theme.INK), text("GameFontNormal", Theme.INK)
   PlanPage.numbers, PlanPage.result = text("GameFontNormal", Theme.INK), text("GameFontNormal", Theme.GREEN)
   PlanPage.note = text("GameFontNormalSmall", Theme.FADED)
@@ -69,7 +69,9 @@ local function numbers(plan)
   if quests > 0 then lines[1] = L.PLAN_QUESTS:format(E.Names.Number(quests), E.Names.Number(points)) end
   if plan.gifts then
     for _, entry in ipairs(E.Donations.Items(plan.gifts)) do
-      cloth[#cloth + 1] = L.PLAN_ITEM:format(E.Names.Number(entry.missing), E.Names.Item(entry.item, PlanPage.faction))
+      if entry.missing > 0 then
+        cloth[#cloth + 1] = L.PLAN_ITEM:format(E.Names.Number(entry.missing), E.Names.Item(entry.item, PlanPage.faction))
+      end
     end
   end
   if #cloth > 0 then lines[#lines + 1] = L.PLAN_GATHER .. "\n" .. table.concat(cloth, "\n") end
@@ -85,7 +87,7 @@ function PlanPage.Refresh(faction, c)
   PlanPage.list.Set(plan.steps, PlanPage.shown == id)
   PlanPage.shown = id
   local arrived = plan.reached and #plan.steps == 0
-  PlanPage.empty:SetText(#plan.steps > 0 and "" or arrived and L.PLAN_ARRIVED or L.PLAN_EMPTY)
+  PlanPage.empty:SetText(#plan.steps > 0 and "" or arrived and L.PLAN_ARRIVED or E.Quests.Known(faction) and L.PLAN_EMPTY or L.NOT_YET)
   local goal = E.Names.Level((E.Standing.Of(plan.target)))
   local flow, Put = PlanPage.flow, PlanPage.flow.Put
   flow.Start(14)
@@ -102,5 +104,7 @@ function PlanPage.Refresh(faction, c)
   end
   Theme.Color(PlanPage.result, plan.reached and Theme.GREEN or Theme.RED)
   Put(PlanPage.result, result, 10)
-  Put(PlanPage.note, id ~= "LEVELING" and c.level < E.Strategy.MAX_LEVEL and L.PLAN_FOR_60 or nil, 10)
+  local note = id ~= "LEVELING" and c.level < E.Strategy.MAX_LEVEL and L.PLAN_FOR_60 or nil
+  if id ~= "FAST" and not E.Quests.Known(faction) then note = L.NOT_YET end
+  Put(PlanPage.note, note, 10)
 end

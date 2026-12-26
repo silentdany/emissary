@@ -1,0 +1,195 @@
+-- The whole add-on in the fake client: it loads, opens, and answers clicks.
+local Stub = require("helpers.wow_stub")
+local People = require("helpers.people")
+
+local stub, E
+local function start(options)
+  options = options or {}
+  options.character = { faction = options.real and 69 or People.ID }
+  stub = Stub.New(options)
+  E = stub:Load(function(addon) addon.Factions.Add(People.Faction()) end)
+  return E
+end
+
+local function shown(list)
+  local out = {}
+  for _, row in ipairs(list.rows) do
+    if row:IsShown() then out[#out + 1] = row.name:GetText() end
+  end
+  return table.concat(out, ", ")
+end
+
+after_each(function()
+  assert.are.same({}, stub.errors)
+  assert.are.same({}, stub.printed)
+end)
+
+describe("The window", function()
+  it("opens with /emissary and closes with it", function()
+    start()
+    _G.SlashCmdList.EMISSARY("")
+    assert.is_true(E.Window.frame:IsShown())
+    _G.SlashCmdList.EMISSARY(" ")
+    assert.is_false(E.Window.frame:IsShown())
+  end)
+
+  it("draws every page for every filter, plan and mount, in both languages", function()
+    for _, locale in ipairs({ "enUS", "frFR" }) do
+      for _, level in ipairs({ 1, 30, 60 }) do
+        for _, real in ipairs({ true, false }) do
+          start({ locale = locale, level = level, map = 1, x = 0.5, y = 0.5, real = real, standings = { [69] = 3100, [72] = 9000 } })
+          E.Window.Open()
+          for _, filter in ipairs(E.Quests.FILTERS) do stub:Click(E.QuestPage.filters[filter]) end
+          E.Window.Open("PLAN")
+          for _, id in ipairs(E.Strategy.LIST) do stub:Click(E.PlanPage.choices[id]) end
+          E.Window.Open("GIFTS")
+          E.Window.Open("MOUNT")
+          for _, id in ipairs(E.Mount.LIST) do stub:Click(E.MountPage.kinds[id]) end
+          assert.are.same({}, stub.errors)
+        end
+      end
+    end
+  end)
+
+  it("lists the quests and shows the one we click", function()
+    start({ map = 1, x = 0.5, y = 0.5 })
+    E.Window.Open("QUESTS")
+    assert.are.equal("Cradle, First, This road, That road, High, Third", shown(E.QuestPage.list))
+    stub:Click(E.QuestPage.list.rows[6])
+    assert.are.equal("Third", E.QuestPage.title:GetText())
+    assert.are.equal("First: Second", E.QuestPage.state:GetText())
+    assert.are.equal("0 / 5 Red Cloth", E.QuestPage.bring:GetText())
+    assert.are.equal("[10] First, [12] Second, [14] Third", shown(E.QuestPage.chain))
+  end)
+
+  it("follows a quest handed in", function()
+    start({ map = 1 })
+    E.Window.Open("QUESTS")
+    stub.done[1] = true
+    stub:Fire("QUEST_TURNED_IN", 1)
+    stub:Advance(1)
+    assert.is_nil(shown(E.QuestPage.list):find("First"))
+  end)
+
+  it("puts the waypoint of the game on the giver", function()
+    start({ map = 1 })
+    E.QuestPage.Open(1)
+    stub:Click(E.QuestPage.go)
+    assert.are.same({ map = 1, x = 0.5, y = 0.5 }, stub.waypoint)
+    assert.are.equal(1, stub.opened)
+    stub.combat, stub.opened = true, nil
+    stub:Click(E.QuestPage.go)
+    assert.is_nil(stub.opened) -- the map is protected in combat
+  end)
+
+  it("aims for the flag we click", function()
+    start({ standings = { [People.ID] = 3100 } })
+    E.Window.Open()
+    stub:Click(E.Window.frame.strip.flags[2].button)
+    assert.are.equal(9000, _G.EmissaryCharDB.target)
+    assert.are.equal("5,900 points left to Honored", E.Window.frame.state:GetText())
+  end)
+
+  it("turns from one faction to the next", function()
+    start({ real = true })
+    E.Window.Open()
+    local before = E.Window.frame.title:GetText()
+    _G.EmissaryCharDB.faction = People.ID
+    E.Window.Rebuild()
+    assert.are_not.equal(before, E.Window.frame.title:GetText())
+  end)
+
+  it("tells a character of the other side that this is not for them", function()
+    start({ side = "Horde" })
+    E.Window.Open()
+    assert.are.equal(E.L.WRONG_SIDE, E.Window.frame.state:GetText())
+  end)
+end)
+
+describe("The donations page", function()
+  it("reads a price in silver, with a dot or a comma", function()
+    start()
+    assert.are.equal(750, E.DonationPage.ReadPrice("7.5"))
+    assert.are.equal(750, E.DonationPage.ReadPrice("7,5"))
+    for _, text in ipairs({ "", "abc", "0", "-3" }) do assert.is_nil(E.DonationPage.ReadPrice(text)) end
+  end)
+
+  it("counts the cloth of the real Darnassus", function()
+    start({ real = true, standings = { [69] = 3100 }, bags = { [14047] = 100 } })
+    E.Window.Open("GIFTS")
+    local rows = E.DonationPage.rows
+    assert.are.equal("Wool Cloth", rows[1].name:GetText())
+    -- 42000 - 3100 - 600 = 38300, 50 at a time, 20 by 20.
+    assert.are.equal("15,320", rows[5].NEED:GetText())
+    assert.are.equal("60", rows[4].OWN:GetText())
+    assert.are.equal("40", rows[5].OWN:GetText())
+  end)
+end)
+
+describe("The mount page", function()
+  it("adds the prices of the real Darnassus, less what Honored gives", function()
+    start({ real = true, standings = { [69] = 42000, [72] = 9000 }, spells = { [33388] = true }, money = 10 })
+    E.Window.Open("MOUNT")
+    -- (1000 + 100 + 200) less ten percent
+    assert.are.equal("1,170g left to pay", E.MountPage.left:GetText())
+  end)
+end)
+
+describe("The maps", function()
+  it("mark the givers of the map we look at, together when they stand together", function()
+    start({ map = 2 })
+    stub.looking = 1
+    _G.WorldMapFrame:Show()
+    assert.are.equal(1, #E.WorldMap.markers)
+    assert.are.equal(2, #E.WorldMap.markers[1].point.entries)
+    E.WorldMap.markers[1].scripts.OnEnter()
+    assert.are.equal("Anna", stub.tooltip[1])
+    _G.SlashCmdList.EMISSARY("map")
+    assert.is_false(E.WorldMap.markers[1]:IsShown())
+  end)
+
+  it("follow us on the minimap, and stop the timer elsewhere", function()
+    start({ map = 1, x = 0.5, y = 0.5 })
+    assert.is_true(E.MiniMap.markers[1]:IsShown())
+    stub.x = 0.9
+    stub:Advance(1)
+    assert.is_false(E.MiniMap.markers[1]:IsShown())
+    stub.map = 7
+    stub:Fire("ZONE_CHANGED_NEW_AREA")
+    stub:Advance(1)
+    assert.is_nil(E.MiniMap.ticker)
+  end)
+end)
+
+describe("The mini-panel", function()
+  it("shows the nearest quest, and opens it", function()
+    start({ map = 1, x = 0.5, y = 0.6 })
+    _G.SlashCmdList.EMISSARY("mini")
+    local frame = E.MiniPanel.frame
+    assert.are.equal("Cradle", frame.quest:GetText())
+    assert.are.equal("100 yards from here", frame.where:GetText())
+    stub:Click(frame.next)
+    assert.are.equal(9, E.QuestPage.selected)
+    _G.SlashCmdList.EMISSARY("mini")
+    assert.is_nil(E.MiniPanel.ticker)
+  end)
+end)
+
+describe("The settings", function()
+  it("keep what was saved, and add what is new", function()
+    stub = Stub.New({ account = { config = { sound = false } }, character = { target = 9000 } })
+    E = stub:Load()
+    assert.is_false(_G.EmissaryDB.config.sound)
+    assert.is_true(_G.EmissaryDB.config.worldMap)
+    assert.are.equal(9000, _G.EmissaryCharDB.target)
+  end)
+
+  it("work with a client that knows nothing", function()
+    stub = Stub.New()
+    E = stub:Load()
+    for _, name in ipairs({ "C_Traits", "C_Reputation", "C_Minimap", "C_SuperTrack", "C_CVar" }) do _G[name] = nil end
+    E.Character.Changed()
+    E.Window.Open("QUESTS")
+    for _, page in ipairs({ "PLAN", "GIFTS", "MOUNT" }) do E.Window.Open(page) end
+  end)
+end)

@@ -1,0 +1,183 @@
+-- Draws the window as a web page, from the fake client of the tests: a look at
+-- the layout and at texts that do not fit, without the game.
+--
+--   lua5.1 tools/preview.lua [art folder] > preview.html
+--
+-- The art is Blizzard's and never committed: without the folder, plain colors.
+-- tools/preview_art.py fills it. Open the page through a local web server, or the
+-- browser hides the tinted images.
+package.path = "./?.lua;./spec/?.lua;" .. package.path
+local Stub = require("helpers.wow_stub")
+local People = require("helpers.people")
+local art = arg[1]
+
+local FONTS = { GameFontNormal = 12, GameFontHighlight = 12, GameFontNormalSmall = 10, QuestTitleFont = 18 }
+local ICONS = {
+  [2592] = "Interface\\Icons\\INV_Fabric_Wool_01", [4306] = "Interface\\Icons\\INV_Fabric_Silk_01",
+  [4338] = "Interface\\Icons\\INV_Fabric_Mageweave_01", [14047] = "Interface\\Icons\\INV_Fabric_PurpleFire_01",
+  [18766] = "Interface\\Icons\\Ability_Mount_WhiteTiger", [8629] = "Interface\\Icons\\Ability_Mount_BlackPanther",
+}
+local MAPS = {
+  frFR = { "Teldrassil", "Berceau-de-l'Hiver", [1457] = "Darnassus" },
+  enUS = { "Teldrassil", "Winterspring", [1457] = "Darnassus" },
+}
+
+local out = {}
+local function css(c, a) return ("rgba(%d,%d,%d,%s)"):format(c[1] * 255, c[2] * 255, c[3] * 255, a or c[4] or 1) end
+local function image(name, fallback)
+  return art and ("url('%s/%s.png') 0 0/100%% 100%%"):format(art, name) or fallback
+end
+
+-- An image of the game: <art folder>/art/<name in lower case>.png, with what the
+-- code does to it (part, color, gray, light).
+local function texture(look, w, h)
+  local name = (look.Atlas or look.Texture)[1]:match("[^\\]+$"):lower()
+  local url = ("url('%s/art/%s.png')"):format(art, name)
+  local c = look.TexCoord or { 0, 1, 0, 1 }
+  local sx, sy = c[2] - c[1], c[4] - c[3]
+  local place = ("%dpx %dpx/%dpx %dpx no-repeat"):format(-c[1] / sx * w, -c[3] / sy * h, w / sx, h / sy)
+  local gray = look.Desaturated and look.Desaturated[1]
+  -- The color multiplies the image, cut to its shape. Gray comes first, as in game.
+  local style = ("background:%s %s;"):format(url, place)
+  if gray then
+    style = ("background:linear-gradient(#000,#000),%s %s;background-blend-mode:saturation;-webkit-mask:%s %s;"):format(url, place, url, place)
+  end
+  if look.VertexColor then
+    local top = css(look.VertexColor)
+    style = ("background:linear-gradient(%s,%s)%s,%s %s;background-blend-mode:multiply%s;-webkit-mask:%s %s;"):format(top, top,
+      gray and ",linear-gradient(#000,#000)" or "", url, place, gray and ",saturation" or "", url, place)
+  end
+  if look.BlendMode then style = style .. "mix-blend-mode:plus-lighter;" end
+  return style
+end
+
+-- As in the game: images and texts by layer, then the frames inside.
+local LAYERS = { BACKGROUND = 1, BORDER = 2, ARTWORK = 3, OVERLAY = 4 }
+
+local function children(stub, frame)
+  local list = {}
+  for i, child in ipairs(stub.frames) do
+    if child.parent == frame and child.layer ~= "HIGHLIGHT" then
+      local order = child.layer and LAYERS[child.layer] * 100 + child.level or 1000
+      list[#list + 1] = { child = child, order = order * 100000 + i }
+    end
+  end
+  table.sort(list, function(a, b) return a.order < b.order end)
+  for i, entry in ipairs(list) do list[i] = entry.child end
+  return list
+end
+
+local function draw(stub, frame, width, height)
+  if not frame.shown then return end
+  local point = frame.points[1] or { "TOPLEFT", nil, "TOPLEFT", 0, 0 }
+  local w, h = frame.width or width, frame.height or height
+  if frame.look.AllPoints then w, h = width, height end
+  local x, y = point[4] or 0, -(point[5] or 0)
+  local style = ("left:%dpx;top:%dpx;width:%dpx;height:%dpx;"):format(x, y, w, h)
+  local text, class = "", frame.kind
+  if frame.kind == "FontString" then
+    local size = FONTS[frame.font] or error("unknown font " .. tostring(frame.font))
+    style = style .. ("font-size:%dpx;color:%s;text-align:%s;"):format(size, css(frame.look.TextColor), (frame.look.JustifyH[1]):lower())
+    if frame.font == "QuestTitleFont" then style = style .. "font-family:Morpheus,serif;" end
+    if frame.look.ShadowOffset then style = style .. "text-shadow:none;" end
+    if (frame.look.JustifyV or {})[1] == "MIDDLE" then style = style .. "display:grid;align-content:center;" end
+    if frame.look.WordWrap then style = style .. "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" end
+    text = tostring(frame.text or ""):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub("\n", "<br>")
+  elseif frame.kind == "Texture" and art and frame.look.Texture or frame.look.Atlas and frame.look.Atlas[1] ~= "warboard-parchment" then
+    if art then style = style .. texture(frame.look, w, h) end
+  elseif frame.kind == "Texture" and frame.look.Atlas then
+    style = style .. "background:" .. image("parchment", "#d9c08c") .. ";"
+  elseif frame.kind == "Texture" and frame.look.ColorTexture then
+    style = style .. "background:" .. css(frame.look.ColorTexture) .. ";"
+  elseif frame.kind == "EditBox" then
+    style = style .. "color:#fff;font-size:12px;line-height:22px;"
+    style = style .. "text-align:right;"
+    text = frame.text or ""
+  end
+  if frame.look.Alpha then style = style .. ("opacity:%s;"):format(frame.look.Alpha[1]) end
+  out[#out + 1] = ("<div class='%s' style=\"%s\">%s"):format(class, style, text)
+  for _, child in ipairs(children(stub, frame)) do
+    if frame.look.StatusBarColor and child.layer == "OVERLAY" then -- the bar itself is between its back and its text
+      local range = frame.look.MinMaxValues[2]
+      out[#out + 1] = ("<i style='width:%d%%;background:%s'></i>"):format(frame.look.Value[1] / range * 100, css(frame.look.StatusBarColor))
+    end
+    draw(stub, child, w, h)
+  end
+  if frame.look.NormalFontObject then -- the text of a button
+    local color = frame.look.NormalFontObject[1]:find("Highlight") and "#fff" or "#ffd100"
+    out[#out + 1] = ("<div class='FontString label' style='color:%s'>%s</div>"):format(color, frame.text or "")
+  end
+  out[#out + 1] = "</div>"
+end
+
+local function show(stub, frame, title)
+  frame:Show()
+  frame.points = {}
+  out[#out + 1] = ("<section data-title=\"%s\" style='width:%dpx;height:%dpx'>"):format(title, frame.width, frame.height)
+  draw(stub, frame)
+  out[#out + 1] = "</section>"
+end
+
+
+-- An invented faction long enough to scroll, with long names.
+local function crowd()
+  local faction = People.Faction()
+  for i = 1, 30 do
+    faction.quests[200 + i] = { name = i % 4 == 0 and "A Very Long Name That Does Not Fit On One Line Number " .. i or "Quest " .. i, level = 10 + i,
+      min = 5 + i, zone = i % 7 + 1, rep = 100, start = { name = "Someone", map = i % 7 + 1, x = 40, y = 60 },
+      finish = { name = "Someone Else With A Long Name", map = 2, x = 40, y = 60 }, items = i % 5 == 0 and { { 10, 12 }, { 11, 8 } } or nil,
+      after = i > 20 and { 199 + i } or nil }
+  end
+  faction.quests[220].after = nil
+  return faction
+end
+
+local function open(locale, options)
+  options.locale, options.maps, options.icons = locale, MAPS[locale], ICONS
+  local stub = Stub.New(options)
+  local E = stub:Load(function(addon) addon.Factions.Add(crowd()) end)
+  E.Window.Open()
+  return stub, E
+end
+
+for _, locale in ipairs({ "frFR", "enUS" }) do
+  local names = { [People.ID] = "Darnassus", [69] = "Darnassus" }
+  local stub, E = open(locale, { character = { faction = People.ID }, level = 34, map = 1, x = 0.5, y = 0.6, factions = names,
+    standings = { [People.ID] = 12400, [69] = 12400, [72] = 9000 }, done = { [1] = true, [9] = true }, log = { [2] = true, [202] = true },
+    ready = { [2] = true }, bags = { [10] = 7 } })
+  for _, filter in ipairs(E.Quests.FILTERS) do
+    stub:Click(E.QuestPage.filters[filter])
+    show(stub, E.Window.frame, locale .. " quests " .. filter)
+  end
+  stub:Click(E.QuestPage.filters.TODO)
+  E.QuestPage.Show(225)
+  show(stub, E.Window.frame, locale .. " quests chain")
+  E.Window.Open("PLAN")
+  for _, id in ipairs(E.Strategy.LIST) do
+    stub:Click(E.PlanPage.choices[id])
+    show(stub, E.Window.frame, locale .. " plan " .. id)
+  end
+  E.MiniPanel.Toggle()
+  show(stub, E.MiniPanel.frame, locale .. " mini")
+  stub, E = open(locale, { level = 60, map = 1457, x = 0.5, y = 0.6, money = 3000000, factions = names, spells = { [33388] = true },
+    standings = { [69] = 3100, [72] = 9000 }, bags = { [14047] = 143, [2592] = 60 }, account = { prices = { [14047] = 850 } } })
+  show(stub, E.Window.frame, locale .. " real quests")
+  for _, page in ipairs({ "GIFTS", "MOUNT", "PLAN" }) do
+    E.Window.Open(page)
+    show(stub, E.Window.frame, locale .. " real " .. page)
+  end
+  for _, message in ipairs(stub.errors) do io.stderr:write(message, "\n") end
+end
+
+io.write([[<!doctype html><meta charset="utf-8"><style>
+@font-face { font-family: Friz; src: url(']], art or ".", [[/friz.ttf'); }
+@font-face { font-family: Morpheus; src: url(']], art or ".", [[/morpheus.ttf'); }
+body { background: #35402f; margin: 20px; display: flex; flex-wrap: wrap; gap: 20px; font-family: Friz, serif; }
+section { position: relative; flex: none; margin-bottom: 30px; background: ]], art and "none" or "#15120f", [[; }
+div { position: absolute; box-sizing: border-box; line-height: 1.17; }
+.FontString { text-shadow: 1px 1px 0 #0008; }
+.label { inset: 0; display: grid; place-content: center; font-size: 12px; text-shadow: 1px 1px 0 #0008; }
+.StatusBar { background: #0009; border: 1px solid #000; }
+.StatusBar i { position: absolute; inset: 0 auto 0 0; }
+</style>
+]], table.concat(out, "\n"))

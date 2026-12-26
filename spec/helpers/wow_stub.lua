@@ -63,6 +63,8 @@ local function newFrame(stub, kind, parent)
   function frame:CreateAnimation(animation) return newFrame(stub, animation, nil) end
   function frame:SetSize(width, height) self.width, self.height = width, height end
   function frame:SetHeight(height) self.height = height end
+  function frame:GetFrameLevel() return 1 end
+  function frame:GetHeight() return self.height or 0 end
   function frame:HasFocus() return false end
   function frame:GetPoint(i) return unpack(self.points[i]) end
   function frame:HookScript(name, fn)
@@ -78,7 +80,7 @@ local function newFrame(stub, kind, parent)
   function frame:GetEffectiveScale() return 1 end
   function frame:GetCenter() return 0, 0 end
   -- What tools/preview.lua draws.
-  for _, name in ipairs({ "AllPoints", "Atlas", "Texture", "ColorTexture", "TextColor", "JustifyH", "JustifyV", "ShadowOffset", "StatusBarColor",
+  for _, name in ipairs({ "AllPoints", "WordWrap", "Atlas", "Texture", "ColorTexture", "TextColor", "JustifyH", "JustifyV", "ShadowOffset", "StatusBarColor",
     "MinMaxValues", "Value", "Backdrop", "TexCoord", "VertexColor", "Desaturated", "BlendMode", "Alpha", "NormalFontObject" }) do
     frame["Set" .. name] = function(self, ...) self.look[name] = { ... } end
   end

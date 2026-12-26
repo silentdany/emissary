@@ -51,6 +51,7 @@ Emissary.Locales.enUS = {
   EMPTY_DONE = "No quest done yet.",
   EMPTY_ALL = "No quest for your race and class.",
   COUNT = "%d quests, %s points. Done: %d of %d",
+  NOT_YET = "The quests of this faction are not in Emissary yet: only its donations are.",
   LEVEL_IN = "Level %d, %s",
 
   STATUS_READY = "Ready to hand in",
@@ -115,6 +116,7 @@ Emissary.Locales.enUS = {
   COST_JOURNEYMAN = "Journeyman Riding",
   COST_TIGER_RIDING = "Tiger Riding",
   COST_SABER = "The saber",
+  ANY_TRAINER = "Any riding trainer",
   PAID = "Learned",
   INSTEAD_OF = "Instead of %s",
   DISCOUNT_FROM = "-%d%% once Honored with %s",

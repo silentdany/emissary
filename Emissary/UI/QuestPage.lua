@@ -44,7 +44,7 @@ local function makeRow(row)
   row.mark = Theme.Image(row, 6, 6, 20, 20, { level = 1 })
   row.name = Theme.Text(row, "GameFontNormal", 34, 3, row.width - 94, 14, { line = true })
   row.where = Theme.Text(row, "GameFontNormalSmall", 34, 18, row.width - 94, 12, { color = Theme.GRAY, line = true })
-  row.points = Theme.Text(row, "GameFontNormal", row.width - 58, 9, 50, 14, { align = "RIGHT", color = Theme.GOLD })
+  row.gain = Theme.Text(row, "GameFontNormal", row.width - 58, 9, 50, 14, { align = "RIGHT", color = Theme.GOLD })
   row:SetScript("OnClick", function()
     Theme.Sound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
     QuestPage.Show(row.item.quest.id)
@@ -56,7 +56,7 @@ local function fillRow(row, entry)
   row.name:SetText(E.Names.Quest(entry.quest))
   Theme.Color(row.name, QuestPage.MARKS[entry.status][2])
   row.where:SetText(where(entry))
-  row.points:SetText(L.PLUS:format(E.Names.Number(entry.points)))
+  row.gain:SetText(L.PLUS:format(E.Names.Number(entry.points)))
   row.chosen:SetShown(entry.quest.id == QuestPage.selected)
 end
 
@@ -88,7 +88,7 @@ function QuestPage.Build(view)
 
   local paper = Theme.Parchment(view, PAPER, 48, PAPER_WIDTH, PAPER_HEIGHT)
   QuestPage.paper = paper
-  local width = PAPER_WIDTH - 32
+  local width = PAPER_WIDTH - 40
   local function text(font, color) return Theme.Text(paper, font, 16, 0, width, 0, { color = color }) end
   QuestPage.title, QuestPage.state = text("QuestTitleFont", Theme.INK), text("GameFontNormal", Theme.RED)
   QuestPage.reward = text("GameFontNormal", Theme.INK)
@@ -174,10 +174,12 @@ function QuestPage.Refresh(faction, c, top)
   QuestPage.kept = nil
   for id, button in pairs(QuestPage.filters) do button.Select(id == filter) end
   QuestPage.list.Set(QuestPage.entries, not (top or moved))
-  QuestPage.empty:SetText(#QuestPage.entries == 0 and L["EMPTY_" .. filter] or "")
+  local empty = E.Quests.Known(faction) and L["EMPTY_" .. filter] or L.NOT_YET
+  QuestPage.empty:SetText(#QuestPage.entries == 0 and empty or "")
   local progress, points = E.Quests.Progress(faction, c), 0
   for _, entry in ipairs(QuestPage.entries) do points = points + entry.points end
-  QuestPage.count:SetText(L.COUNT:format(#QuestPage.entries, E.Names.Number(points), progress.done, progress.total))
+  QuestPage.count:SetText(progress.total > 0
+    and L.COUNT:format(#QuestPage.entries, E.Names.Number(points), progress.done, progress.total) or "")
   QuestPage.Detail()
 end
 

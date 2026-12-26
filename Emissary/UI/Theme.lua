@@ -74,8 +74,10 @@ function Theme.Tiles(parent, x, y, width, height, picture, options)
       local left, right = math.max(view[1], column * TILE), math.min(view[3], (column + 1) * TILE)
       local top, bottom = math.max(view[2], row * TILE), math.min(view[4], (row + 1) * TILE)
       if right > left and bottom > top then
-        tiles[#tiles + 1] = Theme.Image(parent, x + (left - view[1]) * kx, y + (top - view[2]) * ky,
-          (right - left) * kx, (bottom - top) * ky, {
+        -- Whole pixels, or a line shows between two squares.
+        local x1, x2 = math.floor((left - view[1]) * kx + 0.5), math.floor((right - view[1]) * kx + 0.5)
+        local y1, y2 = math.floor((top - view[2]) * ky + 0.5), math.floor((bottom - view[2]) * ky + 0.5)
+        tiles[#tiles + 1] = Theme.Image(parent, x + x1, y + y1, x2 - x1, y2 - y1, {
             file = picture.file .. (row * picture.columns + column + 1), layer = options.layer, level = options.level,
             coords = { left / TILE - column, right / TILE - column, top / TILE - row, bottom / TILE - row },
           })
@@ -378,8 +380,8 @@ function Theme.Reputation(parent, x, y, width, height, theme, onPick)
     spark:SetPoint("TOPLEFT", strip, "TOPLEFT", size - 1, 0)
     for _, flag in ipairs(strip.flags) do
       flag.button.icon:SetDesaturated(points < flag.level.from)
-      flag.name:SetText(E.Names.Level(flag.level))
-      Theme.Color(flag.name, flag.level.from == target and Theme.GOLD or Theme.PALE)
+      flag.button.name:SetText(E.Names.Level(flag.level))
+      Theme.Color(flag.button.name, flag.level.from == target and Theme.GOLD or Theme.PALE)
     end
   end
   return strip

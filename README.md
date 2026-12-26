@@ -1,0 +1,50 @@
+# Emissary, Reputation Planner
+
+An add-on for **World of Warcraft: Forever** (client 1.60.1). It tells you what is left between you and Exalted: which quests, in which order, how much cloth, and what the mount costs at the end.
+
+Darnassus comes first. The engine knows no faction by name: each one is a data file.
+
+> **In development.** The Darnassus file holds the donations and the mount. Its quest list is not in yet, and the window says so.
+
+## What it does
+
+- **Quests**: to do, at your level, in this zone, done, all. Each quest shows who gives it, who takes it, what to bring and its whole chain.
+- **Plan**: three ways to the level you aim for. While leveling; at 60 for the lowest price (every quest left, then cloth); at 60 in a hurry (cloth alone).
+- **Donations**: what is left to give, what you hold (bank included) and what the rest costs at the prices you type. No price is ever made up.
+- **Mount**: every price, the 10% off from Honored, what you have already paid, what is left.
+- **Map and minimap**: the givers of the quests you can take, and those waiting for a quest you have finished.
+- **Little panel**: your standing and the nearest quest, while you play.
+
+Your level, race, class, zone, finished quests, reputation, riding skills, and the Diplomat and Bartering talents of the Legacy tree are read from the game.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `/emissary` or `/emi` | opens the window |
+| `/emi mini` | shows or hides the little panel |
+| `/emi map` | shows or hides the marks on the world map |
+| `/emi minimap` | shows or hides the marks on the minimap |
+| `/emi button` | shows or hides the minimap button |
+
+The minimap button opens the window with a left click, the little panel with a right click.
+
+## Install
+
+Copy the folder `Emissary` into the `Interface/AddOns` folder of your Forever client, then restart the game.
+
+## Work on it
+
+```
+apt-get install lua5.1 lua-check lua-busted
+luacheck .
+busted
+```
+
+- `docs/DATA.md`: the fields of a faction file, and where each number comes from.
+- `tools/client_api.lua`: checks every game function and image we use against Blizzard's description of the client.
+- `tools/preview.lua`: draws every page as a web page, without the game.
+
+English and French. No library, no image shipped: everything you see comes from the game client.
+
+*World of Warcraft is a trademark of Blizzard Entertainment, Inc. Emissary is not affiliated with Blizzard Entertainment.*

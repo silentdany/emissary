@@ -51,6 +51,7 @@ Emissary.Locales.frFR = {
   EMPTY_DONE = "Aucune quête terminée pour l'instant.",
   EMPTY_ALL = "Aucune quête pour votre race et votre classe.",
   COUNT = "%d quêtes, %s points. Terminées : %d sur %d",
+  NOT_YET = "Les quêtes de cette faction ne sont pas encore dans Emissary : seuls ses dons y sont.",
   LEVEL_IN = "Niveau %d, %s",
 
   STATUS_READY = "À rendre",
@@ -115,6 +116,7 @@ Emissary.Locales.frFR = {
   COST_JOURNEYMAN = "Compagnon cavalier",
   COST_TIGER_RIDING = "Monte de tigre",
   COST_SABER = "Le tigre",
+  ANY_TRAINER = "Tout maître de monte",
   PAID = "Appris",
   INSTEAD_OF = "Au lieu de %s",
   DISCOUNT_FROM = "-%d %% dès Honoré auprès de %s",

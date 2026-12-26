@@ -35,9 +35,9 @@ function MountPage.Build(view)
   for i = 1, ROWS do MountPage.rows[i] = makeRow(view, i) end
   local paper = Theme.Parchment(view, 12, TOP + ROWS * ROW + 14, 724, 116)
   MountPage.paper = paper
-  MountPage.left = Theme.Text(paper, "QuestTitleFont", 20, 14, 330, 22, { color = Theme.INK })
-  MountPage.total = Theme.Text(paper, "GameFontNormal", 20, 42, 330, 66, { color = Theme.INK })
-  MountPage.needs = Theme.Text(paper, "GameFontNormal", 372, 16, 334, 92, { color = Theme.INK })
+  MountPage.left = Theme.Text(paper, "QuestTitleFont", 48, 18, 320, 22, { color = Theme.INK })
+  MountPage.total = Theme.Text(paper, "GameFontNormal", 48, 46, 320, 60, { color = Theme.INK })
+  MountPage.needs = Theme.Text(paper, "GameFontNormal", 384, 22, 296, 80, { color = Theme.INK })
 end
 
 local function fillRow(row, line, c)
@@ -45,7 +45,7 @@ local function fillRow(row, line, c)
   row.place = cost.place
   row.icon:SetTexture(cost.item and E.Names.ItemIcon(cost.item) or cost.icon)
   row.name:SetText(L["COST_" .. cost.key])
-  row.what:SetText((E.Names.Place(cost.place):gsub("\n", ", ")))
+  row.what:SetText(cost.place and E.Names.Place(cost.place):gsub("\n", ", ") or L.ANY_TRAINER)
   row.price:SetText(E.Names.Money(line.price))
   Theme.Color(row.price, line.paid and Theme.GRAY or Theme.GOLD)
   row.check:SetShown(line.paid)
