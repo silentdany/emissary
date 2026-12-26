@@ -64,11 +64,11 @@ Emissary.Factions.AddRewards(id, {
   { item, name, at, level, quality, price, stack,  -- `at`: the points it asks for. `price` in copper, for `stack` of them
     armor, weapon,                                 -- subclass numbers of the client, for the choice "For me"
     skill = { profession, rank }, classes, mount,  -- `mount`: the people of the capital need no standing
-    by = { sellers }, quest = { id, name }, note },
+    cost = { token, count }, by = { sellers }, quest = { id, name }, note },
 })
 ```
 
-`note` tells what is not sure: `SELLER` (known from Classic alone), `RANK` (the standing is that of Classic), `UNSEEN` (in the files of the game, nobody has seen it on sale). A faction without rewards has no such page.
+`note` tells what is not sure: `SELLER` (known from Classic alone), `RANK` (the standing is that of Classic), `GUIDE` (what it asks for comes from players' guides), `UNSEEN` (in the files of the game, nobody has seen it on sale). A faction without rewards has no such page.
 
 ## Where the numbers come from
 
@@ -194,7 +194,7 @@ The plan counts these quarters after the quests of the faction, one step for eac
 
 ## The rewards
 
-746 lines for 33 factions: 604 seen on sale in Forever, 41 with a seller of Classic, 63 with a standing of Classic, 24 nobody has seen, 14 given by a quest. An item sold for several factions counts once for each.
+792 lines for 36 factions: 604 seen on sale in Forever, 41 with a seller of Classic, 77 with a standing of Classic, 46 with a standing from players' guides, 24 nobody has seen. 26 of them are given by a quest. An item sold for several factions counts once for each.
 
 ```
 lua5.1 tools/rewards.lua <ForeverDB/Data> <folder with ItemSparse, Item and Faction of the client>
@@ -208,13 +208,19 @@ lua5.1 tools/rewards.lua <ForeverDB/Data> <folder with ItemSparse, Item and Fact
 | Alterac Valley, and the five mantles of the Argent Dawn | the client no longer asks for a standing: that of CMaNGOS classic-db (GPL-3.0). Note `RANK` |
 | Timbermaw Hold, Wintersaber Trainers | the standing and the price are those of Forever, nobody has recorded the sale yet. Note `SELLER` |
 | Thorium Brotherhood | Lokhtos Darkbargainer, in Blackrock Depths: ForeverDB does not know him. What he sells is from CMaNGOS, the standing and the price from the client. Note `SELLER` |
-| Insignias of Alterac Valley, tabards of Arathi, the Defender of the Timbermaw, the Chromatic Mantle | given by a quest, at the standing of CMaNGOS |
+| Insignias of Alterac Valley, tabards of Arathi, the Defender of the Timbermaw, the Chromatic Mantle | given by a quest, at the standing of CMaNGOS. Note `RANK` |
+| Both clans of centaurs, Barkskin Burrow: what is paid in tokens (`TOKENS` in the tool) | who sells it: ForeverDB.net, seen in Forever. The standing and the count: players' guides, see below. Note `GUIDE` |
+| Weapons of the clans of centaurs | which quest gives them: ForeverDB.net. Honored: the guides. Note `GUIDE` |
 | Mounts of the capitals | ForeverDB.net, at Exalted for the other peoples |
 | What each class may hold and wear (`Domain/Rewards.lua`) | ForeverDB.net, `Data/Gear.lua`. "For me" keeps the heaviest armor the class wears at the level of the item |
 
+**From the guides.** The tables of the client do not tie a standing to what Molkar, Gorhak and Dala Fairmaw sell. We took it from pages of players, read on 26 December 2026, and only where they agree: wowforever.be (`/reputations/gelkis-clan-centaur/`, `/reputations/magram-clan-centaur/`) and rankedboost.com (`/reputation/centaur-clans/`, `/reputation/barkskin-burrow/`) for the standings, wowforever.be for the totems, a search over the guides of Barkskin Burrow for the beads. Only the facts are taken, no text. The client confirms the counts: its table ItemExtendedCost has prices of 15 and 60 Carved Centaur Totems, and of 5, 10, 15, 20 and 25 Deadwood Tribal Beads, and no other but the 5 totems of a quest. The probe (E15) reads both at the seller.
+
+**Only for show.** The client gives subclass 5 (cosmetic) to six armors, among them the Nightclaw Mantle and the five hats of the goblins: every class wears them, so they have no `armor`.
+
 **What is not.** Items of Naxxramas, Zandalar and the Brood; what the client keeps of another version of the game and nobody sells; the discount of Honored, which the window calls "before any discount". No price when ForeverDB gives 0: the item is not paid in coins, or nobody knows.
 
-**No page.** Shen'dralar, Darkmoon Faire, Ravenholdt, both clans of centaurs, the Hydraxian Waterlords, the Wildhammer Clan, the Bloodsail Buccaneers, the High Order, the Brotherhood of the Horse, the Windshapers, Bolder'ok, the Barkskin and the Ravasaur Trainers: no source gives them a reward for a standing.
+**No page.** Shen'dralar, Darkmoon Faire, Ravenholdt, the Hydraxian Waterlords, the Wildhammer Clan, the Bloodsail Buccaneers, the High Order, the Brotherhood of the Horse, the Windshapers, Bolder'ok and the Ravasaur Trainers: no source gives them a reward for a standing, or the sources disagree (the Whistle of the Venomhide Ravasaur). The recipes of Aisarra Nightmeadow, on Mount Hyjal, are left out for the same reason.
 
 The probe checks all of it at each seller (E15).
 

@@ -10,5 +10,5 @@ Emissary.Factions.AddRewards(470, {
   { item = 274742, name = "Ratchet Wristwraps", at = 3000, level = 20, quality = 2, armor = 2, price = 3442, by = { 265574 } },
   { item = 274744, name = "Barrens Basher", at = 9000, level = 20, quality = 3, weapon = 4, price = 16516, by = { 265574 } },
   { item = 274743, name = "Defective Samophlange", at = 9000, level = 20, quality = 3, price = 6581, by = { 265574 } },
-  { item = 274021, name = "Barrens Headband", at = 21000, quality = 3, armor = 5, price = 20000, by = { 265574 } },
+  { item = 274021, name = "Barrens Headband", at = 21000, quality = 3, price = 20000, by = { 265574 } },
 })

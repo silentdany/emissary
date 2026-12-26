@@ -4,7 +4,7 @@
 -- Places and points of the creatures: CMaNGOS classic-db (https://github.com/cmangos/classic-db), GPL-3.0.
 Emissary.Factions.Add({
   id = 92, key = "GELKIS", theme = "KALIMDOR", shelf = "WORLD", icon = "Interface\\Icons\\INV_Misc_Head_Centaur_01",
-  items = {},
+  items = { [254432] = "Carved Centaur Totem" },
   hunt = { points = 20, cap = 9000, prey = "MAGRAM", camps = { { map = 1443, x = 69.6, y = 75.0, level = 32, top = 36 } } },
   quests = {},
 })

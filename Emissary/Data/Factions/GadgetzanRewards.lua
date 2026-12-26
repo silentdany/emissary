@@ -10,5 +10,5 @@ Emissary.Factions.AddRewards(369, {
   { item = 274750, name = "Reflective Wristguards", at = 3000, level = 40, quality = 2, armor = 4, price = 27439, by = { 265576 } },
   { item = 274753, name = "Jhordy's Misplaced Screwdriver", at = 9000, level = 40, quality = 3, weapon = 15, price = 94614, by = { 265576 } },
   { item = 274754, name = "Suspicious Spare Part", at = 9000, level = 40, quality = 3, price = 37989, by = { 265576 } },
-  { item = 274023, name = "Stolen Wastewander Cowl", at = 21000, quality = 3, armor = 5, price = 100000, by = { 265576 } },
+  { item = 274023, name = "Stolen Wastewander Cowl", at = 21000, quality = 3, price = 100000, by = { 265576 } },
 })

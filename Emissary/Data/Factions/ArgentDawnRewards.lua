@@ -26,5 +26,5 @@ Emissary.Factions.AddRewards(529, {
   { item = 19217, name = "Pattern: Argent Shoulders", at = 21000, quality = 1, price = 40000, skill = { 197, 290 }, by = { 10856, 10857, 11536 } },
   { item = 19205, name = "Plans: Gloves of the Dawn", at = 21000, quality = 1, price = 40000, skill = { 164, 300 }, by = { 10856, 10857, 11536 } },
   { item = 19447, name = "Formula: Enchant Bracer - Healing", at = 21000, quality = 1, price = 60000, skill = { 333, 300 }, by = { 10856, 10857, 11536 } },
-  { item = 18182, name = "Chromatic Mantle of the Dawn", at = 42000, quality = 2, quest = { 5524, "Chromatic Mantle of the Dawn" } },
+  { item = 18182, name = "Chromatic Mantle of the Dawn", at = 42000, quality = 2, quest = { 5524, "Chromatic Mantle of the Dawn" }, note = "RANK" },
 })

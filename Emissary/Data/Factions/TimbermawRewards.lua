@@ -18,5 +18,5 @@ Emissary.Factions.AddRewards(576, {
   { item = 251469, name = "Plans: Stormcarver", at = 21000, quality = 3, skill = { 164, 300 }, note = "UNSEEN" },
   { item = 19204, name = "Pattern: Heavy Timbermaw Boots", at = 21000, quality = 1, price = 40000, skill = { 165, 295 }, by = { 11557 }, note = "SELLER" },
   { item = 19327, name = "Pattern: Timbermaw Brawlers", at = 21000, quality = 1, price = 40000, skill = { 165, 295 }, by = { 11557 }, note = "SELLER" },
-  { item = 21326, name = "Defender of the Timbermaw", at = 42000, quality = 4, quest = { 8481, "The Root of All Evil" } },
+  { item = 21326, name = "Defender of the Timbermaw", at = 42000, quality = 4, quest = { 8481, "The Root of All Evil" }, note = "RANK" },
 })

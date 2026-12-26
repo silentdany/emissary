@@ -15,6 +15,10 @@
 -- Their files are run without any access to Lua's functions: they only fill a table.
 local folder, NAME = arg[1], arg[2]
 
+-- Done in Forever by a character who never did the quest said to come first (the
+-- probe, E08): that one only shows the way.
+local FREE = { [8234] = true }
+
 local ours
 Emissary = { Factions = { Add = function(faction) ours = faction end } }
 dofile("Emissary/Data/Capitals.lua")
@@ -193,6 +197,7 @@ local function read(id, points, alone)
     after = ids(classic[7]), any = ids(classic[8]), kind = KINDS[flags:match("[rdg]") or ""],
     standing = standing > 0 and { whom, standing } or NEUTRAL[id] and { NEUTRAL[id], 0 } or nil,
   }
+  if FREE[id] then quest.after = nil end
   quest.zone = quest.start and quest.start.map or quest.finish and quest.finish.map
   if quest.any and #quest.any == 1 then quest.after, quest.any = quest.after or quest.any, nil end
   local side = filled(classic[4], forever[11])

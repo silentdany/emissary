@@ -5,7 +5,7 @@
 Emissary.Factions.AddRewards(730, {
   [13217] = { name = "Thanthaldis Snowgleam", map = 1416, x = 39.5, y = 81.7 },
 }, {
-  { item = 17900, name = "Stormpike Insignia Rank 2", at = 3000, quality = 2, quest = { 7168, "Rise and Be Recognized" } },
+  { item = 17900, name = "Stormpike Insignia Rank 2", at = 3000, quality = 2, quest = { 7168, "Rise and Be Recognized" }, note = "RANK" },
   { item = 17349, name = "Superior Healing Draught", at = 3000, level = 35, quality = 1, price = 500, by = { 13217 } },
   { item = 17352, name = "Superior Mana Draught", at = 3000, level = 35, quality = 1, price = 500, by = { 13217 } },
   { item = 19032, name = "Stormpike Battle Tabard", at = 3000, quality = 1, price = 10000, by = { 13217 }, note = "RANK" },
@@ -17,7 +17,7 @@ Emissary.Factions.AddRewards(730, {
   { item = 19093, name = "Stormpike Leather Girdle", at = 9000, level = 55, quality = 3, armor = 2, price = 59304, by = { 13217 }, note = "RANK" },
   { item = 19092, name = "Stormpike Mail Girdle", at = 9000, level = 55, quality = 3, armor = 3, price = 71165, by = { 13217 }, note = "RANK" },
   { item = 19091, name = "Stormpike Plate Girdle", at = 9000, level = 55, quality = 3, armor = 4, price = 47443, by = { 13217 }, note = "RANK" },
-  { item = 17901, name = "Stormpike Insignia Rank 3", at = 9000, quality = 2, quest = { 7169, "Honored Amongst the Guard" } },
+  { item = 17901, name = "Stormpike Insignia Rank 3", at = 9000, quality = 2, quest = { 7169, "Honored Amongst the Guard" }, note = "RANK" },
   { item = 19316, name = "Ice Threaded Arrow", at = 9000, level = 51, quality = 2, weapon = 2, price = 6000, stack = 200, by = { 13217 }, note = "RANK" },
   { item = 19317, name = "Ice Threaded Bullet", at = 9000, level = 51, quality = 2, weapon = 3, price = 6000, stack = 200, by = { 13217 }, note = "RANK" },
   { item = 17348, name = "Major Healing Draught", at = 9000, level = 45, quality = 1, price = 1000, by = { 13217 } },
@@ -28,7 +28,7 @@ Emissary.Factions.AddRewards(730, {
   { item = 19104, name = "Stormstrike Hammer", at = 21000, level = 60, quality = 3, weapon = 4, price = 321137, by = { 13217 }, note = "RANK" },
   { item = 19102, name = "Crackling Staff", at = 21000, level = 60, quality = 3, weapon = 10, price = 398525, by = { 13217 }, note = "RANK" },
   { item = 19100, name = "Electrified Dagger", at = 21000, level = 60, quality = 3, weapon = 15, price = 316503, by = { 13217 }, note = "RANK" },
-  { item = 17902, name = "Stormpike Insignia Rank 4", at = 21000, quality = 3, quest = { 7170, "Earned Reverence" } },
+  { item = 17902, name = "Stormpike Insignia Rank 4", at = 21000, quality = 3, quest = { 7170, "Earned Reverence" }, note = "RANK" },
   { item = 19030, name = "Stormpike Battle Charger", at = 42000, level = 60, quality = 4, price = 2000000, by = { 13217 }, note = "RANK" },
   { item = 19323, name = "The Unstoppable Force", at = 42000, level = 55, quality = 4, weapon = 5, price = 1564900, by = { 13217 }, note = "RANK" },
   { item = 19324, name = "The Lobotomizer", at = 42000, level = 55, quality = 4, weapon = 15, price = 1256618, by = { 13217 }, note = "RANK" },
@@ -41,6 +41,6 @@ Emissary.Factions.AddRewards(730, {
   { item = 19309, name = "Tome of Shadow Force", at = 42000, level = 55, quality = 4, price = 500000, by = { 13217 }, note = "RANK" },
   { item = 19310, name = "Tome of the Ice Lord", at = 42000, level = 55, quality = 4, price = 500000, by = { 13217 }, note = "RANK" },
   { item = 19321, name = "The Immovable Object", at = 42000, level = 60, quality = 4, armor = 6, price = 795297, by = { 13217 }, note = "RANK" },
-  { item = 17903, name = "Stormpike Insignia Rank 5", at = 42000, quality = 3, quest = { 7171, "Legendary Heroes" } },
-  { item = 17904, name = "Stormpike Insignia Rank 6", at = 42999, quality = 4, quest = { 7172, "The Eye of Command" } },
+  { item = 17903, name = "Stormpike Insignia Rank 5", at = 42000, quality = 3, quest = { 7171, "Legendary Heroes" }, note = "RANK" },
+  { item = 17904, name = "Stormpike Insignia Rank 6", at = 42999, quality = 4, quest = { 7172, "The Eye of Command" }, note = "RANK" },
 })

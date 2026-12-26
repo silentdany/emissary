@@ -719,6 +719,8 @@ return {
         [1] = "result",
       },
     },
+    ["GetMerchantItemCostInfo"] = "undocumented",
+    ["GetMerchantItemCostItem"] = "undocumented",
     ["GetMerchantItemID"] = "undocumented",
     ["GetMerchantNumItems"] = "undocumented",
     ["GetMoney"] = {

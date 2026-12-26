@@ -291,6 +291,27 @@ describe("The probe", function()
     assert.is_truthy(select(2, answer("Price of the rewards")):find("seller 11536: 19203 costs 1 for 1, we say 22000 for 1", 1, true))
   end)
 
+  it("compares what a seller asks for in tokens", function()
+    start({ standings = { [92] = 9000 } })
+    set("UnitGUID", function(unit) return unit == "npc" and "Creature-0-1-1-1-253140-0000000000" or nil end)
+    set("UnitName", function() return "Molkar" end)
+    stub.goods = {}
+    for _, reward in ipairs(E.Factions.Get(92).rewards) do
+      if reward.cost then stub.goods[#stub.goods + 1] = { reward.item, 0, 1, reward.cost[2] } end
+    end
+    set("GetMerchantItemCostInfo", function() return 1 end)
+    set("GetMerchantItemCostItem", function(i) return 1, stub.goods[i][4], "|cff|Hitem:254432::::|h[Totem]|h|r" end)
+    set("C_MerchantFrame", { GetItemInfo = function(i) return { price = stub.goods[i][2], stackCount = 1 } end })
+    stub:Fire("MERCHANT_SHOW")
+    stub:Advance(2)
+    noProbeError()
+    assert.are.equal("YES", (answer("Rewards sold where our lists say")))
+    assert.are.equal("YES", (answer("Price of the rewards")))
+    -- Another count, seen later.
+    _G.EmissaryProbeDB.results[#_G.EmissaryProbeDB.results].data.costs[274491][1] = { 254432, 20 }
+    assert.is_truthy(select(2, answer("Price of the rewards")):find("274491 costs 20 of 254432, we say 15 of 254432", 1, true))
+  end)
+
   it("tells what a valor token is worth", function()
     start({ standings = { [529] = 200 } })
     stub.bags[12844] = 3

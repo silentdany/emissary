@@ -76,5 +76,5 @@ Emissary.Factions.AddRewards(509, {
   { item = 20055, name = "Highlander's Chain Pauldrons", at = 42000, level = 60, quality = 4, armor = 3, price = 184337, by = { 15127 } },
   { item = 20058, name = "Highlander's Lamellar Spaulders", at = 42000, level = 60, quality = 4, armor = 4, price = 123744, by = { 15127 } },
   { item = 20057, name = "Highlander's Plate Spaulders", at = 42000, level = 60, quality = 4, armor = 4, price = 123274, by = { 15127 } },
-  { item = 20132, name = "Arathor Battle Tabard", at = 42000, quality = 1, quest = { 8115, "Control Five Bases" } },
+  { item = 20132, name = "Arathor Battle Tabard", at = 42000, quality = 1, quest = { 8115, "Control Five Bases" }, note = "RANK" },
 })

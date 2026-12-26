@@ -36,11 +36,11 @@ The report holds no name of a player. The other files name characters and realms
 | E05 | Points of a quest, part of the other capitals, delay: as we expect? Is the quest marked done at once? `IsRepeatableQuest` says no for all the gifts, so that mark is what could tell a quest to repeat. |
 | E06 | Who gives a quest: readable, and where our lists say? |
 | E07 | Is a quest offered one we call open? Which quests do our lists not hold? |
-| E08 | Do our lists forbid a quest the character has done? |
+| E08 | Do our lists forbid a quest the character has done? The quests made for a range of levels, or that exclude one another, are read as they were then. |
 | E09 | Does the game know the thirty-five repeated quests? For the thirteen gifts of the capitals: yes. The table QuestV2 of the client holds every other quest of ours, but none of those. |
 | E10 | Price of the riding lessons (100g by analogy for seven of the eight peoples) |
 | E11 | Price of the animals |
 | E12 | Is every page drawn, in how long, and does every text fit? |
 | E13 | What is a valor token of the Argent Dawn worth when used, and does Diplomat count on it? |
 | E14 | What does a creature pay when it dies? What Classic says for those we hunt: 5 points for a furbolg, 5 for the Twilight's Hammer or an elemental of Silithus, 10 for a forest troll, 20 for a centaur, 25 for a bruiser? Less when they are far below our level? |
-| E15 | Do the sellers of rewards sell what we list, at the standing and the price we say? What do they sell that we do not list? The standing is read in the tooltip of the seller's window: it settles those we took from Classic (Alterac Valley, the mantles of the Argent Dawn), and Lokhtos Darkbargainer. |
+| E15 | Do the sellers of rewards sell what we list, at the standing and the price we say? What do they sell that we do not list? The standing is read in the tooltip of the seller's window: it settles those we took from Classic (Alterac Valley, the mantles of the Argent Dawn), and Lokhtos Darkbargainer. What is paid in tokens is compared too: totems of the centaurs, beads of Barkskin Burrow. |

@@ -54,5 +54,5 @@ Emissary.Factions.AddRewards(2758, {
   { item = 276928, name = "Plans: Cloudy Skyforged Chainmail", at = 9000, quality = 2, price = 1250, skill = { 164, 60 }, by = { 254151 } },
   { item = 276932, name = "Plans: Cloudy Skyforged Legguards", at = 9000, quality = 2, price = 1250, skill = { 164, 60 }, by = { 254151 } },
   { item = 280347, name = "Shadowgale Squirrel", at = 21000, quality = 1, price = 5000, by = { 254151 } },
-  { item = 280363, name = "Nightclaw Mantle", at = 42000, armor = 5, price = 2846, by = { 254151 } },
+  { item = 280363, name = "Nightclaw Mantle", at = 42000, price = 2846, by = { 254151 } },
 })

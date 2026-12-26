@@ -17,7 +17,8 @@ local RANKS = { [4] = FRIENDLY, [5] = HONORED, [6] = REVERED, [7] = EXALTED }
 ---------------------------------------------------------------------------
 
 -- Sellers of a faction whose items do not name it.
-local SELLERS = { [730] = { 13217 }, [729] = { 13219 }, [890] = { 14753 }, [889] = { 14754 } }
+local SELLERS = { [730] = { 13217 }, [729] = { 13219 }, [890] = { 14753 }, [889] = { 14754 }, [92] = { 253140 }, [93] = { 253139 },
+  [2747] = { 256629 } }
 -- Not in ForeverDB: Lokhtos Darkbargainer, of the Thorium Brotherhood.
 local LOKHTOS = 12944
 local PLACES = { [LOKHTOS] = { "Lokhtos Darkbargainer" } }
@@ -43,7 +44,8 @@ for id in ("17018 17022 17023 17051 19444 20761 17017 17025 17049 17059 17060 19
   .. "19208 19209 19220 19331 19332 19333 19449 19210 19211 19212 20040"):gmatch("%d+") do THORIUM[tonumber(id)] = true end
 
 -- Given by a quest that asks for a standing (CMaNGOS, quest_template): { faction,
--- standing, quest, its name }.
+-- standing, quest, its name, note }. Without a note of its own, the standing is
+-- that of Classic.
 local QUESTS = {
   [21326] = { 576, EXALTED, 8481, "The Root of All Evil" },
   [20132] = { 509, EXALTED, 8115, "Control Five Bases" },
@@ -56,6 +58,31 @@ local QUESTS = {
   [17907] = { 729, REVERED, 7165, "Earned Reverence" }, [17908] = { 729, EXALTED, 7166, "Legendary Heroes" },
   [17909] = { 729, 42999, 7167, "The Eye of Command" },
 }
+-- New in Forever: ForeverDB says which quest gives the item, the guides say Honored.
+for item, quest in pairs({ [271794] = { 92, 93045, "Test Your Theory" }, [271801] = { 92, 93128, "Khan Jehn" },
+  [271796] = { 93, 92873, "Proof of Concept" }, [271800] = { 93, 93196, "Khan Jehn" } }) do
+  -- One of three to choose.
+  local same = item == 271794 and { 271794, 271795, 271799 } or item == 271801 and { 271801, 271802, 271805 }
+    or item == 271796 and { 271796, 271797, 271798 } or { 271800, 271803, 271804 }
+  for _, id in ipairs(same) do QUESTS[id] = { quest[1], HONORED, quest[2], quest[3], "GUIDE" } end
+end
+
+-- Paid in tokens, at a standing the tables of the client do not tie to the item:
+-- { token, item = { rank, how many } }. ForeverDB saw who sells them; the ranks and
+-- the counts are those of the players' guides, all alike, and the client has
+-- those very counts in ItemExtendedCost (docs/DATA.md).
+local TOTEM, BEADS = 254432, 263439
+local OWN, RIVAL = { 5, 15 }, { 7, 60 }
+local GELKIS = { 274491, 253974, 249486, 249489, 252833, 254682 }
+local MAGRAM = { 250979, 250985, 251458, 251390, 269903, 269901 }
+local TOKENS = {
+  [92] = { TOTEM, {} }, [93] = { TOTEM, {} },
+  [2747] = { BEADS, { [274415] = { 4, 5 }, [262801] = { 5, 15 }, [254134] = { 5, 10 }, [274424] = { 5, 10 }, [274417] = { 6, 10 },
+    [274418] = { 6, 10 }, [274419] = { 6, 20 }, [274420] = { 6, 20 }, [268873] = { 7, 25 }, [13517] = { 7, 10 } } },
+}
+-- Each clan sells its own six for little, and the six of the other for a lot.
+for _, item in ipairs(GELKIS) do TOKENS[92][2][item], TOKENS[93][2][item] = OWN, RIVAL end
+for _, item in ipairs(MAGRAM) do TOKENS[93][2][item], TOKENS[92][2][item] = OWN, RIVAL end
 
 -- The mounts of a people: sold by these, Exalted for the others (`mount` of the faction).
 local STABLES = { [69] = { 4730 }, [72] = { 384 }, [47] = { 1261 }, [54] = { 7955 }, [76] = { 3362 }, [81] = { 3685 }, [68] = { 4731 },
@@ -214,7 +241,10 @@ for item in pairs(all) do
 end
 -- The mantles of the Dawn are paid in tokens: their sellers give no price.
 for id, list in pairs(CLASSIC) do for item, rank in pairs(list) do add(id, item, RANKS[rank], { note = "RANK" }) end end
-for item, quest in pairs(QUESTS) do add(quest[1], item, quest[2], { quest = { quest[3], quest[4] } }) end
+for id, shop in pairs(TOKENS) do
+  for item, sale in pairs(shop[2]) do add(id, item, RANKS[sale[1]], { note = "GUIDE", cost = { shop[1], sale[2] } }) end
+end
+for item, quest in pairs(QUESTS) do add(quest[1], item, quest[2], { quest = { quest[3], quest[4] }, note = quest[5] or "RANK" }) end
 for id, stable in pairs(STABLES) do
   for _, npc in ipairs(stable) do
     for item in pairs(db.sold) do
@@ -259,8 +289,8 @@ local function facts(entry)
   entry.quality = row.OverallQualityID
   -- Arrows (6, 2) and quivers (11, 2) go with a bow (2, 2), bullets with a gun (2, 3).
   if class == 2 or (class == 6 or class == 11) and (sub == 2 or sub == 3) then entry.weapon = sub end
-  -- A cloak is cloth, and everybody wears one.
-  if class == 4 and slot ~= 16 and sub > 0 then entry.armor = sub end
+  -- A cloak is cloth, and everybody wears one. So do they what is only for show (5).
+  if class == 4 and slot ~= 16 and sub ~= 0 and sub ~= 5 then entry.armor = sub end
   if row.RequiredSkill and row.RequiredSkill > 0 then entry.skill = { PARENTS[row.RequiredSkill] or row.RequiredSkill, row.RequiredSkillRank } end
   entry.classes = classes(row.AllowableClass)
   entry.order = ("%06d %d %d %03d %s %03d"):format(entry.at, 9 - (entry.quality or 3), class or 99, sub or 99, entry.name, 999 - entry.level)
@@ -297,6 +327,7 @@ local function write(id, name)
     if entry.level > 1 then put("level = %d", entry.level) end
     for _, key in ipairs({ "quality", "armor", "weapon", "price" }) do if entry[key] then put("%s = %d", key, entry[key]) end end
     if entry.price and (entry.stack or 1) > 1 then put("stack = %d", entry.stack) end
+    if entry.cost then put("cost = { %d, %d }", entry.cost[1], entry.cost[2]) end
     if entry.skill then put("skill = { %d, %d }", entry.skill[1], entry.skill[2]) end
     if entry.classes then put('classes = { "%s" }', table.concat(entry.classes, '", "')) end
     if entry.mount then put("mount = true") end

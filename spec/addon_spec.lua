@@ -178,6 +178,23 @@ describe("The page of the rewards", function()
     assert.are.equal(18766, E.RewardPage.selected.item)
   end)
 
+  it("counts in tokens what is not paid in coins", function()
+    start({ real = true, class = "ROGUE", standings = { [92] = 9500 }, bags = { [254432] = 4 } })
+    _G.EmissaryCharDB.faction = 92
+    E.Window.Open("REWARDS")
+    stub:Click(E.RewardPage.filters.ALL)
+    local row
+    for _, line in ipairs(E.RewardPage.list.rows) do if line.item and line.item.reward and line.item.reward.item == 274491 then row = line end end
+    stub:Click(row)
+    assert.are.equal("Honored: you are there", E.RewardPage.state:GetText():match("^[^\n]+"))
+    assert.is_truthy(E.RewardPage.about:GetText():find("15 x Carved Centaur Totem (you have 4)", 1, true))
+    assert.are.equal("15", row.cost:GetText())
+    assert.is_true(row.token:IsShown())
+    assert.is_false(E.RewardPage.list.rows[1].token:IsShown()) -- a title
+    assert.is_false(E.RewardPage.list.rows[2].token:IsShown()) -- given by a quest
+    assert.is_truthy(E.RewardPage.note:GetText():find("guides", 1, true))
+  end)
+
   it("knows who needs no reputation, and what we hold", function()
     start({ real = true, race = 4, bags = { [18766] = 1 } })
     E.Window.Open("REWARDS")

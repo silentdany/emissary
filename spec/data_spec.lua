@@ -78,7 +78,7 @@ end)
 
 describe("The rewards of", function()
   local RANKS = { [3000] = true, [9000] = true, [21000] = true, [42000] = true, [42999] = true }
-  local NOTES = { SELLER = true, RANK = true, UNSEEN = true }
+  local NOTES = { SELLER = true, RANK = true, UNSEEN = true, GUIDE = true }
   for _, faction in ipairs(E.Factions.list) do
     it(faction.key .. " are whole", function()
       local seen, last, used = {}, 0, {}
@@ -98,6 +98,14 @@ describe("The rewards of", function()
           assert.is_truthy(faction.sellers[id], where .. ": seller")
           used[id] = true
         end
+        if reward.cost then
+          assert.is_truthy(faction.items[reward.cost[1]], where .. ": the name of its token")
+          assert.is_true(reward.cost[2] > 0 and not reward.price, where .. ": cost")
+        end
+        -- Somebody must be able to use it: nothing is hidden from every class.
+        local fits = false
+        for class in pairs(E.Rewards.KITS) do fits = fits or E.Rewards.Suits(reward, { class = class, skill = function() return 300 end }) end
+        assert.is_true(fits, where .. ": suits nobody")
         if reward.skill then assert.is_truthy(E.Locales.enUS["SKILL_" .. reward.skill[1]], where .. ": profession") end
         for _, class in ipairs(reward.classes or {}) do assert.is_truthy(E.Rewards.KITS[class], where .. ": class") end
       end
@@ -107,6 +115,20 @@ describe("The rewards of", function()
       end
     end)
   end
+
+  it("the two clans of centaurs are the same recipes, cheap at home and dear next door", function()
+    local gelkis, count = {}, 0
+    for _, reward in ipairs(E.Factions.Get(92).rewards) do if reward.cost then gelkis[reward.item] = reward end end
+    for _, reward in ipairs(E.Factions.Get(93).rewards) do
+      if reward.cost then
+        local other = gelkis[reward.item]
+        count = count + 1
+        assert.are.equal(51000, reward.at + other.at, reward.name)
+        assert.are.equal(75, reward.cost[2] + other.cost[2], reward.name)
+      end
+    end
+    assert.are.equal(12, count)
+  end)
 
   it("a capital are its mounts, at the price of the page of the mount", function()
     for _, id in ipairs({ 69, 72, 47, 54, 76, 81, 68, 530 }) do

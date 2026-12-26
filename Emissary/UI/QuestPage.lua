@@ -84,7 +84,7 @@ function QuestPage.Build(view)
     end)
   end
   QuestPage.list = Theme.List(view, 0, 44, LIST, 9 * ROW, ROW, makeRow, fillRow)
-  QuestPage.empty = Theme.Text(view, "GameFontNormal", 40, 160, LIST - 80, 80, { align = "CENTER" })
+  QuestPage.empty = Theme.Text(view, "GameFontNormal", 40, 80, LIST - 80, 240, { align = "CENTER" })
   QuestPage.count = Theme.Text(view, "GameFontNormalSmall", 4, 44 + 9 * ROW + 8, LIST, 14, { color = Theme.GRAY })
 
   local paper = Theme.Parchment(view, PAPER, 48, PAPER_WIDTH, PAPER_HEIGHT)

@@ -5,7 +5,7 @@
 Emissary.Factions.AddRewards(729, {
   [13219] = { name = "Jekyll Flandring", map = 1416, x = 62.8, y = 59.4 },
 }, {
-  { item = 17905, name = "Frostwolf Insignia Rank 2", at = 3000, quality = 2, quest = { 7163, "Rise and Be Recognized" } },
+  { item = 17905, name = "Frostwolf Insignia Rank 2", at = 3000, quality = 2, quest = { 7163, "Rise and Be Recognized" }, note = "RANK" },
   { item = 17349, name = "Superior Healing Draught", at = 3000, level = 35, quality = 1, price = 500, by = { 13219 } },
   { item = 17352, name = "Superior Mana Draught", at = 3000, level = 35, quality = 1, price = 500, by = { 13219 } },
   { item = 19031, name = "Frostwolf Battle Tabard", at = 3000, quality = 1, price = 10000, by = { 13219 }, note = "RANK" },
@@ -17,7 +17,7 @@ Emissary.Factions.AddRewards(729, {
   { item = 19089, name = "Frostwolf Leather Belt", at = 9000, level = 55, quality = 3, armor = 2, price = 59304, by = { 13219 }, note = "RANK" },
   { item = 19088, name = "Frostwolf Mail Belt", at = 9000, level = 55, quality = 3, armor = 3, price = 76597, by = { 13219 }, note = "RANK" },
   { item = 19087, name = "Frostwolf Plate Belt", at = 9000, level = 55, quality = 3, armor = 4, price = 50881, by = { 13219 }, note = "RANK" },
-  { item = 17906, name = "Frostwolf Insignia Rank 3", at = 9000, quality = 2, quest = { 7164, "Honored Amongst the Clan" } },
+  { item = 17906, name = "Frostwolf Insignia Rank 3", at = 9000, quality = 2, quest = { 7164, "Honored Amongst the Clan" }, note = "RANK" },
   { item = 19316, name = "Ice Threaded Arrow", at = 9000, level = 51, quality = 2, weapon = 2, price = 6000, stack = 200, by = { 13219 }, note = "RANK" },
   { item = 19317, name = "Ice Threaded Bullet", at = 9000, level = 51, quality = 2, weapon = 3, price = 6000, stack = 200, by = { 13219 }, note = "RANK" },
   { item = 17348, name = "Major Healing Draught", at = 9000, level = 45, quality = 1, price = 1000, by = { 13219 } },
@@ -28,7 +28,7 @@ Emissary.Factions.AddRewards(729, {
   { item = 19103, name = "Frostbite", at = 21000, level = 60, quality = 3, weapon = 0, price = 319995, by = { 13219 }, note = "RANK" },
   { item = 19101, name = "Whiteout Staff", at = 21000, level = 60, quality = 3, weapon = 10, price = 397057, by = { 13219 }, note = "RANK" },
   { item = 19099, name = "Glacial Blade", at = 21000, level = 60, quality = 3, weapon = 15, price = 315329, by = { 13219 }, note = "RANK" },
-  { item = 17907, name = "Frostwolf Insignia Rank 4", at = 21000, quality = 3, quest = { 7165, "Earned Reverence" } },
+  { item = 17907, name = "Frostwolf Insignia Rank 4", at = 21000, quality = 3, quest = { 7165, "Earned Reverence" }, note = "RANK" },
   { item = 19029, name = "Horn of the Frostwolf Howler", at = 42000, level = 60, quality = 4, price = 2000000, by = { 13219 }, note = "RANK" },
   { item = 19323, name = "The Unstoppable Force", at = 42000, level = 55, quality = 4, weapon = 5, price = 1564900, by = { 13219 }, note = "RANK" },
   { item = 19324, name = "The Lobotomizer", at = 42000, level = 55, quality = 4, weapon = 15, price = 1256618, by = { 13219 }, note = "RANK" },
@@ -41,6 +41,6 @@ Emissary.Factions.AddRewards(729, {
   { item = 19309, name = "Tome of Shadow Force", at = 42000, level = 55, quality = 4, price = 500000, by = { 13219 }, note = "RANK" },
   { item = 19310, name = "Tome of the Ice Lord", at = 42000, level = 55, quality = 4, price = 500000, by = { 13219 }, note = "RANK" },
   { item = 19321, name = "The Immovable Object", at = 42000, level = 60, quality = 4, armor = 6, price = 795297, by = { 13219 }, note = "RANK" },
-  { item = 17908, name = "Frostwolf Insignia Rank 5", at = 42000, quality = 3, quest = { 7166, "Legendary Heroes" } },
-  { item = 17909, name = "Frostwolf Insignia Rank 6", at = 42999, quality = 4, quest = { 7167, "The Eye of Command" } },
+  { item = 17908, name = "Frostwolf Insignia Rank 5", at = 42000, quality = 3, quest = { 7166, "Legendary Heroes" }, note = "RANK" },
+  { item = 17909, name = "Frostwolf Insignia Rank 6", at = 42999, quality = 4, quest = { 7167, "The Eye of Command" }, note = "RANK" },
 })

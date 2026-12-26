@@ -10,5 +10,5 @@ Emissary.Factions.AddRewards(2827, {
   { item = 276200, name = "Crawler's Clackers", at = 3000, level = 40, quality = 2, armor = 4, price = 27439, by = { 255897 } },
   { item = 276203, name = "Primitive Fishing Pole", at = 9000, level = 40, quality = 3, weapon = 6, price = 118729, by = { 255897 } },
   { item = 276204, name = "Thrash's Trash", at = 9000, level = 40, quality = 3, armor = 6, price = 61019, by = { 255897 } },
-  { item = 276199, name = "Haughty Fellow's Monocle", at = 21000, quality = 3, armor = 5, price = 100000, by = { 255897 } },
+  { item = 276199, name = "Haughty Fellow's Monocle", at = 21000, quality = 3, price = 100000, by = { 255897 } },
 })

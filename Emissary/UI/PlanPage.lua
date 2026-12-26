@@ -80,7 +80,7 @@ function PlanPage.Build(view, faction)
     end)
   end
   PlanPage.list = Theme.List(view, 0, 44, LIST, 10 * ROW, ROW, makeRow, fillRow)
-  PlanPage.empty = Theme.Text(view, "GameFontNormal", 40, 160, LIST - 80, 80, { align = "CENTER" })
+  PlanPage.empty = Theme.Text(view, "GameFontNormal", 40, 80, LIST - 80, 240, { align = "CENTER" })
   local paper = Theme.Parchment(view, PAPER, 48, 284, 332)
   local function text(font, color) return Theme.Text(paper, font, 16, 0, 244, 0, { color = color }) end
   PlanPage.title, PlanPage.intro = text("QuestTitleFont", Theme.INK), text("GameFontNormal", Theme.INK)

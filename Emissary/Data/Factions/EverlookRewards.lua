@@ -12,5 +12,5 @@ Emissary.Factions.AddRewards(577, {
   { item = 274760, name = "Everlook Delivery Bot", at = 9000, level = 50, quality = 3, price = 75687, by = { 265577 } },
   { item = 274759, name = "Everlook Pathcarver", at = 9000, level = 50, quality = 3, price = 75407, by = { 265577 } },
   { item = 274761, name = "Parachute-Priest Pager", at = 9000, level = 50, quality = 3, price = 75960, by = { 265577 } },
-  { item = 274024, name = "Fizzbolt's Fashionable Fedora", at = 21000, quality = 3, armor = 5, price = 250000, by = { 265577 } },
+  { item = 274024, name = "Fizzbolt's Fashionable Fedora", at = 21000, quality = 3, price = 250000, by = { 265577 } },
 })

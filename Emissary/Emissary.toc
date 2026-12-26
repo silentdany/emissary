@@ -6,7 +6,7 @@
 ## Category: Quests
 ## Category-frFR: Quêtes
 ## Author: silentdany
-## Version: 0.5.0
+## Version: 0.5.1
 ## X-License: GPL-3.0
 ## X-Credits: Data from ForeverDB.net (https://foreverdb.net)
 ## SavedVariables: EmissaryDB
@@ -98,8 +98,10 @@ Data/Factions/Ravenholdt.lua
 Data/Factions/RavenholdtQuests.lua
 Data/Factions/Gelkis.lua
 Data/Factions/GelkisQuests.lua
+Data/Factions/GelkisRewards.lua
 Data/Factions/Magram.lua
 Data/Factions/MagramQuests.lua
+Data/Factions/MagramRewards.lua
 Data/Factions/Hydraxian.lua
 Data/Factions/Wildhammer.lua
 Data/Factions/WildhammerQuests.lua
@@ -140,6 +142,7 @@ Data/Factions/DurotarSupplyRewards.lua
 Data/Factions/DarkspearRaiders.lua
 Data/Factions/DarkspearRaidersRewards.lua
 Data/Factions/Barkskin.lua
+Data/Factions/BarkskinRewards.lua
 Data/Factions/GuardiansOfHyjal.lua
 Data/Factions/GuardiansOfHyjalRewards.lua
 Data/Factions/Nightclaw.lua

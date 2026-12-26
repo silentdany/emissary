@@ -11,7 +11,7 @@ Emissary.Factions.AddQuests(349, {
 }, {
   [6681] = { name = "The Manor, Ravenholdt", level = 24, min = 24, zone = 1416, rep = 100, classes = { "ROGUE" }, start = { name = "Elegant Letter" }, finish = { name = "Fahrad", map = 1416, x = 84.5, y = 80.3 }, items = { { 17125, 1 } } },
   [8233] = { name = "A Simple Request", level = 52, min = 50, zone = 1458, rep = 10, classes = { "ROGUE" }, start = { name = "Miles Dexter", map = 1458, x = 85, y = 71.2 }, finish = { name = "Lord Jorach Ravenholdt", map = 1416, x = 86.1, y = 79.1 } },
-  [8234] = { name = "Sealed Azure Bag", level = 52, min = 50, zone = 1416, rep = 100, classes = { "ROGUE" }, start = { name = "Lord Jorach Ravenholdt", map = 1416, x = 86.1, y = 79 }, finish = { name = "Archmage Xylem", map = 1447, x = 29.4, y = 40.4 }, after = { 8233 }, items = { { 19775, 1 } } },
+  [8234] = { name = "Sealed Azure Bag", level = 52, min = 50, zone = 1416, rep = 100, classes = { "ROGUE" }, start = { name = "Lord Jorach Ravenholdt", map = 1416, x = 86.1, y = 79 }, finish = { name = "Archmage Xylem", map = 1447, x = 29.4, y = 40.4 }, items = { { 19775, 1 } } },
   [8235] = { name = "Encoded Fragments", level = 52, min = 50, zone = 1447, rep = 100, classes = { "ROGUE" }, start = { name = "Archmage Xylem", map = 1447, x = 29.4, y = 40.4 }, finish = { name = "Archmage Xylem", map = 1447, x = 29.3, y = 40.2 }, after = { 8234 }, items = { { 20023, 10 } } },
   [8236] = { name = "The Azure Key", level = 52, min = 50, zone = 1447, rep = 150, classes = { "ROGUE" }, kind = "DUNGEON", start = { name = "Archmage Xylem", map = 1447, x = 29.3, y = 40.2 }, finish = { name = "Lord Jorach Ravenholdt", map = 1416, x = 86.1, y = 79.1 }, after = { 8235 }, items = { { 20022, 1 } } },
 })

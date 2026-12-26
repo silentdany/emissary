@@ -10,5 +10,5 @@ Emissary.Factions.AddRewards(21, {
   { item = 274745, name = "Deckswabber's Mitts", at = 3000, level = 30, quality = 2, armor = 3, price = 11042, by = { 265575 } },
   { item = 274748, name = "Booty Bay Bruiser's Buckshot", at = 9000, level = 30, quality = 3, weapon = 3, price = 31088, by = { 265575 } },
   { item = 274749, name = "Souvenir Sea Shell", at = 9000, level = 30, quality = 3, price = 16643, by = { 265575 } },
-  { item = 274022, name = "Tough Guy's Eyepatch", at = 21000, quality = 3, armor = 5, price = 50000, by = { 265575 } },
+  { item = 274022, name = "Tough Guy's Eyepatch", at = 21000, quality = 3, price = 50000, by = { 265575 } },
 })

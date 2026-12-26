@@ -147,8 +147,10 @@ end)
 local met = {} -- once a session
 
 -- Our own answer, as if we did not have the quest yet.
-local function status(data, quest)
+local function status(data, quest, past)
   local c = E.Character.Read()
+  -- Done long ago: it may be too late for it now, and it was not then.
+  if past then quest = setmetatable({ max = false, below = false, excludes = false }, { __index = quest }) end
   local free = setmetatable({
     done = function(id) return id ~= quest.id and c.done(id) end,
     onQuest = function(id) return id ~= quest.id and c.onQuest(id) end,
@@ -227,7 +229,7 @@ P.Auto("E08", { each = true }, function()
     for id, quest in pairs(data.quests) do
       if c.done(id) and not quest.repeatable then
         done = done + 1
-        local answer = status(data, quest)
+        local answer = status(data, quest, true)
         if answer == "NEVER" or answer == "LOCKED" then wrong[id] = answer end
       end
     end
@@ -333,6 +335,14 @@ local function asks(i)
   end
 end
 
+-- What a line of the merchant costs in tokens: { token, how many }.
+local function paidIn(i)
+  if (First(GetMerchantItemCostInfo, i) or 0) == 0 then return nil end
+  local ok, _, count, link = pcall(GetMerchantItemCostItem, i, 1)
+  if not ok or not P.CanUse(count) or not P.CanUse(link) or type(link) ~= "string" then return nil end
+  return { tonumber(link:match("item:(%d+)")), count }
+end
+
 -- What our lists say this person sells: item -> reward, and for whom.
 local function goodsOf(npc)
   local out, id = {}, nil
@@ -350,7 +360,7 @@ P.On("MERCHANT_SHOW", "E15", function()
     if kind ~= "Creature" or met["seller" .. npc] then return end
     local ours, faction = goodsOf(npc)
     local c, sold, count = E.Character.Read(), {}, 0
-    local row = { npc = npc, faction = faction, checked = 0, prices = {}, ranks = {}, missing = {}, extra = {}, bartering = c.bartering,
+    local row = { npc = npc, faction = faction, checked = 0, prices = {}, costs = {}, ranks = {}, missing = {}, extra = {}, bartering = c.bartering,
       standing = faction and c.standing(faction) }
     for i = 1, First(GetMerchantNumItems) or 0 do
       local item = First(GetMerchantItemID, i)
@@ -363,10 +373,11 @@ P.On("MERCHANT_SHOW", "E15", function()
       if reward then
         row.checked, count = row.checked + 1, count + 1
         row.prices[item] = { price, reward.price, stack, reward.stack or 1 }
+        if reward.cost then row.costs[item] = { paidIn(i) or false, reward.cost } end
         if at ~= reward.at then row.ranks[item] = { at or "<none>", reward.at, reward.note } end
       elseif item and who then
         count = count + 1
-        row.extra[item] = { faction = who, at = at, price = price, stack = stack }
+        row.extra[item] = { faction = who, at = at, price = price, stack = stack, cost = paidIn(i) }
       end
     end
     if count == 0 then return end -- not a seller of rewards, or the list is not there yet

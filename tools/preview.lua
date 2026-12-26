@@ -92,11 +92,11 @@ local SLOTS = {
 local WORDS_OF = {
   enUS = { [2] = { [0] = "One-Handed Axes", "Two-Handed Axes", "Bows", "Guns", "One-Handed Maces", "Two-Handed Maces", "Polearms", "One-Handed Swords",
     "Two-Handed Swords", [10] = "Staves", [13] = "Fist Weapons", [15] = "Daggers", [18] = "Crossbows", [19] = "Wands" },
-    [4] = { "Cloth", "Leather", "Mail", "Plate", [6] = "Shields" },
+    [4] = { "Cloth", "Leather", "Mail", "Plate", "Cosmetic", [6] = "Shields" },
     [9] = { "Leatherworking", "Tailoring", "Engineering", "Blacksmithing", "Cooking", "Alchemy", "First Aid", "Enchanting" } },
   frFR = { [2] = { [0] = "Haches à une main", "Haches à deux mains", "Arcs", "Armes à feu", "Masses à une main", "Masses à deux mains", "Armes d'hast",
     "Epées à une main", "Epées à deux mains", [10] = "Bâtons", [13] = "Armes de pugilat", [15] = "Dagues", [18] = "Arbalètes", [19] = "Baguettes" },
-    [4] = { "Tissu", "Cuir", "Mailles", "Plaques", [6] = "Boucliers" },
+    [4] = { "Tissu", "Cuir", "Mailles", "Plaques", "Cosmétique", [6] = "Boucliers" },
     [9] = { "Travail du cuir", "Couture", "Ingénierie", "Forge", "Cuisine", "Alchimie", "Secourisme", "Enchantement" } },
 }
 
@@ -115,7 +115,10 @@ local function learn()
   local E = Stub.New({}):Load()
   local wanted, pictures = {}, {}
   for _, faction in ipairs(E.Factions.list) do
-    for _, reward in ipairs(faction.rewards or {}) do wanted[reward.item] = true end
+    for _, reward in ipairs(faction.rewards or {}) do
+      wanted[reward.item] = true
+      if reward.cost then wanted[reward.cost[1]] = true end
+    end
   end
   rows("Item", wanted, function(id, line)
     local class, sub, slot, icon = line:match("^%d+,(%d+),(%d+),%-?%d+,(%d+),%d+,%d+,%-?%d+,(%d+)")
@@ -331,7 +334,8 @@ for _, locale in ipairs(arg[3] and { arg[3] } or { "frFR", "enUS" }) do
   capitals({ 76, 81, 68, 530, 529 })
   -- The rewards in every way: all of them, and those of a class.
   for _, look in ipairs({ { 529, "PRIEST", 60, 9500, 1423 }, { 2799, "WARRIOR", 52, 3400, 1413 }, { 509, "ROGUE", 44, 9200, 1417 },
-    { 730, "HUNTER", 60, 21500, 1416 }, { 2819, "MAGE", 60, 0, 1452 }, { 576, "DRUID", 60, 3650, 1448 }, { 59, "PALADIN", 60, 9000, 1428 } }) do
+    { 730, "HUNTER", 60, 21500, 1416 }, { 2819, "MAGE", 60, 0, 1452 }, { 576, "DRUID", 60, 3650, 1448 }, { 59, "PALADIN", 60, 9000, 1428 },
+    { 92, "ROGUE", 52, 9060, 1443 }, { 2747, "DRUID", 60, -3400, 2482 }, { 2758, "ROGUE", 52, 3000, 2521 } }) do
     stub, E = open(locale, { real = true, class = look[2], level = look[3], map = look[5], x = 0.5, y = 0.6, factions = names,
       standings = { [look[1]] = look[4] } })
     EmissaryCharDB.faction, E.Window.page = look[1], "REWARDS"

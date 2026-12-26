@@ -36,6 +36,9 @@ local function makeRow(row)
   row.name = Theme.Text(row, "GameFontNormal", 36, 3, row.width - 150, 14, { line = true })
   row.what = Theme.Text(row, "GameFontNormalSmall", 36, 18, row.width - 150, 12, { color = Theme.GRAY, line = true })
   row.price = Theme.Text(row, "GameFontNormalSmall", row.width - 112, 10, 104, 12, { align = "RIGHT", color = Theme.GOLD, line = true })
+  -- What is paid in tokens: how many, and their icon.
+  row.cost = Theme.Text(row, "GameFontNormalSmall", row.width - 134, 10, 104, 12, { align = "RIGHT", color = Theme.GOLD, line = true })
+  row.token = Theme.Icon(row, row.width - 26, 7, 18, UNKNOWN)
   row.check = Theme.Image(row, 20, 14, 18, 18, { file = CHECK, level = 3 })
   -- The title of a standing.
   row.title = Theme.Text(row, "GameFontNormal", 6, 12, 200, 14, { color = Theme.GOLD, line = true })
@@ -51,6 +54,7 @@ end
 local function fillRow(row, line)
   local reward = line.reward
   for _, part in ipairs({ "back", "shine", "icon", "name", "what", "price" }) do row[part]:SetShown(reward ~= nil) end
+  for _, part in ipairs({ "cost", "token" }) do row[part]:SetShown(reward ~= nil and reward.cost ~= nil) end
   row.title:SetShown(reward == nil)
   row.left:SetShown(reward == nil)
   row.chosen:SetShown(reward ~= nil and reward == RewardPage.selected)
@@ -63,10 +67,15 @@ local function fillRow(row, line)
   end
   row.icon:SetTexture(E.Names.ItemIcon(reward.item) or UNKNOWN)
   row.icon:SetDesaturated(RewardPage.c.standing(RewardPage.faction.id) < E.Rewards.Asks(RewardPage.faction, reward, RewardPage.c))
+  row.name:SetWidth(row.width - (reward.cost and 100 or 150)) -- a count of tokens is short, the names of recipes are long
   row.name:SetText(E.Names.Item(reward.item, RewardPage.faction))
   Theme.Color(row.name, E.Names.ItemColor(reward) or Theme.WHITE)
   row.what:SetText(kind(reward))
   row.price:SetText(reward.price and money(reward) or reward.quest and L.REWARD_BY_QUEST or "")
+  if reward.cost then
+    row.cost:SetText(E.Names.Number(reward.cost[2]))
+    row.token:SetTexture(E.Names.ItemIcon(reward.cost[1]) or UNKNOWN)
+  end
 end
 
 function RewardPage.Build(view)
@@ -115,6 +124,10 @@ local function about(reward)
   local lines = { kind(reward) }
   if reward.price then
     lines[#lines + 1] = L.REWARD_PRICE:format(money(reward))
+  elseif reward.cost then
+    local token, count = reward.cost[1], reward.cost[2]
+    lines[#lines + 1] = L.REWARD_COST:format(E.Names.Number(count), E.Names.Item(token, RewardPage.faction),
+      E.Names.Number(RewardPage.c.count(token)))
   elseif reward.by then
     lines[#lines + 1] = L.REWARD_NO_PRICE
   end

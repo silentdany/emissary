@@ -76,5 +76,5 @@ Emissary.Factions.AddRewards(510, {
   { item = 20158, name = "Defiler's Chain Pauldrons", at = 42000, level = 60, quality = 4, armor = 3, price = 196466, by = { 15126 } },
   { item = 20203, name = "Defiler's Mail Pauldrons", at = 42000, level = 60, quality = 4, armor = 3, price = 199928, by = { 15126 } },
   { item = 20212, name = "Defiler's Plate Spaulders", at = 42000, level = 60, quality = 4, armor = 4, price = 127540, by = { 15126 } },
-  { item = 20131, name = "Battle Tabard of the Defilers", at = 42000, quality = 1, quest = { 8122, "Take Five Bases" } },
+  { item = 20131, name = "Battle Tabard of the Defilers", at = 42000, quality = 1, quest = { 8122, "Take Five Bases" }, note = "RANK" },
 })

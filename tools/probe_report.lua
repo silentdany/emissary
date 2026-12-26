@@ -125,6 +125,13 @@ local function priced(d)
       out[#out + 1] = ("%d costs %s for %s, we say %s for %s"):format(item, tostring(sale[1]), tostring(sale[3]), tostring(sale[2]), tostring(sale[4]))
     end
   end
+  for _, item in ipairs(sorted(d.costs or {})) do
+    local seen, ours = d.costs[item][1], d.costs[item][2]
+    if not seen or seen[1] ~= ours[1] or seen[2] ~= ours[2] then
+      out[#out + 1] = ("%d costs %s, we say %d of %d"):format(item, seen and ("%s of %s"):format(tostring(seen[2]), tostring(seen[1])) or "no token",
+        ours[2], ours[1])
+    end
+  end
   return out
 end
 
@@ -208,7 +215,11 @@ local QUESTIONS = {
     return true end, function(d)
     local out = {}
     for _, name in ipairs(sorted(d.pages)) do
-      if d.pages[name].cut then out[#out + 1] = name .. " (" .. table.concat(d.pages[name].cut, ", ") .. ")" end
+      local texts = {}
+      for i, text in ipairs(d.pages[name].cut or {}) do -- the start is enough, and a letter is never cut in two
+        texts[i] = #text > 60 and text:sub(1, 60):gsub("[\194-\244][\128-\191]*$", "") .. "..." or text
+      end
+      if #texts > 0 then out[#out + 1] = name .. " (" .. table.concat(texts, ", ") .. ")" end
     end
     return ("%s %s: %s"):format(tostring(d.faction), tostring(d.locale), table.concat(out, "; ")) end) },
   { "E13", "Points of a token used", rate(function(d)
@@ -251,8 +262,9 @@ local QUESTIONS = {
       local d = row.data
       for _, item in ipairs(sorted(d.extra)) do
         local sale = d.extra[item]
-        out[#out + 1] = ("%d (seller %d, faction %s, %s points, %s copper for %s)"):format(item, d.npc, tostring(sale.faction), tostring(sale.at),
-          tostring(sale.price), tostring(sale.stack))
+        out[#out + 1] = ("%d (seller %d, faction %s, %s points, %s for %s)"):format(item, d.npc, tostring(sale.faction), tostring(sale.at),
+          sale.cost and ("%s of item %s"):format(tostring(sale.cost[2]), tostring(sale.cost[1])) or tostring(sale.price) .. " copper",
+          tostring(sale.stack))
       end
     end
     return #out == 0 and "NOT SEEN" or tostring(#out), table.concat(out, "; ")

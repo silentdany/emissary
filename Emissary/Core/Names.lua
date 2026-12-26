@@ -55,7 +55,7 @@ function Names.ItemKind(id)
   local kind, subkind, slot, class, subclass = Safe.ItemKind(id)
   local out = {}
   if class == ARMOR then
-    if subclass ~= 0 and not CLOTH_ON_ALL[slot] then out[1] = subkind end
+    if subclass ~= 0 and type(subkind) == "string" and subkind ~= "" and not CLOTH_ON_ALL[slot] then out[1] = subkind end
     local where = type(slot) == "string" and slot ~= "" and _G[slot]
     if type(where) == "string" and where ~= "" and where ~= out[1] then out[#out + 1] = where end
   elseif type(subkind) == "string" and subkind ~= "" then
