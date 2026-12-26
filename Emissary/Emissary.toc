@@ -31,8 +31,15 @@ Domain/Strategy.lua
 Domain/Mount.lua
 
 Data/Themes.lua
+Data/Capitals.lua
 Data/Factions/Darnassus.lua
 Data/Factions/DarnassusQuests.lua
+Data/Factions/Stormwind.lua
+Data/Factions/StormwindQuests.lua
+Data/Factions/Ironforge.lua
+Data/Factions/IronforgeQuests.lua
+Data/Factions/Gnomeregan.lua
+Data/Factions/GnomereganQuests.lua
 
 Core/Character.lua
 Core/Learn.lua

@@ -2,7 +2,8 @@
 local Stub = require("helpers.wow_stub")
 local People = require("helpers.people")
 
-local E = Stub.Pure("Domain/Standing.lua", "Domain/Factions.lua", "Domain/Quests.lua", "Data/Themes.lua")
+local E = Stub.Pure("Domain/Standing.lua", "Domain/Factions.lua", "Domain/Quests.lua", "Data/Themes.lua", "Domain/Spillover.lua")
+dofile("Emissary/Data/Capitals.lua")
 for path in io.popen("ls Emissary/Data/Factions/*.lua"):lines() do dofile(path) end
 _G.GetLocale = function() return "enUS" end
 dofile("Emissary/Locales/enUS.lua")
@@ -19,13 +20,16 @@ describe("The data of", function()
     it(faction.key .. " is whole", function()
       assert.is_truthy(E.Themes[faction.theme])
       assert.is_truthy(E.Locales.enUS["FACTION_" .. faction.key])
+      local paid = { [0] = true, [20] = true }
+      for _, points in ipairs(E.Standing.TIERS) do paid[points] = true end
       for id, quest in pairs(faction.quests) do
         local where = faction.key .. " " .. id
         assert.is_true(type(quest.name) == "string" and #quest.name > 0, where)
         assert.is_true(quest.min >= 1 and quest.min <= 60 and quest.level >= 1 and quest.level <= 63, where .. ": levels")
-        assert.is_true(quest.rep >= 0 and quest.rep % 5 == 0, where .. ": reputation")
+        assert.is_true(paid[quest.rep], where .. ": reputation")
         for _, spot in ipairs({ quest.start, quest.finish }) do place(where, spot) end
         for _, item in ipairs(quest.items or {}) do assert.is_truthy(faction.items[item[1]], where .. ": item " .. item[1]) end
+        if quest.skill then assert.is_truthy(E.Locales.enUS["SKILL_" .. quest.skill[1]], where .. ": profession") end
         assert.is_true(#E.Quests.Chain(faction, id) >= 1, where)
       end
     end)
@@ -35,6 +39,9 @@ describe("The data of", function()
         for _, id in ipairs(list) do assert.is_true(faction.quests[id].donation, "donation " .. id) end
       end
       for _, id in ipairs(faction.donations and faction.donations.again or {}) do assert.is_true(faction.quests[id].repeatable) end
+      for _, key in ipairs(faction.mount and { "MOUNT_SLOW_", "MOUNT_FAST_", "MOUNT_READY_", "MOUNT_NATIVE_" } or {}) do
+        assert.is_truthy(E.Locales.enUS[key .. faction.mount.animal], key)
+      end
       for _, cost in ipairs(faction.mount and faction.mount.costs or {}) do
         assert.is_truthy(E.Locales.enUS["COST_" .. cost.key], cost.key)
         assert.is_true(cost.price > 0 and (cost.spell or cost.item) ~= nil and (cost.item or cost.icon) ~= nil, cost.key)
@@ -47,13 +54,13 @@ describe("A level 60 who does everything", function()
   -- Every class of every people of the Alliance: nothing may stay shut for good.
   local PEOPLES = { [1] = "WARRIOR PALADIN ROGUE PRIEST MAGE WARLOCK", [3] = "WARRIOR PALADIN HUNTER ROGUE PRIEST",
     [4] = "WARRIOR HUNTER ROGUE PRIEST DRUID", [7] = "WARRIOR ROGUE MAGE WARLOCK" }
-  local faction = E.Factions.Get(69)
+  local SKILLS = { [164] = 300, [171] = 300, [185] = 300, [356] = 300 }
 
-  it("opens every quest of Darnassus made for them", function()
+  for _, faction in ipairs(E.Factions.list) do it("opens every quest of " .. faction.key .. " made for them", function()
     for race, classes in pairs(PEOPLES) do
       for class in classes:gmatch("%u+") do
         local done, moved = {}, true
-        local c = People.Character({ level = 60, race = race, class = class, skills = { [171] = 300, [185] = 300 } })
+        local c = People.Character({ level = 60, race = race, class = class, skills = SKILLS })
         c.side = "Alliance"
         c.done = function(id) return done[id] or false end
         while moved do
@@ -67,5 +74,32 @@ describe("A level 60 who does everything", function()
         end
       end
     end
+  end) end
+end)
+
+describe("The four capitals", function()
+  local list = {}
+  for _, id in ipairs({ 69, 72, 47, 54 }) do list[id] = E.Factions.Get(id) end
+
+  it("agree on every quest that pays several of them", function()
+    for id, faction in pairs(list) do
+      for number, quest in pairs(faction.quests) do
+        for other, their in pairs(list) do
+          local twin = id < other and quest.rep > 0 and their.quests[number]
+          if twin and twin.rep > 0 then
+            assert.are.equal(quest.rep, twin.rep, number)
+            assert.is_true(quest.noSpill and twin.noSpill, number)
+          end
+        end
+      end
+    end
+  end)
+
+  it("pass a quarter on, but nothing from the cradles nor from the gifts", function()
+    local c = People.Character()
+    local function gain(from, id, to) return E.Spillover.Gain(list[from], list[from].quests[id], to, 0, c, { rate = 0.25, cap = 42000 }) end
+    assert.are.equal(0, gain(72, 54, 69))   -- Report to Goldshire
+    assert.are.equal(0, gain(72, 7795, 69)) -- A Donation of Runecloth
+    assert.are.equal(37, gain(72, 387, 69)) -- Quell The Uprising, 150 points
   end)
 end)

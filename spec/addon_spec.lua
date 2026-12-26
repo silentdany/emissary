@@ -36,8 +36,9 @@ describe("The window", function()
   it("draws every page for every filter, plan and mount, in both languages", function()
     for _, locale in ipairs({ "enUS", "frFR" }) do
       for _, level in ipairs({ 1, 30, 60 }) do
-        for _, real in ipairs({ true, false }) do
-          start({ locale = locale, level = level, map = 1, x = 0.5, y = 0.5, real = real, standings = { [69] = 3100, [72] = 9000 } })
+        for _, faction in ipairs({ 69, 72, 47, 54, People.ID }) do
+          start({ locale = locale, level = level, map = 1, x = 0.5, y = 0.5, standings = { [69] = 3100, [72] = 9000 } })
+          _G.EmissaryCharDB.faction = faction
           E.Window.Open()
           for _, filter in ipairs(E.Quests.FILTERS) do stub:Click(E.QuestPage.filters[filter]) end
           E.Window.Open("PLAN")
@@ -103,6 +104,19 @@ describe("The window", function()
     start({ side = "Horde" })
     E.Window.Open()
     assert.are.equal(E.L.WRONG_SIDE, E.Window.frame.state:GetText())
+  end)
+end)
+
+describe("The plan page", function()
+  it("sends us to the quests of another capital", function()
+    start({ real = true, standings = { [69] = 3100 } })
+    E.Window.Open("PLAN")
+    local share
+    for _, step in ipairs(E.Strategy.Build("CHEAP", E.Factions.Get(69), E.Character.Read(), 42000, _G.EmissaryDB.config.spillover).steps) do
+      share = share or step.kind == "SHARE" and step
+    end
+    E.PlanPage.Go(share)
+    assert.are.same({ share.faction.id, "QUESTS" }, { _G.EmissaryCharDB.faction, E.Window.page })
   end)
 end)
 
@@ -243,6 +257,24 @@ describe("The points seen in the game", function()
     gain(37)
     stub:Advance(5)
     assert.are.same({}, _G.EmissaryDB.seen)
+  end)
+
+  it("tell whether the other capitals had their part", function()
+    local quests = begin({})
+    for _, id in ipairs({ 69, 72, 47, 54 }) do stub.standings[id] = 100 end
+    stub:Fire("UPDATE_FACTION")
+    stub:Advance(5)
+    handIn(1)
+    gain(75)
+    stub:Advance(5)
+    assert.is_false(_G.EmissaryDB.shared[1])
+    assert.is_true(quests[1].noSpill)
+    handIn(3)
+    for _, id in ipairs({ 69, 72, 47, 54 }) do stub.standings[id] = 137 end
+    gain(150)
+    stub:Advance(5)
+    assert.is_true(_G.EmissaryDB.shared[3])
+    assert.is_nil(quests[3].noSpill)
   end)
 
   it("wait for points that come late", function()

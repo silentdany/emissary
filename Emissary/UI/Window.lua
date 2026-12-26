@@ -15,7 +15,7 @@ local TABS = {
   { "QUESTS", "Interface\\Icons\\INV_Misc_Book_08" },
   { "PLAN", "Interface\\Icons\\INV_Misc_Map_01" },
   { "GIFTS", "Interface\\Icons\\INV_Fabric_PurpleFire_01" },
-  { "MOUNT", "Interface\\Icons\\Ability_Mount_WhiteTiger" },
+  { "MOUNT" }, -- the animal of the faction
 }
 
 local function pickTarget(level)
@@ -45,10 +45,14 @@ end
 
 local function header(frame, theme)
   local width = Window.WIDTH
+  if theme.painting.sky then
+    Theme.Image(frame, 14, 14, width - 28, Window.HEADER - 14, { file = theme.painting.sky, layer = "BACKGROUND", level = -6,
+      coords = { 0, 1, 0.3, 0.75 } })
+  end
   Theme.Tiles(frame, 14, 14, width - 28, Window.HEADER - 14, theme.painting, { layer = "BACKGROUND", level = -5 })
   -- A shade under the words.
   Theme.Fill(frame, 14, 14, width - 28, Window.HEADER - 14, { 0.05, 0.02, 0.10, 0.38 }, { layer = "BACKGROUND", level = -3 })
-  Theme.Tiles(frame, 14, 8, 176, 176, theme.crest, { layer = "ARTWORK", level = 3 })
+  Theme.Crest(frame, 14, 8, 176, theme.crest, { layer = "ARTWORK", level = 3 })
   frame.title = Theme.Text(frame, "QuestTitleFont", 206, 28, 440, 24, { color = Theme.GOLD })
   frame.state = Theme.Text(frame, "GameFontHighlight", 206, 56, 540, 14, { color = Theme.WHITE })
   frame.strip = Theme.Reputation(frame, 210, 112, 540, 24, theme, pickTarget)
@@ -68,7 +72,8 @@ local function build(faction)
   frame.tabs, frame.views = {}, {}
   for i, tab in ipairs(TABS) do
     local id = tab[1]
-    frame.tabs[id] = Theme.Tab(frame, 26 + (i - 1) * 150, Window.HEIGHT - 2, 146, tab[2], L["TAB_" .. id], function() Window.Open(id) end)
+    local icon = tab[2] or faction.mount and faction.mount.icon or E.ZONE_ICON
+    frame.tabs[id] = Theme.Tab(frame, 26 + (i - 1) * 150, Window.HEIGHT - 2, 146, icon, L["TAB_" .. id], function() Window.Open(id) end)
     local view = CreateFrame("Frame", nil, frame)
     view:SetPoint("TOPLEFT", frame, "TOPLEFT", Window.LEFT, -Window.TOP)
     view:SetSize(Window.INNER, Window.ROOM)

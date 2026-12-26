@@ -15,6 +15,7 @@ local function accountDefaults()
       minimap = { hide = false, angle = 225 },
     },
     seen = {},   -- quest -> faction -> points before any talent, seen when handed in (Core/Learn.lua)
+    shared = {}, -- quest -> did the other capitals get their part? (Core/Learn.lua)
     prices = {}, -- item -> copper for one, typed by the player
   }
 end

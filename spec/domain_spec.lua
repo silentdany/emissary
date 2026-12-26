@@ -139,6 +139,35 @@ describe("Spillover", function()
   end)
 end)
 
+describe("What the other capitals pass on", function()
+  local rules = { rate = 0.25, cap = 42000 }
+  local ours = People.Faction({ id = 69 })
+  for id, quest in pairs(ours.quests) do quest.id = id end
+  before_each(function()
+    E.Factions.Add({ id = 72, key = "NEAR", side = "Alliance", group = "ALLIANCE", quests = {
+      [301] = { name = "Theirs", level = 20, min = 10, rep = 100 }, [302] = { name = "Cradle", level = 5, min = 1, rep = 100, noSpill = true },
+      [1] = { name = "First", level = 10, min = 8, rep = 100 } } })
+    E.Factions.Add({ id = 47, key = "FAR", side = "Alliance", group = "ALLIANCE", quests = {
+      [301] = { name = "Theirs", level = 20, min = 10, rep = 100 }, [303] = { name = "More", level = 20, min = 10, rep = 200 } } })
+  end)
+
+  it("counts each quest once, and never one of ours", function()
+    local shares = E.Spillover.List(ours, People.Character(), "TODO", rules)
+    assert.are.same({ 2, 47, 50, 1, 72, 25 }, { #shares, shares[1].faction.id, shares[1].points, #shares[1].entries,
+      shares[2].faction.id, shares[2].points })
+  end)
+
+  it("comes after our quests and before the cloth, when the plan is given the rules", function()
+    local plan = E.Strategy.Build("CHEAP", ours, People.Character(), 42000, rules)
+    local kinds, last = {}, nil
+    for _, step in ipairs(plan.steps) do
+      if step.kind ~= last then kinds[#kinds + 1], last = step.kind, step.kind end
+    end
+    assert.are.equal("ZONE SHARE GIFT", table.concat(kinds, " "))
+    for _, step in ipairs(E.Strategy.Build("CHEAP", ours, People.Character(), 42000).steps) do assert.are_not.equal("SHARE", step.kind) end
+  end)
+end)
+
 describe("The donations", function()
   it("take what counts once first, then repeat", function()
     local plan = E.Donations.Plan(faction, People.Character(), 0, 1000)

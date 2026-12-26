@@ -3,7 +3,9 @@
 --   FAST      level 60, gold is no object: only donations
 --   CHEAP     level 60, time is no object: every quest left, then donations
 -- Each answers { steps, points, target, reached }. A step is
---   { kind = "ZONE", map, entries, points }  or  { kind = "GIFT", gift, points }
+--   { kind = "ZONE", map, entries, points },  { kind = "GIFT", gift, points }
+--   or { kind = "SHARE", faction, entries, points }: the quests of another
+--   capital, for the part that comes to us (Domain/Spillover.lua)
 local E = Emissary
 
 local Strategy = { LIST = { "LEVELING", "CHEAP", "FAST" }, MAX_LEVEL = 60 }
@@ -45,6 +47,16 @@ local function addZones(result, list)
   end
 end
 
+-- Then what the other capitals pass on, one step for each.
+local function addShares(result, faction, c, filter)
+  for _, share in ipairs(result.rules and E.Spillover.List(faction, c, filter, result.rules) or {}) do
+    if result.points >= result.target then return end
+    share.kind = "SHARE"
+    result.steps[#result.steps + 1] = share
+    result.points = result.points + share.points
+  end
+end
+
 local BUILD = {
   -- Our zone first, then the zones whose quests are the lowest: they are the
   -- ones we will outgrow. What the quests cannot give is left to donations.
@@ -59,6 +71,7 @@ local BUILD = {
     result.later = 0 -- points of the quests that will open while we grow
     for _, entry in ipairs(E.Quests.List(faction, c, "TODO")) do result.later = result.later + entry.points end
     for _, step in ipairs(result.steps) do result.later = result.later - step.points end
+    addShares(result, faction, c, "LEVEL")
   end,
   FAST = addGifts,
   -- The zones that pay the most first: the fewer trips the better.
@@ -69,12 +82,14 @@ local BUILD = {
       return a.map < b.map
     end)
     addZones(result, list)
+    addShares(result, faction, c, "TODO")
     addGifts(result, faction, c)
   end,
 }
 
-function Strategy.Build(id, faction, c, target)
-  local result = { id = id, steps = {}, points = c.standing(faction.id), target = target }
+-- `rules` is the sharing between capitals, left out when it must not count.
+function Strategy.Build(id, faction, c, target, rules)
+  local result = { id = id, steps = {}, points = c.standing(faction.id), target = target, rules = rules }
   if result.points < target then BUILD[id](result, faction, c) end
   result.reached = result.points >= target
   return result

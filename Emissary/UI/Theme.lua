@@ -61,11 +61,12 @@ function Theme.Icon(parent, x, y, size, file)
   return Theme.Image(parent, x, y, size, size, { file = file, level = 2, coords = { 0.08, 0.92, 0.08, 0.92 } })
 end
 
--- A picture the game cut in squares of 256 pixels. `view` is the part to show
--- (left, top, right, bottom), stretched to width x height.
-local TILE = 256
+-- A picture the game cut in squares, of 256 pixels unless `tile` says more.
+-- `view` is the part to show (left, top, right, bottom), stretched to width x height.
+local SQUARE = 256
 
 function Theme.Tiles(parent, x, y, width, height, picture, options)
+  local TILE = picture.tile or SQUARE
   local view = picture.view or { 0, 0, picture.columns * TILE, picture.rows * TILE }
   local kx, ky = width / (view[3] - view[1]), height / (view[4] - view[2])
   local tiles = {}
@@ -85,6 +86,19 @@ function Theme.Tiles(parent, x, y, width, height, picture, options)
     end
   end
   return tiles
+end
+
+-- The crest of a people. The gnomes have none in the credits of the game: their
+-- emblem is an icon, smaller, in the bronze of a tracking button.
+function Theme.Crest(parent, x, y, size, crest, options)
+  if crest.columns then return Theme.Tiles(parent, x, y, size, size, crest, options) end
+  local inner = math.floor(size * 0.62)
+  local edge = math.floor((size - inner) / 2)
+  local shade = { 0.04, 0.03, 0.02, 0.9 }
+  Theme.Fill(parent, x + edge - 3, y + edge - 3, inner + 6, inner + 6, shade, { layer = options.layer, level = options.level - 2 })
+  Theme.Fill(parent, x + edge - 2, y + edge - 2, inner + 4, inner + 4, Theme.EDGE, { layer = options.layer, level = options.level - 1 })
+  return Theme.Image(parent, x + edge, y + edge, inner, inner, { file = crest.icon, layer = options.layer, level = options.level,
+    coords = { 0.08, 0.92, 0.08, 0.92 } })
 end
 
 -- The paper is larger than its frame: its burnt edges stay away from the text.

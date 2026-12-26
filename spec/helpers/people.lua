@@ -10,10 +10,10 @@ function People.Faction(change)
     id = People.ID, key = "TESTERS", side = "Alliance", group = "ALLIANCE", theme = "NIGHT_ELF",
     items = { [10] = "Red Cloth", [11] = "Blue Cloth", [12] = "Grain" },
     donations = { once = { 101, 102 }, again = { 103, 104 } },
-    mount = { standing = 42000, natives = { 4 }, level = { SLOW = 40, FAST = 60 }, costs = {
+    mount = { animal = "SABER", standing = 42000, natives = { 4 }, level = { SLOW = 40, FAST = 60 }, costs = {
       { key = "APPRENTICE", spell = 501, price = 1000000, discount = "HOME" },
       { key = "JOURNEYMAN", spell = 502, price = 10000000, discount = "HOME", kind = "FAST" },
-      { key = "TIGER_RIDING", spell = 503, price = 1000000, discount = People.ID, foreign = true },
+      { key = "RIDING_SABER", spell = 503, price = 1000000, discount = People.ID, foreign = true },
       { key = "SABER", item = 601, price = 2000000, discount = People.ID, kind = "FAST" },
       { key = "SABER", item = 602, price = 200000, discount = People.ID, kind = "SLOW" },
     } },

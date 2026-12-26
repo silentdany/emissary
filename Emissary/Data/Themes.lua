@@ -1,9 +1,11 @@
 -- The look of a people, from the images of the client: nothing is drawn by us.
--- painting and crest are cut in squares of 256 pixels by the game (columns,
--- rows); view is the part of the painting we show, in its own pixels.
+-- painting and crest are cut in squares by the game (columns, rows; tile when
+-- they are not of 256 pixels); view is the part of the painting we show, in its
+-- own pixels, and sky what is seen through its holes. A crest may be an icon.
 local E = Emissary
 
 local CREDITS = "Interface\\Glues\\Credits\\"
+local PLACES = "Interface\\Glues\\Models\\" -- behind the characters, when we create one
 
 E.Themes = {
   NIGHT_ELF = {
@@ -14,6 +16,35 @@ E.Themes = {
     icon = "Interface\\Icons\\Achievement_Zone_Darnassus",
     bar = { 0.47, 0.27, 0.66 },
     glow = { 0.78, 0.66, 1.00 },
+  },
+  HUMAN = {
+    painting = { file = PLACES .. "UI_Human\\HU_0", columns = 3, rows = 2, tile = 512, view = { 0, 196, 1536, 510 },
+      sky = PLACES .. "UI_Human\\Large_Human_Background_Sky_01" },
+    crest = { file = CREDITS .. "Acrest", columns = 2, rows = 2 },
+    backdrop = "Artifacts-Shaman-BG",
+    flag = "Interface\\WorldStateFrame\\AllianceFlag",
+    icon = "Interface\\Icons\\Spell_Arcane_TeleportStormWind",
+    bar = { 0.20, 0.40, 0.75 },
+    glow = { 0.55, 0.75, 1.00 },
+  },
+  DWARF = {
+    painting = { file = PLACES .. "UI_Dwarf\\UI_dwarf_BG0", columns = 3, rows = 2, tile = 512, view = { 0, 196, 1536, 510 } },
+    crest = { file = CREDITS .. "DwarfCrest", columns = 2, rows = 2 },
+    backdrop = "Artifacts-Warrior-BG",
+    flag = "Interface\\WorldStateFrame\\AllianceFlag",
+    icon = "Interface\\Icons\\Achievement_Zone_Ironforge",
+    bar = { 0.72, 0.36, 0.14 },
+    glow = { 1.00, 0.75, 0.45 },
+  },
+  GNOME = { -- the first column of the painting is only a glow: we start after it
+    painting = { file = PLACES .. "UI_Gnome\\UI_Gnome_BG0", columns = 3, rows = 2, tile = 2048,
+      view = { 2048, 1010, 6144, 1848 } },
+    crest = { icon = "Interface\\Icons\\Inv_Misc_Tournaments_Symbol_Gnome" },
+    backdrop = "Artifacts-Priest-BG",
+    flag = "Interface\\WorldStateFrame\\AllianceFlag",
+    icon = "Interface\\Icons\\Inv_Misc_Tournaments_Symbol_Gnome",
+    bar = { 0.10, 0.55, 0.58 },
+    glow = { 0.55, 0.95, 1.00 },
   },
 }
 
@@ -33,6 +64,7 @@ E.ZoneIcons = {
   [1443] = ZONE .. "Desolace", [1444] = ZONE .. "Feralas", [1445] = ZONE .. "DustwallowMarsh",
   [1446] = ZONE .. "Tanaris_01", [1447] = ZONE .. "Azshara_01", [1448] = ZONE .. "Felwood",
   [1449] = ZONE .. "UnGoroCrater_01", [1450] = "Interface\\Icons\\Spell_Nature_Regeneration", [1451] = ZONE .. "Silithus_01",
-  [1452] = ZONE .. "Winterspring", [1455] = ZONE .. "Ironforge", [1457] = ZONE .. "Darnassus",
+  [1452] = ZONE .. "Winterspring",
+  [1453] = "Interface\\Icons\\Spell_Arcane_TeleportStormWind", [1455] = ZONE .. "Ironforge", [1457] = ZONE .. "Darnassus",
 }
 E.ZONE_ICON = "Interface\\Icons\\INV_Misc_Map_01"

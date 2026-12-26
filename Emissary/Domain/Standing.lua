@@ -36,7 +36,7 @@ function Standing.Gain(points, diplomat)
 end
 
 -- What a quest gives in Forever, before any talent (client 1.60.1, table
--- QuestFactionReward, and the donations of Darnassus).
+-- QuestFactionReward, and the donations).
 Standing.TIERS = { 1, 5, 10, 25, 50, 75, 100, 150, 200 }
 
 -- The reward behind the points we saw come in. Nil when none explains them.

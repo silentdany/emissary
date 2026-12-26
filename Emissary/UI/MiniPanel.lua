@@ -22,7 +22,7 @@ local function build(faction)
   else
     frame:SetPoint("RIGHT", UIParent, "RIGHT", -60, 60)
   end
-  Theme.Tiles(frame, 14, 12, 46, 46, theme.crest, { layer = "ARTWORK", level = 3 })
+  Theme.Crest(frame, 14, 12, 46, theme.crest, { layer = "ARTWORK", level = 3 })
   frame.title = Theme.Text(frame, "GameFontNormal", 64, 16, 168, 14, { color = Theme.GOLD, line = true })
   frame.state = Theme.Text(frame, "GameFontNormalSmall", 64, 32, 184, 12, { color = Theme.WHITE, line = true })
   frame.strip = Theme.Reputation(frame, 68, 48, 176, 8, theme)

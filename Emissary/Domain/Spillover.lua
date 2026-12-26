@@ -3,7 +3,8 @@
 -- Files of the client 1.60.1 (table Faction): each capital passes on 25% of
 -- what it earns, and takes from the others up to Exalted. The rate and the cap
 -- stay in the settings, in case the game shows something else. The quests of
--- the starting zones pass nothing on: their data carry noSpill.
+-- the starting zones, and those that pay several capitals at once, pass
+-- nothing on: their data carry noSpill.
 local E = Emissary
 
 local Spillover = {}
@@ -21,7 +22,7 @@ end
 -- Points of a quest of `faction` for `target`, another faction of the group.
 -- `standing` is ours with the target.
 function Spillover.Gain(faction, quest, target, standing, c, rules)
-  if quest.rep <= 0 or quest.noSpill or target == faction.id then return 0 end
+  if quest.rep <= 0 or quest.noSpill or quest.donation or target == faction.id then return 0 end
   if standing >= rules.cap then return 0 end
   for _, id in ipairs(Spillover.Group(faction)) do
     if id == target then
@@ -29,4 +30,33 @@ function Spillover.Gain(faction, quest, target, standing, c, rules)
     end
   end
   return 0
+end
+
+-- What the quests of the other capitals still hold for this faction, one entry
+-- by capital, the richest first: { faction, entries, points }. A quest that
+-- pays us directly is ours already, and one that pays two others counts once.
+function Spillover.List(faction, c, filter, rules)
+  local out, met = {}, {}
+  local standing = c.standing(faction.id)
+  for _, id in ipairs(Spillover.Group(faction)) do
+    local other = E.Factions.Get(id)
+    if other and id ~= faction.id then
+      local share = { faction = other, entries = {}, points = 0 }
+      for _, entry in ipairs(E.Quests.List(other, c, filter)) do
+        local ours = faction.quests[entry.quest.id]
+        local points = Spillover.Gain(other, entry.quest, faction.id, standing, c, rules)
+        if points > 0 and not met[entry.quest.id] and not (ours and ours.rep > 0) then
+          met[entry.quest.id] = true
+          share.entries[#share.entries + 1] = entry
+          share.points = share.points + points
+        end
+      end
+      if #share.entries > 0 then out[#out + 1] = share end
+    end
+  end
+  table.sort(out, function(a, b)
+    if a.points ~= b.points then return a.points > b.points end
+    return a.faction.id < b.faction.id
+  end)
+  return out
 end

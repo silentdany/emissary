@@ -15,21 +15,30 @@ local FONTS = { GameFontNormal = 12, GameFontHighlight = 12, GameFontNormalSmall
 local ICONS = {
   [2592] = "Interface\\Icons\\INV_Fabric_Wool_01", [4306] = "Interface\\Icons\\INV_Fabric_Silk_01",
   [4338] = "Interface\\Icons\\INV_Fabric_Mageweave_01", [14047] = "Interface\\Icons\\INV_Fabric_PurpleFire_01",
+  [5656] = "Interface\\Icons\\Ability_Mount_RidingHorse", [18777] = "Interface\\Icons\\Ability_Mount_RidingHorse",
+  [5872] = "Interface\\Icons\\Ability_Mount_MountainRam", [18786] = "Interface\\Icons\\Ability_Mount_MountainRam",
+  [8595] = "Interface\\Icons\\Ability_Mount_MechaStrider", [18772] = "Interface\\Icons\\Ability_Mount_MechaStrider",
   [18766] = "Interface\\Icons\\Ability_Mount_WhiteTiger", [8629] = "Interface\\Icons\\Ability_Mount_BlackPanther",
 }
 local MAPS = {
-  frFR = { "Teldrassil", "Berceau-de-l'Hiver", [1457] = "Darnassus",
-    [1413] = "Les Tarides", [1422] = "Maleterres de l’ouest", [1423] = "Maleterres de l'est", [1425] = "Les Hinterlands", [1427] = "Gorge des Vents brûlants",
-    [1428] = "Steppes ardentes", [1431] = "Bois de la Pénombre", [1432] = "Loch Modan", [1433] = "Les Carmines", [1434] = "Vallée de Strangleronce",
-    [1437] = "Les Paluns", [1438] = "Teldrassil", [1439] = "Sombrivage", [1440] = "Orneval", [1441] = "Mille pointes",
-    [1442] = "Les Serres-Rocheuses", [1443] = "Désolace", [1444] = "Féralas", [1446] = "Tanaris", [1448] = "Gangrebois",
-    [1452] = "Berceau-de-l’Hiver", [1453] = "Hurlevent", [1455] = "Forgefer" },
-  enUS = { "Teldrassil", "Winterspring", [1457] = "Darnassus",
-    [1413] = "The Barrens", [1422] = "Western Plaguelands", [1423] = "Eastern Plaguelands", [1425] = "The Hinterlands", [1427] = "Searing Gorge",
-    [1428] = "Burning Steppes", [1431] = "Duskwood", [1432] = "Loch Modan", [1433] = "Redridge Mountains", [1434] = "Stranglethorn Vale",
-    [1437] = "Wetlands", [1438] = "Teldrassil", [1439] = "Darkshore", [1440] = "Ashenvale", [1441] = "Thousand Needles",
-    [1442] = "Stonetalon Mountains", [1443] = "Desolace", [1444] = "Feralas", [1446] = "Tanaris", [1448] = "Felwood",
-    [1452] = "Winterspring", [1453] = "Stormwind City", [1455] = "Ironforge" },
+  frFR = { "Teldrassil", "Berceau-de-l'Hiver",
+    [1413] = "Les Tarides", [1416] = "Montagnes d'Alterac", [1417] = "Hautes-terres d'Arathi", [1418] = "Terres ingrates", [1419] = "Terres foudroyées",
+    [1422] = "Maleterres de l’ouest", [1423] = "Maleterres de l'est", [1424] = "Contreforts de Hautebrande", [1425] = "Les Hinterlands", [1426] = "Dun Morogh",
+    [1427] = "Gorge des Vents brûlants", [1428] = "Steppes ardentes", [1429] = "Forêt d'Elwynn", [1431] = "Bois de la Pénombre", [1432] = "Loch Modan",
+    [1433] = "Les Carmines", [1434] = "Vallée de Strangleronce", [1435] = "Marais des Chagrins", [1436] = "Marche de l'Ouest", [1437] = "Les Paluns",
+    [1438] = "Teldrassil", [1439] = "Sombrivage", [1440] = "Orneval", [1441] = "Mille pointes", [1442] = "Les Serres-Rocheuses",
+    [1443] = "Désolace", [1444] = "Féralas", [1445] = "Marécage d'Âprefange", [1446] = "Tanaris", [1447] = "Azshara",
+    [1448] = "Gangrebois", [1452] = "Berceau-de-l’Hiver", [1453] = "Hurlevent", [1455] = "Forgefer", [1457] = "Darnassus",
+    [1459] = "Vallée d'Alterac" },
+  enUS = { "Teldrassil", "Winterspring",
+    [1413] = "The Barrens", [1416] = "Alterac Mountains", [1417] = "Arathi Highlands", [1418] = "Badlands", [1419] = "Blasted Lands",
+    [1422] = "Western Plaguelands", [1423] = "Eastern Plaguelands", [1424] = "Hillsbrad Foothills", [1425] = "The Hinterlands", [1426] = "Dun Morogh",
+    [1427] = "Searing Gorge", [1428] = "Burning Steppes", [1429] = "Elwynn Forest", [1431] = "Duskwood", [1432] = "Loch Modan",
+    [1433] = "Redridge Mountains", [1434] = "Stranglethorn Vale", [1435] = "Swamp of Sorrows", [1436] = "Westfall", [1437] = "Wetlands",
+    [1438] = "Teldrassil", [1439] = "Darkshore", [1440] = "Ashenvale", [1441] = "Thousand Needles", [1442] = "Stonetalon Mountains",
+    [1443] = "Desolace", [1444] = "Feralas", [1445] = "Dustwallow Marsh", [1446] = "Tanaris", [1447] = "Azshara",
+    [1448] = "Felwood", [1452] = "Winterspring", [1453] = "Stormwind City", [1455] = "Ironforge", [1457] = "Darnassus",
+    [1459] = "Alterac Valley" },
 }
 local ITEMS = { frFR = { [2592] = "Etoffe de laine", [4306] = "Etoffe de soie", [4338] = "Etoffe de tisse-mage", [14047] = "Etoffe runique",
   [11040] = "Fibre d'aurore" } }
@@ -153,7 +162,9 @@ local function open(locale, options)
 end
 
 for _, locale in ipairs({ "frFR", "enUS" }) do
-  local names = { [People.ID] = "Darnassus", [69] = "Darnassus" }
+  local names = locale == "frFR"
+    and { [People.ID] = "Darnassus", [69] = "Darnassus", [72] = "Hurlevent", [47] = "Forgefer", [54] = "Exilés de Gnomeregan" }
+    or { [People.ID] = "Darnassus", [69] = "Darnassus", [72] = "Stormwind", [47] = "Ironforge", [54] = "Gnomeregan Exiles" }
   local stub, E = open(locale, { character = { faction = People.ID }, level = 34, map = 1, x = 0.5, y = 0.6, factions = names,
     standings = { [People.ID] = 12400, [69] = 12400, [72] = 9000 }, done = { [1] = true, [9] = true }, log = { [2] = true, [202] = true },
     ready = { [2] = true }, bags = { [10] = 7 } })
@@ -172,11 +183,24 @@ for _, locale in ipairs({ "frFR", "enUS" }) do
   E.MiniPanel.Toggle()
   show(stub, E.MiniPanel.frame, locale .. " mini")
   stub, E = open(locale, { level = 60, map = 1457, x = 0.5, y = 0.6, money = 3000000, factions = names, spells = { [33388] = true },
-    standings = { [69] = 3100, [72] = 9000 }, bags = { [14047] = 143, [2592] = 60 }, account = { prices = { [14047] = 850 } } })
+    standings = { [69] = 3100, [72] = 9000, [47] = 3100, [54] = 3100 }, bags = { [14047] = 143, [2592] = 60 }, account = { prices = { [14047] = 850 } } })
   show(stub, E.Window.frame, locale .. " real quests")
   for _, page in ipairs({ "GIFTS", "MOUNT", "PLAN" }) do
     E.Window.Open(page)
     show(stub, E.Window.frame, locale .. " real " .. page)
+  end
+  for _, id in ipairs({ 72, 47, 54 }) do
+    EmissaryCharDB.faction = id
+    for _, page in ipairs({ "QUESTS", "PLAN", "GIFTS", "MOUNT" }) do
+      E.Window.page = page
+      E.Window.Rebuild()
+      show(stub, E.Window.frame, locale .. " " .. E.Factions.Get(id).key .. " " .. page)
+    end
+    E.Window.Open("PLAN")
+    E.PlanPage.list.Scroll(-99)
+    show(stub, E.Window.frame, locale .. " " .. E.Factions.Get(id).key .. " PLAN end")
+    if not E.MiniPanel.frame then E.MiniPanel.Toggle() end
+    show(stub, E.MiniPanel.frame, locale .. " " .. E.Factions.Get(id).key .. " mini")
   end
   for _, message in ipairs(stub.errors) do io.stderr:write(message, "\n") end
 end

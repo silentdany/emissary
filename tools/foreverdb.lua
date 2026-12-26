@@ -1,15 +1,18 @@
 -- Writes the quest list of a faction from the add-on of ForeverDB.net
 -- (GPL-3.0, credit required: docs/DATA.md).
 --
---   lua5.1 tools/foreverdb.lua <ForeverDB/Data> Darnassus Emissary/Data/Factions/Darnassus.lua > Emissary/Data/Factions/DarnassusQuests.lua
+--   lua5.1 tools/foreverdb.lua <ForeverDB/Data> Darnassus Darnassus > Emissary/Data/Factions/DarnassusQuests.lua
+--   lua5.1 tools/foreverdb.lua <ForeverDB/Data> "Gnomeregan Exiles" Gnomeregan > Emissary/Data/Factions/GnomereganQuests.lua
 --
--- The third argument is our own file of the faction: its quests are left alone.
+-- First the name of the faction in ForeverDB, then that of our own file: its
+-- quests are left alone.
 -- Their files are run without any access to Lua's functions: they only fill a table.
 local folder, NAME = arg[1], arg[2]
 
 local ours
 Emissary = { Factions = { Add = function(faction) ours = faction end } }
-dofile(arg[3])
+dofile("Emissary/Data/Capitals.lua")
+dofile("Emissary/Data/Factions/" .. arg[3] .. ".lua")
 
 local db = {}
 for _, file in ipairs({ "QuestGuide", "QuestForever", "QuestClassic", "QuestQuestie" }) do
@@ -20,9 +23,9 @@ end
 local build = assert(io.open(folder .. "/QuestGuide.lua")):read("*l"):match("build (%d[%d%.]*%d)")
 
 -- ForeverDB keeps the points of Classic. The game stores a tier, and table
--- QuestFactionReward of the client 1.60.1 gives its points in Forever. 50 and
--- 100 are no tier of Classic: they are already right.
-local TIERS = { [10] = 10, [25] = 25, [75] = 50, [150] = 75, [250] = 100, [350] = 150, [500] = 200, [50] = 50, [100] = 100 }
+-- QuestFactionReward of the client 1.60.1 gives its points in Forever. 20, 50
+-- and 100 are no tier of Classic: they are already right.
+local TIERS = { [1] = 1, [5] = 5, [20] = 20, [10] = 10, [25] = 25, [75] = 50, [150] = 75, [250] = 100, [350] = 150, [500] = 200, [50] = 50, [100] = 100 }
 
 -- Quests of a holiday (Hallow's End, Harvest Festival): not something to plan.
 local HOLIDAY = { [1658] = true, [8149] = true }
@@ -89,9 +92,35 @@ local CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", [7] = "SHAM
 local ALLIANCE, RACES = { [1] = true, [3] = true, [4] = true, [7] = true }, { [77] = true, [178] = true, [255] = true, [0] = true }
 local KINDS = { d = "DUNGEON", g = "GROUP", r = "RAID" }
 
+-- The capitals of the Alliance share what they earn (docs/DATA.md, "Sharing").
+local CAPITALS = { Darnassus = true, Stormwind = true, Ironforge = true, ["Gnomeregan Exiles"] = true }
+local CRADLES = { ["Teldrassil"] = true, ["Elwynn Forest"] = true, ["Dun Morogh"] = true }
+
 local items, dropped = {}, {}
 
-local function read(id, points)
+-- What a quest pays our faction, and whether the other capitals get their
+-- share: the best paid earns, the others get a quarter through the game.
+local function reward(id)
+  local guide = split(db.qgQuests[id])
+  local paid, best, count = {}, 0, 0
+  for faction, points in (guide[11] or ""):gmatch("(%d+):(%-?%d+)") do
+    local name = db.qgS[tonumber(faction)]
+    if tonumber(points) > 0 and (name == NAME or CAPITALS[NAME] and CAPITALS[name]) then
+      paid[name] = assert(TIERS[tonumber(points)], "no tier for " .. points)
+      best = math.max(best, paid[name])
+    end
+  end
+  if not CAPITALS[NAME] then return paid[NAME] end
+  for _, points in pairs(paid) do if points == best then count = count + 1 end end
+  local forever, classic = split(db.qfQuests[id]), split(db.qcQuests[id])
+  local level, min = tonumber(filled(forever[2], classic[2])) or 60, tonumber(filled(classic[3])) or 60
+  local cradle = CRADLES[db.qgS[tonumber(guide[1]) or 0]] and level <= 12 or min == 1 and level <= 5
+  if cradle then return paid[NAME] and best, true end
+  if count >= 3 then return best, true end
+  return paid[NAME] == best and best > 0 and best or nil, count == 2
+end
+
+local function read(id, points, alone)
   local forever, classic, questie = split(db.qfQuests[id]), split(db.qcQuests[id]), split(db.qqQuests[id])
   local name = filled(forever[1], classic[1], questie[1])
   if not name then return nil end
@@ -101,7 +130,7 @@ local function read(id, points)
     return nil
   end
   local quest = {
-    name = name, rep = points,
+    name = name, rep = points, noSpill = points > 0 and alone or nil,
     level = tonumber(filled(forever[2], questie[2], classic[2])) or 1,
     min = math.max(1, tonumber(filled(forever[3], questie[3], classic[3])) or 1),
     start = person(id, "s", filled(forever[5], questie[5], classic[10])),
@@ -144,26 +173,20 @@ end
 
 -- The quests that pay, then every step that leads to them.
 local quests, order, queue = {}, {}, {}
-local function add(id, points)
+local function add(id, points, alone)
   if quests[id] or ours.quests[id] then return end
-  local quest = read(id, points)
+  local quest = read(id, points, alone)
   if not quest then return end
   quests[id] = quest
   order[#order + 1], queue[#queue + 1] = id, id
 end
-local pays = {}
-for id, text in pairs(db.qgQuests) do
-  for faction, points in (split(text)[11] or ""):gmatch("(%d+):(%-?%d+)") do
-    if db.qgS[tonumber(faction)] == NAME and tonumber(points) > 0 then
-      pays[id] = assert(TIERS[tonumber(points)], "no tier for " .. points)
-    end
-  end
-end
-for id, points in pairs(pays) do add(id, points) end
+local pays, alone = {}, {}
+for id in pairs(db.qgQuests) do pays[id], alone[id] = reward(id) end
+for id, points in pairs(pays) do add(id, points, alone[id]) end
 while #queue > 0 do
   local quest = quests[table.remove(queue)]
   for _, list in ipairs({ quest.after or {}, quest.any or {} }) do
-    for _, id in ipairs(list) do add(id, pays[id] or 0) end
+    for _, id in ipairs(list) do add(id, pays[id] or 0, alone[id]) end
   end
 end
 table.sort(order)
@@ -187,7 +210,8 @@ for _, id in ipairs(order) do
 end
 
 -- Writing it down.
-local FIELDS = { "name", "level", "min", "zone", "rep", "side", "races", "classes", "kind", "start", "finish", "after", "any", "excludes", "skill", "items" }
+local FIELDS = { "name", "level", "min", "zone", "rep", "noSpill", "side", "races", "classes", "kind",
+  "start", "finish", "after", "any", "excludes", "skill", "items" }
 local function write(value)
   if type(value) == "string" then return ("%q"):format(value) end
   if type(value) ~= "table" then return tostring(value) end

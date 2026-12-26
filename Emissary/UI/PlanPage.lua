@@ -28,6 +28,10 @@ local function fillRow(row, step)
     row.icon:SetTexture(E.ZoneIcons[step.map] or E.ZONE_ICON)
     row.name:SetText(E.Names.Map(step.map))
     row.what:SetText((#step.entries == 1 and L.QUEST_ONE or L.QUESTS_MANY):format(#step.entries))
+  elseif step.kind == "SHARE" then
+    row.icon:SetTexture(E.Themes[step.faction.theme].icon)
+    row.name:SetText(L.SHARE:format(E.Names.Faction(step.faction)))
+    row.what:SetText(L.SHARE_WHAT:format(E.Names.Number(#step.entries), EmissaryDB.config.spillover.rate * 100))
   else
     local gift = step.gift
     row.icon:SetTexture(E.Names.ItemIcon(gift.item) or E.ZONE_ICON)
@@ -36,9 +40,14 @@ local function fillRow(row, step)
   end
 end
 
--- A step of quests opens the map of its zone, a gift opens the donations.
+-- A step of quests opens its first quest, that of another capital turns to it,
+-- a gift opens the donations.
 function PlanPage.Go(step)
   if step.kind == "GIFT" then return E.Window.Open("GIFTS") end
+  if step.kind == "SHARE" then
+    EmissaryCharDB.faction, E.Window.page = step.faction.id, "QUESTS"
+    return E.Window.Rebuild()
+  end
   E.QuestPage.Open(step.entries[1].quest.id)
 end
 
@@ -61,12 +70,14 @@ function PlanPage.Build(view)
 end
 
 local function numbers(plan)
-  local quests, points, cloth = 0, 0, {}
+  local quests, points, others, shared, cloth = 0, 0, 0, 0, {}
   for _, step in ipairs(plan.steps) do
     if step.kind == "ZONE" then quests, points = quests + #step.entries, points + step.points end
+    if step.kind == "SHARE" then others, shared = others + #step.entries, shared + step.points end
   end
   local lines = {}
   if quests > 0 then lines[1] = L.PLAN_QUESTS:format(E.Names.Number(quests), E.Names.Number(points)) end
+  if others > 0 then lines[#lines + 1] = L.PLAN_SHARED:format(E.Names.Number(others), E.Names.Number(shared)) end
   if plan.gifts then
     for _, entry in ipairs(E.Donations.Items(plan.gifts)) do
       if entry.missing > 0 then
@@ -81,7 +92,7 @@ end
 function PlanPage.Refresh(faction, c)
   local id = EmissaryCharDB.strategy
   PlanPage.faction = faction
-  local plan = E.Strategy.Build(id, faction, c, EmissaryCharDB.target)
+  local plan = E.Strategy.Build(id, faction, c, EmissaryCharDB.target, EmissaryDB.config.spillover)
   for i, step in ipairs(plan.steps) do step.number = i end
   for key, button in pairs(PlanPage.choices) do button.Select(key == id) end
   PlanPage.list.Set(plan.steps, PlanPage.shown == id)

@@ -1,6 +1,7 @@
 -- The points of a quest come from tables: here we look at what the game really
 -- gives. One quest handed in, one change of standing: the change is its reward.
--- Anything less clear teaches nothing.
+-- Anything less clear teaches nothing. The same look tells whether the quest was
+-- shared with the other capitals.
 local E = Emissary
 
 local Learn = { DELAY = 1.5 }
@@ -19,6 +20,26 @@ function Learn.Apply()
       if quest and type(points) == "number" then quest.rep, quest.seen = points, true end
     end
   end
+  for id, shared in pairs(EmissaryDB.shared) do
+    for _, data in ipairs(E.Factions.list) do
+      if data.quests[id] then data.quests[id].noSpill = not shared or nil end
+    end
+  end
+end
+
+-- `moved` is what each faction gained with this quest. Those it pays directly
+-- say nothing, nor one that has all it can take.
+local function share(id, moved)
+  local direct, others, shared = false, false, false
+  for _, data in ipairs(E.Factions.list) do
+    local quest = data.quests[id]
+    if quest and quest.rep > 0 then
+      direct = direct or data.group ~= nil and not quest.donation and (moved[data.id] or 0) > 0
+    elseif data.group and moved[data.id] and known[data.id] < EmissaryDB.config.spillover.cap then
+      others, shared = true, shared or moved[data.id] > 0
+    end
+  end
+  if direct and others then EmissaryDB.shared[id] = shared end
 end
 
 local wait
@@ -33,9 +54,11 @@ local function settle()
   local quests = handed
   handed = {}
   local diplomat = E.Character.Read().diplomat
+  local moved = {}
   for _, faction in ipairs(E.Factions.list) do
     local before, now = known[faction.id], E.Safe.Standing(faction.id)
     known[faction.id] = now
+    if before and now then moved[faction.id] = now - before end
     local quest = #quests == 1 and faction.quests[quests[1]]
     if quest and quest.rep > 0 and before and now and now > before then
       local points = E.Standing.Reward(now - before, diplomat)
@@ -45,6 +68,7 @@ local function settle()
       end
     end
   end
+  if #quests == 1 then share(quests[1], moved) end
   Learn.Apply()
   if #quests > 0 then E.Character.Changed() end
 end

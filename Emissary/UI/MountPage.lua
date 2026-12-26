@@ -27,7 +27,7 @@ end
 function MountPage.Build(view)
   MountPage.kinds = {}
   for i, id in ipairs(E.Mount.LIST) do
-    MountPage.kinds[id] = Theme.Button(view, (i - 1) * 378, 0, 370, L["MOUNT_" .. id], function()
+    MountPage.kinds[id] = Theme.Button(view, (i - 1) * 378, 0, 370, "", function()
       EmissaryCharDB.mount = id
       MountPage.Refresh(MountPage.faction, E.Character.Read())
     end)
@@ -52,6 +52,8 @@ local function fillRow(row, line, c)
   local faction = line.from and E.Safe.FactionName(line.from)
   if line.paid then
     row.note:SetText(L.PAID)
+  elseif cost.unsure then
+    row.note:SetText(L.UNSURE)
   elseif line.price < line.full then
     row.note:SetText(L.INSTEAD_OF:format(E.Names.Money(line.full)))
   elseif faction and c.standing(line.from) < E.Standing.HONORED then
@@ -62,14 +64,15 @@ local function fillRow(row, line, c)
 end
 
 local function needs(faction, c, cost)
+  local animal = faction.mount.animal
   local lines = {}
   if c.level < cost.level then lines[#lines + 1] = L.MOUNT_LEVEL:format(cost.level) end
   if cost.native then
-    lines[#lines + 1] = L.MOUNT_NATIVE
+    lines[#lines + 1] = L["MOUNT_NATIVE_" .. animal]
   elseif cost.missing > 0 then
     lines[#lines + 1] = L.MOUNT_MISSING:format(E.Names.Number(cost.missing), E.Names.Faction(faction))
   else
-    lines[#lines + 1] = L.MOUNT_READY:format(E.Names.Faction(faction))
+    lines[#lines + 1] = L["MOUNT_READY_" .. animal]:format(E.Names.Faction(faction))
   end
   return table.concat(lines, "\n")
 end
@@ -84,7 +87,10 @@ function MountPage.Refresh(faction, c)
     row:SetShown(line ~= nil)
     if line then fillRow(row, line, c) end
   end
-  for id, button in pairs(MountPage.kinds) do button.Select(id == kind) end
+  for id, button in pairs(MountPage.kinds) do
+    button.label:SetText(faction.mount and L["MOUNT_" .. id .. "_" .. faction.mount.animal] or "")
+    button.Select(id == kind)
+  end
   if not cost then return end
   MountPage.left:SetText(cost.left > 0 and L.MOUNT_LEFT:format(E.Names.Money(cost.left)) or L.MOUNT_PAID)
   local lines = { L.MOUNT_TOTAL:format(E.Names.Money(cost.total)) }
