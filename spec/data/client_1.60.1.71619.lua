@@ -208,6 +208,15 @@ return {
         [2] = "success",
       },
     },
+    ["GOSSIP_SHOW"] = {
+      ["payload"] = {
+        [1] = "uiTextureKit?",
+      },
+    },
+    ["MERCHANT_SHOW"] = {
+      ["payload"] = {
+      },
+    },
     ["PLAYER_ENTERING_WORLD"] = {
       ["payload"] = {
         [1] = "isInitialLogin",
@@ -247,6 +256,11 @@ return {
         [2] = "success",
       },
     },
+    ["QUEST_DETAIL"] = {
+      ["payload"] = {
+        [1] = "questStartItemID?",
+      },
+    },
     ["QUEST_LOG_UPDATE"] = {
       ["payload"] = {
       },
@@ -265,6 +279,10 @@ return {
       },
     },
     ["SKILL_LINES_CHANGED"] = {
+      ["payload"] = {
+      },
+    },
+    ["TRAINER_SHOW"] = {
       ["payload"] = {
       },
     },
@@ -289,6 +307,13 @@ return {
       },
       ["returns"] = {
         [1] = "value?",
+      },
+    },
+    ["C_GossipInfo.GetAvailableQuests"] = {
+      ["args"] = {
+      },
+      ["returns"] = {
+        [1] = "info",
       },
     },
     ["C_Item.GetItemCount"] = {
@@ -384,6 +409,14 @@ return {
         [1] = "wasSet",
       },
     },
+    ["C_MerchantFrame.GetItemInfo"] = {
+      ["args"] = {
+        [1] = "index",
+      },
+      ["returns"] = {
+        [1] = "info",
+      },
+    },
     ["C_Minimap.GetViewRadius"] = {
       ["args"] = {
       },
@@ -452,6 +485,14 @@ return {
       },
       ["returns"] = {
         [1] = "factionData?",
+      },
+    },
+    ["C_Spell.GetSpellName"] = {
+      ["args"] = {
+        [1] = "spellIdentifier",
+      },
+      ["returns"] = {
+        [1] = "name",
       },
     },
     ["C_SpellBook.IsSpellKnown"] = {
@@ -548,6 +589,18 @@ return {
     },
     ["CreateFrame"] = "undocumented",
     ["GameTooltip"] = "undocumented",
+    ["GetBuildInfo"] = {
+      ["args"] = {
+      },
+      ["returns"] = {
+        [1] = "buildVersion",
+        [2] = "buildNumber",
+        [3] = "buildDate",
+        [4] = "interfaceVersion",
+        [5] = "localizedVersion",
+        [6] = "buildInfo",
+      },
+    },
     ["GetCursorPosition"] = {
       ["args"] = {
       },
@@ -562,6 +615,8 @@ return {
         [1] = "result",
       },
     },
+    ["GetMerchantItemID"] = "undocumented",
+    ["GetMerchantNumItems"] = "undocumented",
     ["GetMoney"] = {
       ["args"] = {
       },
@@ -569,6 +624,7 @@ return {
         [1] = "result",
       },
     },
+    ["GetNumTrainerServices"] = "undocumented",
     ["GetPlayerFacing"] = {
       ["args"] = {
       },
@@ -579,7 +635,31 @@ return {
     ["GetProfessionInfo"] = "undocumented",
     ["GetProfessions"] = "undocumented",
     ["GetQuestID"] = "undocumented",
+    ["GetServerTime"] = {
+      ["args"] = {
+      },
+      ["returns"] = {
+        [1] = "time",
+      },
+    },
+    ["GetTime"] = {
+      ["args"] = {
+      },
+      ["returns"] = {
+        [1] = "time",
+      },
+    },
+    ["GetTrainerServiceCost"] = "undocumented",
+    ["GetTrainerServiceInfo"] = "undocumented",
     ["InCombatLockdown"] = "undocumented",
+    ["IsInInstance"] = {
+      ["args"] = {
+      },
+      ["returns"] = {
+        [1] = "isInInstance",
+        [2] = "instanceType",
+      },
+    },
     ["Minimap"] = "undocumented",
     ["PlaySound"] = "undocumented",
     ["SOUNDKIT"] = "undocumented",
@@ -615,6 +695,14 @@ return {
         [1] = "result?",
       },
       ["secret"] = "SecretWhenUnitIdentityRestricted",
+    },
+    ["UnitIsDeadOrGhost"] = {
+      ["args"] = {
+        [1] = "unit",
+      },
+      ["returns"] = {
+        [1] = "result",
+      },
     },
     ["UnitLevel"] = {
       ["args"] = {
@@ -654,7 +742,16 @@ return {
         [1] = "canAccessValue",
       },
     },
+    ["debugprofilestop"] = {
+      ["args"] = {
+      },
+      ["returns"] = {
+        [1] = "elapsedMilliseconds",
+      },
+    },
+    ["debugstack"] = "undocumented",
     ["geterrorhandler"] = "undocumented",
     ["hooksecurefunc"] = "undocumented",
+    ["seterrorhandler"] = "undocumented",
   },
 }

@@ -5,7 +5,7 @@ local Used = {}
 -- Names of fonts, templates, atlases and textures used by the interface files.
 local ART = { "^GameFont", "^Quest%w*Font", "Template$", "^UIPanel", "^Interface\\" }
 
-local OURS = { Emissary = true, EmissaryDB = true, EmissaryCharDB = true }
+local OURS = { Emissary = true, EmissaryDB = true, EmissaryCharDB = true, EmissaryProbeDB = true }
 
 local function lines(command)
   local pipe = assert(io.popen(command))

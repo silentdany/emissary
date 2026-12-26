@@ -29,3 +29,13 @@ files["spec"] = {
 }
 
 files["tools"] = { max_line_length = 160 }
+
+files["tests"] = {
+  max_line_length = 160,
+  globals = { "EmissaryProbeDB", "seterrorhandler" },
+  read_globals = {
+    "GetServerTime", "GetTime", "GetBuildInfo", "debugstack", "debugprofilestop", "IsInInstance", "UnitIsDeadOrGhost",
+    "C_GossipInfo", "C_MerchantFrame", "C_Spell", "GetNumTrainerServices", "GetTrainerServiceInfo", "GetTrainerServiceCost",
+    "GetMerchantNumItems", "GetMerchantItemID",
+  },
+}

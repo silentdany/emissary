@@ -1,0 +1,269 @@
+-- Reads the file of the probe and answers the questions of docs/PROBE.md.
+--
+--   lua5.1 tools/split_report.lua Emissary-rapport.txt <folder>
+--   lua5.1 tools/probe_report.lua <folder>/..._EmissaryProbe.lua > docs/PROBE_RESULTS.md
+--
+-- The answers hold no name of a player, no realm, no account.
+local Report = {}
+
+local HONORED, DISCOUNT, BARTERING = 9000, 10, 5
+local NEAR = 60 -- yards: we stand in front of the person, who may walk a little
+
+function Report.Load(path)
+  local file = assert(io.open(path, "rb"))
+  local text = file:read("*a")
+  file:close()
+  assert(text:sub(1, 1) ~= "\27", path .. " is not a text file")
+  local env = {}
+  setfenv(assert(loadstring(text, path)), env)()
+  return assert(env.EmissaryProbeDB, "no EmissaryProbeDB in " .. path)
+end
+
+local function verdict(yes, total)
+  if total == 0 then return "NOT SEEN" end
+  if yes == total then return "YES" end
+  return yes == 0 and "NO" or "MIXED"
+end
+
+-- test(data, row): true, false, or nil when the row says nothing. Those that
+-- say no are shown by `name`.
+local function rate(test, name)
+  return function(rows)
+    local yes, total, wrong = 0, 0, {}
+    for _, row in ipairs(rows) do
+      local answer = test(row.data or {}, row)
+      if answer ~= nil then
+        total = total + 1
+        if answer then yes = yes + 1 elseif #wrong < 20 then wrong[#wrong + 1] = name(row.data or {}, row) end
+      end
+    end
+    local detail = total == 0 and "" or ("%d of %d"):format(yes, total)
+    return verdict(yes, total), #wrong > 0 and detail .. ". Not: " .. table.concat(wrong, "; ") or detail
+  end
+end
+
+local function last(describe)
+  return function(rows)
+    local row = rows[#rows]
+    if not row then return "NOT SEEN", "" end
+    return describe(row.data or {}, row)
+  end
+end
+
+local function sorted(list)
+  local keys = {}
+  for key in pairs(list or {}) do keys[#keys + 1] = key end
+  table.sort(keys, function(a, b)
+    if type(a) == type(b) then return a < b end
+    return type(a) == "number"
+  end)
+  return keys
+end
+
+local function points(list)
+  local out = {}
+  for _, id in ipairs(sorted(list)) do out[#out + 1] = id .. "=" .. ("%g"):format(list[id]) end
+  return #out > 0 and table.concat(out, " ") or "nothing"
+end
+
+local function quest(d) return "quest " .. tostring(d.quest or d.quests and d.quests[1]) end
+
+-- A quest handed in alone, which our lists know.
+local function alone(d)
+  return d.quests and #d.quests == 1 and next(d.expected or {}) ~= nil
+end
+
+-- Do the points of the best paid, or those of the others, come as expected?
+-- The game may round where we round down: less than one point apart is the same.
+local function compare(d, best)
+  local top, seen = 0, false
+  for _, value in pairs(d.expected) do top = math.max(top, value) end
+  for id, value in pairs(d.expected) do
+    if (value == top) == best then
+      seen = true
+      if math.abs((d.moved[id] or 0) - value) >= 1 then return false end
+    end
+  end
+  return seen or nil
+end
+
+local function shownPoints(d) return ("%s: expected %s, came %s"):format(quest(d), points(d.expected), points(d.moved)) end
+
+-- A price of the game against ours, before any discount.
+local function price(d)
+  if type(d.price) ~= "number" or d.price == 0 then return nil end
+  local listed = d.listed
+  if (d.standing or 0) >= HONORED then listed = listed * (100 - DISCOUNT) / 100 end
+  listed = listed * (100 - BARTERING * (d.bartering or 0)) / 100
+  return math.abs(d.price - listed) < 1
+end
+
+local function shownPrice(d)
+  return ("%s %s: %s copper, we say %s (standing %s, Bartering %s)"):format(tostring(d.key), tostring(d.spell or d.item), tostring(d.price),
+    tostring(d.listed), tostring(d.standing), tostring(d.bartering or 0))
+end
+
+local function readable(event)
+  return rate(function(d, row)
+    if d.event ~= event then return nil end
+    return row.ok
+  end, quest)
+end
+
+local QUESTIONS = {
+  { "E02", "File read back", function(rows)
+    local yes = 0
+    for _, row in ipairs(rows) do if row.data.loadedFromDisk then yes = yes + 1 end end
+    return #rows < 2 and "NOT SEEN" or yes >= #rows - 1 and "YES" or "NO", #rows .. " sessions"
+  end },
+  { "E03", "Character read", rate(function(d)
+    return type(d.level) == "number" and type(d.race) == "number" and type(d.class) == "string" and type(d.side) == "string" end,
+    function(d) return ("level %s, race %s, class %s, side %s"):format(tostring(d.level), tostring(d.race), tostring(d.class), tostring(d.side)) end) },
+  { "E03", "Place on the map read", rate(function(d) return d.placed end, function(d) return "map " .. tostring(d.map) end) },
+  { "E03", "Talents of the Legacy tree found", last(function(d)
+    local found = d.diplomat ~= "<none>" and d.bartering ~= "<none>"
+    return found and "YES" or "NO", ("Diplomat %s, Bartering %s, tree %s"):format(tostring(d.diplomat), tostring(d.bartering),
+      tostring((d.legacy or {})[1] or (d.legacy or {}).err))
+  end) },
+  { "E04", "Reputations given before we meet them", last(function(d)
+    return #d.unknown == 0 and "YES" or "MIXED", ("%d known, unknown: %s"):format(#sorted(d.known), table.concat(d.unknown, " "))
+  end) },
+  { "E05", "Points of a quest as expected", rate(function(d)
+    if not alone(d) or d.seenBefore then return nil end
+    return compare(d, true) end, shownPoints) },
+  { "E05", "Part of the other capitals as expected", rate(function(d)
+    if not alone(d) then return nil end
+    return compare(d, false) end, shownPoints) },
+  { "E05", "Points kept by Emissary", rate(function(d)
+    if not alone(d) or not next(d.moved) then return nil end
+    return type(d.kept) == "table" or d.found == true end, shownPoints) },
+  { "E05", "Points come within the wait of Emissary", rate(function(d)
+    if not (d.delays and next(d.moved or {})) then return nil end
+    return (d.delays[1] or 0) < 1.5 end, function(d) return ("%s after %.1f s"):format(quest(d), d.delays[1]) end) },
+  { "E05", "Quests of no list that pay", function(rows)
+    local out = {}
+    for _, row in ipairs(rows) do
+      local d = row.data or {}
+      if d.quests and #d.quests == 1 and not next(d.expected or {}) then out[#out + 1] = d.quests[1] .. ": " .. points(d.moved) end
+    end
+    return #out == 0 and "NOT SEEN" or tostring(#out), table.concat(out, "; ")
+  end },
+  { "E06", "Giver readable when offered", readable("QUEST_DETAIL") },
+  { "E06", "Giver readable when accepted", readable("QUEST_ACCEPTED") },
+  { "E06", "Taker readable at the reward", readable("QUEST_COMPLETE") },
+  { "E06", "Taker readable once handed in", readable("QUEST_TURNED_IN") },
+  { "E06", "People where our lists put them", rate(function(d)
+    if not d.theirs then return nil end
+    return d.yards ~= nil and d.yards <= NEAR end,
+    function(d) return ("%s (%s) %s"):format(quest(d), d.event, d.yards and ("%.0f yards away"):format(d.yards)
+      or ("map %s, we say %s"):format(tostring(d.map), tostring(d.theirs))) end) },
+  { "E07", "A quest offered is one we call open", rate(function(d)
+    if not d.status then return nil end
+    return d.status == "OPEN" end, function(d) return ("%s is %s at level %s (%s)"):format(quest(d), d.status, tostring(d.level), d.who) end) },
+  { "E07", "Names of the quests", rate(function(d) return d.title == nil end, function(d) return quest(d) .. " is " .. tostring(d.title) end) },
+  { "E08", "Quests already done, all allowed by our lists", rate(function(d)
+    if (d.done or 0) == 0 then return nil end
+    return next(d.wrong) == nil end, function(d)
+    local out = {}
+    for _, id in ipairs(sorted(d.wrong)) do out[#out + 1] = id .. " " .. d.wrong[id] end
+    return ("%s: %s"):format(d.who, table.concat(out, ", ")) end) },
+  { "E10", "Price of the lessons", rate(price, shownPrice) },
+  { "E11", "Price of the animals", rate(price, shownPrice) },
+  { "E12", "Pages drawn without an error", rate(function(_, row) return row.ok end, function(d)
+    local out = {}
+    for _, name in ipairs(sorted(d.pages)) do
+      if d.pages[name].err then out[#out + 1] = name .. " " .. d.pages[name].err end
+    end
+    return tostring(d.faction) .. ": " .. table.concat(out, ", ") end) },
+  { "E12", "Every text fits", rate(function(d)
+    if not d.pages then return nil end
+    for _, page in pairs(d.pages) do if page.cut then return false end end
+    return true end, function(d)
+    local out = {}
+    for _, name in ipairs(sorted(d.pages)) do
+      if d.pages[name].cut then out[#out + 1] = name .. " (" .. table.concat(d.pages[name].cut, ", ") .. ")" end
+    end
+    return ("%s %s: %s"):format(tostring(d.faction), tostring(d.locale), table.concat(out, "; ")) end) },
+  { "E12", "Slowest page", function(rows)
+    local slow, where = 0, nil
+    for _, row in ipairs(rows) do
+      for name, page in pairs((row.data or {}).pages or {}) do
+        if (page.ms or 0) > slow then slow, where = page.ms, name .. " of " .. tostring(row.data.faction) end
+      end
+    end
+    return where and ("%.0f ms"):format(slow) or "NOT SEEN", where or ""
+  end },
+}
+
+-- List of { id, question, answer, detail }.
+function Report.Answers(db)
+  local rows, out = {}, {}
+  for _, row in ipairs(db.results or {}) do
+    rows[row.test] = rows[row.test] or {}
+    table.insert(rows[row.test], row)
+  end
+  local lines, times = {}, 0
+  for _, text in ipairs(sorted(db.errors)) do
+    lines[#lines + 1], times = text, times + db.errors[text].times
+  end
+  out[1] = { "E01", "No Lua error", (db.sessions or 0) == 0 and "NOT SEEN" or #lines == 0 and "YES" or "NO",
+    #lines > 0 and ("%d errors, %d times: see below"):format(#lines, times) or "" }
+  for _, q in ipairs(QUESTIONS) do
+    -- What the probe itself failed to do is told apart: it is no answer.
+    local good = {}
+    for _, row in ipairs(rows[q[1]] or {}) do if row.data and not row.err then good[#good + 1] = row end end
+    local answer, detail = q[3](good)
+    out[#out + 1] = { q[1], q[2], answer, detail }
+  end
+  local yes, total, wrong = 0, 0, {}
+  for _, id in ipairs(sorted(db.gifts)) do
+    total = total + 1
+    if db.gifts[id].ok == true then yes = yes + 1 else wrong[#wrong + 1] = tostring(id) end
+  end
+  out[#out + 1] = { "E09", "Repeated gifts known by the game", verdict(yes, total),
+    total == 0 and "" or ("%d of %d%s"):format(yes, total, #wrong > 0 and ". Not: " .. table.concat(wrong, " ") or "") }
+  local new = sorted(db.quests)
+  out[#out + 1] = { "E07", "Quests met that our lists do not hold", #new > 0 and tostring(#new) or "NOT SEEN", "" }
+  for i, answer in ipairs(out) do answer.at = i end
+  table.sort(out, function(a, b)
+    if a[1] ~= b[1] then return a[1] < b[1] end
+    return a.at < b.at
+  end)
+  return out
+end
+
+function Report.Errors(db)
+  local out, seen = {}, {}
+  for _, text in ipairs(sorted(db.errors)) do out[#out + 1] = ("%s (%d times)"):format(text, db.errors[text].times) end
+  for _, row in ipairs(db.results or {}) do
+    local line = row.err and ("probe %s: %s"):format(row.test, row.err)
+    if line and not seen[line] then seen[line], out[#out + 1] = true, line end
+  end
+  return out
+end
+
+function Report.Markdown(db)
+  local client = db.client or {}
+  local lines = {
+    "# Probe results", "",
+    ("Client %s.%s (%s), %s sessions, %d results. Written by `tools/probe_report.lua`."):format(tostring(client.version),
+      tostring(client.build), tostring(client.locale), tostring(db.sessions), #(db.results or {})), "",
+    "NOT SEEN means that the situation did not come up while playing. Nothing to do: it will.", "",
+    "| ID | Question | Answer | Detail |", "| --- | --- | --- | --- |",
+  }
+  for _, answer in ipairs(Report.Answers(db)) do
+    lines[#lines + 1] = ("| %s | %s | %s | %s |"):format(answer[1], answer[2], answer[3], (answer[4]:gsub("|", "/"):gsub("%s+", " ")))
+  end
+  local errors = Report.Errors(db)
+  if #errors > 0 then
+    lines[#lines + 1] = "\n## Errors\n"
+    for _, err in ipairs(errors) do lines[#lines + 1] = "- " .. err:gsub("%s+", " ") end
+  end
+  return table.concat(lines, "\n") .. "\n"
+end
+
+if arg and arg[0] and arg[0]:find("probe_report", 1, true) then
+  io.write(Report.Markdown(Report.Load(assert(arg[1], "usage: lua5.1 tools/probe_report.lua EmissaryProbe.lua"))))
+end
+
+return Report

@@ -9,9 +9,11 @@ for path in io.popen("ls spec/data/client_*.lua"):lines() do builds[path:match("
 describe("The client", function()
   for build, client in pairs(builds) do
     it(build .. " has everything we use", function()
-      for kind, names in pairs(Used.Scan("Emissary")) do
-        for name, path in pairs(kind == "own" and {} or names) do
-          assert.is_truthy(client[kind][name], ("%s (%s) is unknown: run tools/client_api.lua"):format(name, path))
+      for _, dir in ipairs({ "Emissary", "tests/EmissaryProbe" }) do
+        for kind, names in pairs(Used.Scan(dir)) do
+          for name, path in pairs(kind == "own" and {} or names) do
+            assert.is_truthy(client[kind][name], ("%s (%s) is unknown: run tools/client_api.lua"):format(name, path))
+          end
         end
       end
     end)

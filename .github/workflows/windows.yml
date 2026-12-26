@@ -1,0 +1,16 @@
+# The script of the player, on a real Windows with a fake game folder.
+name: Windows script
+
+on:
+  push:
+    paths: ["tools/Emissary.cmd", "tools/split_report.lua", "tools/test_windows.ps1", ".github/workflows/windows.yml"]
+
+jobs:
+  script:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Double-click, twice
+        shell: powershell
+        run: .\tools\test_windows.ps1

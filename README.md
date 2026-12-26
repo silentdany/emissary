@@ -34,6 +34,8 @@ The minimap button opens the window with a left click, the little panel with a r
 
 Copy the folder `Emissary` into the `Interface/AddOns` folder of your Forever client, then restart the game.
 
+On Windows, `tools/Emissary.cmd` does it with a double-click, test add-on included (`docs/PROBE.md`).
+
 ## Work on it
 
 ```
@@ -45,6 +47,7 @@ busted
 - `docs/DATA.md`: the fields of a faction file, and where each number comes from.
 - `tools/foreverdb.lua`: writes the quest list of a faction.
 - `tools/found.lua`: reads the notebook, to add new quests and factions.
+- `tests/EmissaryProbe`: a silent test add-on, to play with. `tools/probe_report.lua` reads its answers.
 - `tools/client_api.lua`: checks every game function and image we use against Blizzard's description of the client.
 - `tools/preview.lua`: draws every page as a web page, without the game.
 

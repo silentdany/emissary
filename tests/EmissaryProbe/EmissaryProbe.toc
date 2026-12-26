@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: Emissary - Probe
+## Notes: Throwaway test add-on. Just play: it checks Emissary against the real game.
+## Author: silentdany
+## Version: 0.1.0
+## Dependencies: Emissary
+## SavedVariables: EmissaryProbeDB
+
+Probe.lua
+Tests.lua

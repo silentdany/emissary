@@ -1,0 +1,43 @@
+# The probe
+
+Dany plays little and does not spend that time on tests. What only the live game can tell is recorded by itself, by a second add-on: `tests/EmissaryProbe`. Same idea as `SicariusProbe`. It is never published.
+
+## For the player (Windows)
+
+Double-click `tools/Emissary.cmd`. It installs the latest Emissary and its probe, and puts what they saved in one file on the desktop, `Emissary-rapport.txt`. It sends nothing. Then play. After leaving the game, double-click again and give the file.
+
+It finds the game by itself; the first time, through the script of Sicarius if it has run on that computer. A folder of add-on that is a link or a git clone is left alone.
+
+## For us
+
+```
+lua5.1 tools/split_report.lua Emissary-rapport.txt <folder>
+lua5.1 tools/probe_report.lua <folder>/account1_EmissaryProbe.lua > docs/PROBE_RESULTS.md
+lua5.1 tools/found.lua <folder>/account1_Emissary.lua
+```
+
+The report holds no name of a player. The other files name characters and realms by their path: never commit them.
+
+## Behavior
+
+- No window, no command, nothing in the chat, no sound.
+- The tests that need a quiet moment run by themselves, one every 10 seconds at most, out of combat and out of instances. Once per client build and version of Emissary, some once per people and class.
+- E12 draws the pages of our side and hides them before the next image. It waits while the window is open, and puts back the choices of the player.
+- E01 listens to every Lua error, keeps those that go through Emissary, and hands them all on to the game.
+
+## Questions
+
+| ID | Question |
+| --- | --- |
+| E01 | Does Emissary raise an error, anywhere? |
+| E02 | Is the file read back? |
+| E03 | Are the character, the place, the Legacy tree and the professions read? |
+| E04 | Which reputations does the game give before we meet the faction? |
+| E05 | Points of a quest, part of the other capitals, delay: as we expect? |
+| E06 | Who gives a quest: readable, and where our lists say? |
+| E07 | Is a quest offered one we call open? Which quests do our lists not hold? |
+| E08 | Do our lists forbid a quest the character has done? |
+| E09 | Does the game know the ten repeated gifts? The table QuestV2 of the client holds every other quest of ours, but none of those. |
+| E10 | Price of the riding lessons (100g by analogy for seven of the eight peoples) |
+| E11 | Price of the animals |
+| E12 | Is every page drawn, in how long, and does every text fit? |

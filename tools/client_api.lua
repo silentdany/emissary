@@ -16,7 +16,7 @@
 package.path = "./?.lua;" .. package.path
 local Used = require("tools.used_api")
 local source = assert(arg[1], "usage: lua5.1 tools/client_api.lua <wow-ui-source folder>")
-local DIRS = { "Emissary" }
+local DIRS = { "Emissary", "tests/EmissaryProbe" }
 
 local functions, events, enums = {}, {}, {}
 

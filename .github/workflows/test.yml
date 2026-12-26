@@ -20,7 +20,7 @@ jobs:
         run: busted
 
       - name: Syntax, with the game's Lua version
-        run: find Emissary -name '*.lua' -print0 | xargs -0 -n1 luac5.1 -p
+        run: find Emissary tests -name '*.lua' -print0 | xargs -0 -n1 luac5.1 -p
 
       - name: Every file listed in the TOC exists, and every Lua file is listed
-        run: python3 tools/check_toc.py Emissary
+        run: python3 tools/check_toc.py Emissary tests/EmissaryProbe

@@ -29,7 +29,17 @@ function Stub.Size(font) return SIZES[font] or 12 end
 
 -- Widget methods the tests do not look at simply do nothing.
 local function newFrame(stub, kind, parent)
-  local frame = { events = {}, scripts = {}, shown = true, kind = kind, parent = parent, points = {}, look = {} }
+  local frame = { events = {}, scripts = {}, shown = true, kind = kind, parent = parent, points = {}, look = {}, inside = {} }
+  if parent and parent.inside then parent.inside[#parent.inside + 1] = frame end
+  local function held(drawn)
+    local out = {}
+    for _, item in ipairs(frame.inside) do
+      if (item.kind == "FontString" or item.kind == "Texture") == drawn then out[#out + 1] = item end
+    end
+    return unpack(out)
+  end
+  function frame:GetRegions() return held(true) end
+  function frame:GetChildren() return held(false) end
   function frame:RegisterEvent(event)
     if stub.unknownEvents[event] then error("Attempt to register unknown event " .. event) end
     self.events[event] = true
@@ -268,6 +278,16 @@ function Stub.New(options)
     self:Fire("ADDON_LOADED", "Emissary")
     self:Fire("PLAYER_LOGIN")
     return G.Emissary
+  end
+
+  -- Loads the test add-on after ours, as its TOC asks.
+  function stub:LoadProbe()
+    local P = {}
+    for _, file in ipairs(Stub.ReadToc("tests/EmissaryProbe/EmissaryProbe.toc")) do
+      assert(loadfile("tests/EmissaryProbe/" .. file))("EmissaryProbe", P)
+    end
+    self:Fire("ADDON_LOADED", "EmissaryProbe")
+    return P
   end
 
   -- Clicks a button, as a hand would.
