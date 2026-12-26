@@ -110,7 +110,7 @@ describe("The probe", function()
     noProbeError()
     assert.are.equal(1, #rows("E03"))
     assert.are.equal(1, #rows("E04"))
-    assert.are.equal(6, #rows("E12"))
+    assert.are.equal(7, #rows("E12"))
     local count = #_G.EmissaryProbeDB.results
     stub:Advance(200)
     assert.are.equal(count, #_G.EmissaryProbeDB.results)
@@ -140,7 +140,7 @@ describe("The probe", function()
     assert.is_true(E.Window.frame:IsShown())
     E.Window.Toggle()
     stub:Advance(100)
-    assert.are.equal(6, #rows("E12"))
+    assert.are.equal(7, #rows("E12"))
   end)
 
   it("asks again after an update, and keeps what it knew", function()
@@ -268,6 +268,36 @@ describe("The probe", function()
     local said, detail = answer("Points of a token used")
     assert.are.equal("MIXED", said)
     assert.is_truthy(detail:find("27 points, we say 25", 1, true))
+  end)
+
+  it("tells what a creature pays when it dies", function()
+    start({ standings = { [576] = -3650 } })
+    local dead, target = false, "Creature-0-1-1-1-7153-0000000001"
+    set("UnitGUID", function(unit) return unit == "target" and target or nil end)
+    set("UnitIsDead", function() return dead end)
+    set("UnitLevel", function(unit) return unit == "target" and 48 or 52 end)
+    set("IsInGroup", returns(false))
+    local function kill(id, points, still)
+      dead, target = not still, "Creature-0-1-1-1-" .. id .. "-0000000001"
+      stub.standings[576] = stub.standings[576] + points
+      stub:Fire("UPDATE_FACTION")
+      stub:Advance(3)
+    end
+    kill(7153, 5, true) -- still alive: something else paid
+    assert.are.equal("NOT SEEN", (answer("Points of a creature we hunt")))
+    kill(7153, 5)
+    kill(7153, 5) -- once is enough
+    noProbeError()
+    assert.are.equal(1, #rows("E14"))
+    assert.are.equal("YES", (answer("Points of a creature we hunt")))
+    kill(7154, 3)
+    local said, detail = answer("Points of a creature we hunt")
+    assert.are.equal("MIXED", said)
+    assert.is_truthy(detail:find("creature 7154 (level 48, we are 52): 576=3", 1, true), detail)
+    -- A quest handed in at the same moment says nothing of the creature.
+    stub:Fire("QUEST_TURNED_IN", 8460)
+    kill(7155, 155)
+    assert.are.equal(2, #rows("E14"))
   end)
 
   it("asks the game about the repeated gifts", function()

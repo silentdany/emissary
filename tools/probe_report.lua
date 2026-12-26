@@ -190,6 +190,22 @@ local QUESTIONS = {
     return math.abs(d.gained - d.listed) < 1 end, function(d)
     return ("item %s: %s points, we say %s (Diplomat %s)"):format(tostring(d.item), tostring(d.gained), tostring(d.listed),
       tostring(d.diplomat)) end) },
+  { "E14", "Points of a creature we hunt", rate(function(d)
+    if not next(d.listed or {}) then return nil end
+    -- Several may die in the same second.
+    for id, listed in pairs(d.listed) do
+      local gained = d.moved[id]
+      if gained < 0 or gained % listed ~= 0 or gained > listed * math.max(1, d.changes or 1) then return false end
+    end
+    return true end, function(d)
+    return ("creature %s (level %s, we are %s): %s"):format(tostring(d.creature), tostring(d.theirs), tostring(d.level), points(d.moved)) end) },
+  { "E14", "Other creatures that pay", function(rows)
+    local out = {}
+    for _, row in ipairs(rows) do
+      if not next(row.data.listed or {}) then out[#out + 1] = tostring(row.data.creature) .. ": " .. points(row.data.moved) end
+    end
+    return #out == 0 and "NOT SEEN" or tostring(#out), table.concat(out, "; ")
+  end },
   { "E12", "Slowest page", function(rows)
     local slow, where = 0, nil
     for _, row in ipairs(rows) do

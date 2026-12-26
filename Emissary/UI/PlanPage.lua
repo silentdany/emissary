@@ -39,6 +39,11 @@ local function fillRow(row, step)
     local goal = E.Names.Level(level)
     if into > 0 then goal = L.LEVEL_AND:format(goal, E.Names.Number(into)) end
     row.what:SetText((#step.entries == 1 and L.ROUND_QUEST or L.ROUND_QUESTS):format(#step.entries, goal))
+  elseif step.kind == "HUNT" then
+    local camp = step.camp
+    row.icon:SetTexture(E.ZoneIcons[camp.map] or E.ZONE_ICON)
+    row.name:SetText(L["HUNT_" .. PlanPage.faction.hunt.prey]:format(E.Names.Number(step.kills)))
+    row.what:SetText(L.HUNT_WHERE:format(E.Names.Map(camp.map), camp.level, camp.top))
   else
     local gift = step.gift
     row.icon:SetTexture(E.Names.ItemIcon(gift.item) or E.ZONE_ICON)
@@ -48,8 +53,9 @@ local function fillRow(row, step)
 end
 
 -- A step of quests opens its first quest, that of another capital turns to it,
--- a gift opens the donations.
+-- a gift opens the donations, a hunt the map.
 function PlanPage.Go(step)
+  if step.kind == "HUNT" then return E.Points.Go(step.camp) end
   if step.kind == "GIFT" then return E.Window.Open("GIFTS") end
   if step.kind == "SHARE" then
     EmissaryCharDB.faction, E.Window.page = step.faction.id, "QUESTS"
@@ -104,14 +110,19 @@ local function rounds(plan, c)
 end
 
 local function numbers(plan)
-  local quests, points, others, shared, cloth = 0, 0, 0, 0, {}
+  local quests, points, others, shared, cloth, hunt = 0, 0, 0, 0, {}, nil
   for _, step in ipairs(plan.steps) do
     if step.kind == "ZONE" then quests, points = quests + #step.entries, points + step.points end
     if step.kind == "SHARE" then others, shared = others + #step.entries, shared + step.points end
+    if step.kind == "HUNT" then hunt = step end
   end
   local lines = {}
   if quests > 0 then lines[1] = L.PLAN_QUESTS:format(E.Names.Number(quests), E.Names.Number(points)) end
   if others > 0 then lines[#lines + 1] = L.PLAN_SHARED:format(E.Names.Number(others), E.Names.Number(shared)) end
+  if hunt then
+    lines[#lines + 1] = L.PLAN_HUNT:format(L["HUNT_" .. PlanPage.faction.hunt.prey]:format(E.Names.Number(hunt.kills)), hunt.each,
+      E.Names.Level((E.Standing.Of(hunt.to))))
+  end
   if plan.gifts then
     for _, entry in ipairs(E.Donations.Items(plan.gifts)) do
       if entry.missing > 0 then
@@ -130,7 +141,8 @@ local function numbers(plan)
 end
 
 function PlanPage.Refresh(faction, c)
-  local id = PlanPage.choices[EmissaryCharDB.strategy] and EmissaryCharDB.strategy or PlanPage.choices.CHEAP and "CHEAP" or "ROUNDS"
+  local id = EmissaryCharDB.strategy
+  if not PlanPage.choices[id] then id = PlanPage.choices.CHEAP and "CHEAP" or E.Strategy.For(faction)[1] end
   PlanPage.faction = faction
   local plan = E.Strategy.Build(id, faction, c, EmissaryCharDB.target, EmissaryDB.config.spillover)
   for i, step in ipairs(plan.steps) do step.number = i end
@@ -157,6 +169,7 @@ function PlanPage.Refresh(faction, c)
   Put(PlanPage.result, result, 10)
   local level = E.Strategy.Level(id, faction)
   local note = level and c.level < level and L.PLAN_FOR:format(level) or nil
+  if id == "HUNT" then note = L["HUNT_NOTE_" .. faction.hunt.prey] .. (note and "\n" .. note or "") end
   if id ~= "FAST" and not E.Quests.Known(faction) then note = L.NOT_YET end
   Put(PlanPage.note, note, 10)
 end

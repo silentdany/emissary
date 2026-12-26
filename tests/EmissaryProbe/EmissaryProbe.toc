@@ -2,7 +2,7 @@
 ## Title: Emissary - Probe
 ## Notes: Throwaway test add-on. Just play: it checks Emissary against the real game.
 ## Author: silentdany
-## Version: 0.2.0
+## Version: 0.3.0
 ## Dependencies: Emissary
 ## SavedVariables: EmissaryProbeDB
 

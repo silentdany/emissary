@@ -158,6 +158,13 @@ function Quests.Known(faction)
   return false
 end
 
+-- The level from which all of them can be taken.
+function Quests.Level(faction)
+  local level = 1
+  for _, quest in pairs(faction.quests) do level = math.max(level, quest.min) end
+  return level
+end
+
 -- { done, total, left }: how far we are in the quests of a faction. Those that
 -- can be done again have no end.
 function Quests.Progress(faction, c)

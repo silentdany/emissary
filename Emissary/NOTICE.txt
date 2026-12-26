@@ -28,7 +28,8 @@ Thank you to them all.
 
 The three quests of the Wintersaber Trainers
 (Data/Factions/WintersaberTrainers.lua) are not in ForeverDB.net, but for one:
-they come straight from CMaNGOS classic-db, same licence.
+they come straight from CMaNGOS classic-db, same licence. So do the camps of
+the furbolgs and the points they pay (Data/Factions/Timbermaw.lua).
 
 World of Warcraft is a trademark of Blizzard Entertainment, Inc. Emissary is not
 affiliated with or endorsed by Blizzard Entertainment.

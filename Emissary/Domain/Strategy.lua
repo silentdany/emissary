@@ -3,9 +3,12 @@
 --   FAST      level 60, gold is no object: only donations
 --   CHEAP     level 60, time is no object: every quest left, then donations
 --   ROUNDS    the only way of a faction whose quests are always the same ones
+--   HUNT      the only way of a faction that pays for each creature killed:
+--             every quest left, the hunt, then what the creatures wore
 -- Each answers { steps, points, target, reached }. A step is
 --   { kind = "ZONE", map, entries, points },  { kind = "GIFT", gift, points }
---   or { kind = "ROUND", ... } (Domain/Rounds.lua), or { kind = "SHARE", faction, entries, points }: the quests of another
+--   { kind = "ROUND", ... } (Domain/Rounds.lua),  { kind = "HUNT", ... } (Domain/Hunt.lua)
+--   or { kind = "SHARE", faction, entries, points }: the quests of another
 --   capital, for the part that comes to us (Domain/Spillover.lua)
 local E = Emissary
 
@@ -15,6 +18,7 @@ E.Strategy = Strategy
 -- Gifts bound to the one who finds them cannot be bought: nothing to hurry.
 function Strategy.For(faction)
   if faction.rounds then return { "ROUNDS" } end
+  if faction.hunt then return { "HUNT" } end
   return faction.donations and faction.donations.bound and { "LEVELING", "CHEAP" } or Strategy.LIST
 end
 
@@ -54,6 +58,16 @@ local function addZones(result, list)
   end
 end
 
+-- Every quest left, the zones that pay the most first: the fewer trips the better.
+local function addRichest(result, faction, c)
+  local list = zones(E.Quests.List(faction, c, "TODO"))
+  table.sort(list, function(a, b)
+    if a.points ~= b.points then return a.points > b.points end
+    return a.map < b.map
+  end)
+  addZones(result, list)
+end
+
 -- Then what the other capitals pass on, one step for each.
 local function addShares(result, faction, c, filter)
   for _, share in ipairs(result.rules and E.Spillover.List(faction, c, filter, result.rules) or {}) do
@@ -85,14 +99,17 @@ local BUILD = {
     local plan = E.Rounds.Plan(faction, c, result.points, result.target)
     result.steps, result.points = plan.steps, plan.points
   end,
-  -- The zones that pay the most first: the fewer trips the better.
+  HUNT = function(result, faction, c)
+    addRichest(result, faction, c)
+    local step = E.Hunt.Step(faction, c, result.points, result.target)
+    if step then
+      result.steps[#result.steps + 1] = step
+      result.points = result.points + step.points
+    end
+    addGifts(result, faction, c)
+  end,
   CHEAP = function(result, faction, c)
-    local list = zones(E.Quests.List(faction, c, "TODO"))
-    table.sort(list, function(a, b)
-      if a.points ~= b.points then return a.points > b.points end
-      return a.map < b.map
-    end)
-    addZones(result, list)
+    addRichest(result, faction, c)
     addShares(result, faction, c, "TODO")
     addGifts(result, faction, c)
   end,
@@ -101,6 +118,7 @@ local BUILD = {
 -- The level a plan counts on, when it does.
 function Strategy.Level(id, faction)
   if id == "LEVELING" then return nil end
+  if id == "HUNT" then return E.Quests.Level(faction) end
   return id == "ROUNDS" and E.Rounds.Level(faction) or Strategy.MAX_LEVEL
 end
 

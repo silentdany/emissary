@@ -21,6 +21,12 @@ return {
     ["Interface\\Glues\\Credits\\DwarfCrest2"] = "image",
     ["Interface\\Glues\\Credits\\DwarfCrest3"] = "image",
     ["Interface\\Glues\\Credits\\DwarfCrest4"] = "image",
+    ["Interface\\Glues\\Credits\\Fellwood1"] = "image",
+    ["Interface\\Glues\\Credits\\Fellwood2"] = "image",
+    ["Interface\\Glues\\Credits\\Fellwood3"] = "image",
+    ["Interface\\Glues\\Credits\\Fellwood4"] = "image",
+    ["Interface\\Glues\\Credits\\Fellwood5"] = "image",
+    ["Interface\\Glues\\Credits\\Fellwood6"] = "image",
     ["Interface\\Glues\\Credits\\ForsakenCrest1"] = "image",
     ["Interface\\Glues\\Credits\\ForsakenCrest2"] = "image",
     ["Interface\\Glues\\Credits\\ForsakenCrest3"] = "image",
@@ -104,6 +110,7 @@ return {
     ["Interface\\Icons\\Ability_Mount_WhiteTiger"] = "image",
     ["Interface\\Icons\\Achievement_Reputation_01"] = "image",
     ["Interface\\Icons\\Achievement_Reputation_ArgentChampion"] = "image",
+    ["Interface\\Icons\\Achievement_Reputation_timbermaw"] = "image",
     ["Interface\\Icons\\Achievement_Zone_AlteracMountains_01"] = "image",
     ["Interface\\Icons\\Achievement_Zone_ArathiHighlands_01"] = "image",
     ["Interface\\Icons\\Achievement_Zone_Ashenvale_01"] = "image",
@@ -145,6 +152,7 @@ return {
     ["Interface\\Icons\\Achievement_Zone_Wetlands_01"] = "image",
     ["Interface\\Icons\\Achievement_Zone_Winterspring"] = "image",
     ["Interface\\Icons\\INV_Fabric_PurpleFire_01"] = "image",
+    ["Interface\\Icons\\INV_Feather_13"] = "image",
     ["Interface\\Icons\\INV_Jewelry_Talisman_14"] = "image",
     ["Interface\\Icons\\INV_Misc_Book_08"] = "image",
     ["Interface\\Icons\\INV_Misc_Map_01"] = "image",
@@ -657,6 +665,7 @@ return {
     ["GetTrainerServiceCost"] = "undocumented",
     ["GetTrainerServiceInfo"] = "undocumented",
     ["InCombatLockdown"] = "undocumented",
+    ["IsInGroup"] = "undocumented",
     ["IsInInstance"] = {
       ["args"] = {
       },
@@ -700,6 +709,14 @@ return {
         [1] = "result?",
       },
       ["secret"] = "SecretWhenUnitIdentityRestricted",
+    },
+    ["UnitIsDead"] = {
+      ["args"] = {
+        [1] = "unit",
+      },
+      ["returns"] = {
+        [1] = "result",
+      },
     },
     ["UnitIsDeadOrGhost"] = {
       ["args"] = {

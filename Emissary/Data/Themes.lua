@@ -105,6 +105,15 @@ E.Themes = {
     bar = { 0.30, 0.50, 0.66 },
     glow = { 0.75, 0.92, 1.00 },
   },
+  TIMBERMAW = { -- Felwood, spelled as the game does. The right of the painting is empty.
+    painting = { file = CREDITS .. "Fellwood", columns = 3, rows = 2, view = { 0, 215, 656, 349 } },
+    crest = { icon = "Interface\\Icons\\Achievement_Reputation_timbermaw" },
+    backdrop = "Artifacts-Hunter-BG",
+    flag = "Interface\\WorldStateFrame\\ColumnIcon-FlagCapture2",
+    icon = "Interface\\Icons\\Achievement_Reputation_timbermaw",
+    bar = { 0.36, 0.52, 0.16 },
+    glow = { 0.80, 1.00, 0.55 },
+  },
 }
 
 -- An icon for each zone: those of the exploration achievements.

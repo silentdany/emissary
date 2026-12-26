@@ -6,7 +6,7 @@
 ## Category: Quests
 ## Category-frFR: Quêtes
 ## Author: silentdany
-## Version: 0.2.0
+## Version: 0.3.0
 ## X-License: GPL-3.0
 ## X-Credits: Data from ForeverDB.net (https://foreverdb.net)
 ## SavedVariables: EmissaryDB
@@ -28,6 +28,7 @@ Domain/Quests.lua
 Domain/Spillover.lua
 Domain/Donations.lua
 Domain/Rounds.lua
+Domain/Hunt.lua
 Domain/Strategy.lua
 Domain/Mount.lua
 
@@ -53,6 +54,8 @@ Data/Factions/DarkspearQuests.lua
 Data/Factions/ArgentDawn.lua
 Data/Factions/ArgentDawnQuests.lua
 Data/Factions/WintersaberTrainers.lua
+Data/Factions/Timbermaw.lua
+Data/Factions/TimbermawQuests.lua
 
 Core/Character.lua
 Core/Notebook.lua

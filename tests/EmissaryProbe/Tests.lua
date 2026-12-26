@@ -395,3 +395,55 @@ for _, event in ipairs({ "BAG_UPDATE_DELAYED", "UPDATE_FACTION" }) do
     C_Timer.After(1.5, tokens)
   end)
 end
+
+---------------------------------------------------------------------------
+-- E14: what a creature pays when it dies. No table of the client says it, and
+-- the numbers of the hunts are those of Classic
+---------------------------------------------------------------------------
+
+local rest, victim, changes, handedAt, looking = nil, nil, 0, -math.huge, false
+
+-- The creature we have just killed: our target, dead.
+local function corpse()
+  local guid = P.First(UnitGUID, "target")
+  local kind, id = nil, nil
+  if type(guid) == "string" then kind, id = guid:match("^(%a+)%-%d+%-%d+%-%d+%-%d+%-(%d+)%-") end
+  if kind ~= "Creature" or P.First(UnitIsDead, "target") ~= true then return nil end
+  return { id = tonumber(id), level = P.First(UnitLevel, "target") }
+end
+
+local function killed()
+  looking = false
+  local old, seen, times = rest, victim, changes
+  rest, victim, changes = standings(), nil, 0
+  if not (old and seen) or GetTime() - handedAt < WAIT then return end
+  local gained, listed = moved(old, rest), {}
+  if not next(gained) then return end
+  local from = {}
+  for id in pairs(gained) do
+    from[id] = old[id]
+    local data = E.Factions.Get(id)
+    listed[id] = data and data.hunt and data.hunt.points or nil
+  end
+  -- Once a session for each creature, each level of ours and each reaction.
+  local level = E.Safe.Level()
+  local key = ("kill %s %s"):format(tostring(seen.id), tostring(level))
+  local first = next(from)
+  key = key .. " " .. E.Standing.Of(from[first] or 0).key
+  if met[key] then return end
+  met[key] = true
+  Log("E14", true, { creature = seen.id, theirs = seen.level, level = level, moved = gained, from = from, listed = listed, changes = times,
+    grouped = P.First(IsInGroup), diplomat = E.Character.Read().diplomat })
+end
+
+P.On("PLAYER_LOGIN", "E14", function()
+  C_Timer.After(3, function() rest = rest or standings() end)
+end)
+P.On("QUEST_TURNED_IN", "E14", function() handedAt = GetTime() end)
+P.On("UPDATE_FACTION", "E14", function()
+  if not E.ready then return end
+  victim, changes = victim or corpse(), changes + 1
+  if looking then return end
+  looking = true
+  C_Timer.After(1, killed)
+end)

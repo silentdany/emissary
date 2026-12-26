@@ -5,6 +5,7 @@
 --   lua5.1 tools/foreverdb.lua <ForeverDB/Data> "Gnomeregan Exiles" Gnomeregan > Emissary/Data/Factions/GnomereganQuests.lua
 --
 --   lua5.1 tools/foreverdb.lua <ForeverDB/Data> "Argent Dawn" ArgentDawn > Emissary/Data/Factions/ArgentDawnQuests.lua
+--   lua5.1 tools/foreverdb.lua <ForeverDB/Data> "Timbermaw Hold" Timbermaw > Emissary/Data/Factions/TimbermawQuests.lua
 --
 -- First the name of the faction in ForeverDB, then that of our own file: its
 -- quests are left alone.
@@ -44,6 +45,12 @@ local NO_RAID = { [8858] = true, [8859] = true, [9121] = true, [9122] = true, [9
 -- Purchases, paid in valor tokens: used, these are worth more points than the
 -- quest gives (docs/DATA.md, "Scourgestones").
 local PURCHASE = { [5504] = true, [5524] = true }
+
+-- Open once we are Exalted: too late to help.
+local TOO_LATE = { [8481] = true }
+
+-- The text of these quests asks for Neutral, their fields do not.
+local NEUTRAL = { [8470] = 576, [8471] = 576 }
 
 local function split(text)
   local out = {}
@@ -150,7 +157,7 @@ local function read(id, points, alone)
   if not name then return nil end
   local flags = classic[14] or ""
   local seasonal = db.qgS[tonumber(split(db.qgQuests[id])[1]) or 0] == "Seasonal"
-  if points > 0 and (db.qcGone[id] or db.qfRemoved[id] or HOLIDAY[id] or NO_RAID[id] or PURCHASE[id] or seasonal or flags:find("p")) then
+  if points > 0 and (db.qcGone[id] or db.qfRemoved[id] or HOLIDAY[id] or NO_RAID[id] or PURCHASE[id] or TOO_LATE[id] or seasonal or flags:find("p")) then
     dropped[#dropped + 1] = id .. " " .. name
     return nil
   end
@@ -163,7 +170,7 @@ local function read(id, points, alone)
     start = person(id, "s", filled(forever[5], questie[5], classic[10])),
     finish = person(id, "e", filled(forever[6], questie[6], classic[11])),
     after = ids(classic[7]), any = ids(classic[8]), kind = KINDS[flags:match("[rdg]") or ""],
-    standing = standing > 0 and { whom, standing } or nil,
+    standing = standing > 0 and { whom, standing } or NEUTRAL[id] and { NEUTRAL[id], 0 } or nil,
   }
   quest.zone = quest.start and quest.start.map or quest.finish and quest.finish.map
   if quest.any and #quest.any == 1 then quest.after, quest.any = quest.after or quest.any, nil end

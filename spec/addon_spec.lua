@@ -36,7 +36,7 @@ describe("The window", function()
   it("draws every page for every filter, plan and mount, in both languages", function()
     for _, locale in ipairs({ "enUS", "frFR" }) do
       for _, level in ipairs({ 1, 30, 60 }) do
-        for _, faction in ipairs({ 69, 72, 47, 54, 529, 589, People.ID, 76, 81, 68, 530 }) do
+        for _, faction in ipairs({ 69, 72, 47, 54, 529, 589, 576, People.ID, 76, 81, 68, 530 }) do
           local horde = E and faction ~= People.ID and E.Factions.Get(faction).side == "Horde"
           start({ side = horde and "Horde" or nil, race = horde and 2 or nil, locale = locale, level = level, map = 1, x = 0.5, y = 0.5,
             standings = { [69] = 3100, [72] = 9000 } })
@@ -145,7 +145,7 @@ describe("The page of the reputations", function()
     E.Window.Open("FACTIONS")
     local ids = {}
     for i, card in ipairs(cards()) do ids[i] = card.faction.id end
-    assert.are.same({ 76, 81, 68, 530, 529 }, ids)
+    assert.are.same({ 76, 81, 68, 530, 529, 576 }, ids)
     assert.are.equal("The capitals", E.FactionPage.list.rows[1].title:GetText())
   end)
 
@@ -164,6 +164,44 @@ describe("The page of the reputations", function()
     stub:Click(found)
     assert.are.equal(72, _G.EmissaryCharDB.faction)
     assert.is_true(E.Window.frame.views.MOUNT:IsShown())
+  end)
+end)
+
+describe("The hunt of Timbermaw Hold", function()
+  local function plan(options)
+    options.level, options.real = options.level or 60, true
+    start(options)
+    _G.EmissaryCharDB.faction = 576
+    E.Window.Open("PLAN")
+    return E.Strategy.Build("HUNT", E.Factions.Get(576), E.Character.Read(), options.target or 42000)
+  end
+  local function last(steps, kind)
+    for i = #steps, 1, -1 do if steps[i].kind == kind then return steps[i], i end end
+  end
+
+  it("goes from Hostile to Revered, then gives what the furbolgs wore", function()
+    local result = plan({ standings = { [576] = -3650 }, bags = { [21377] = 100 } })
+    local hunt, at = last(result.steps, "HUNT")
+    assert.are.equal("Hostile  2,350 / 3,000", E.Window.frame.strip.text:GetText())
+    local quests = 0
+    for i = 1, at - 1 do quests = quests + result.steps[i].points end
+    assert.are.equal(math.ceil((21000 + 3650 - quests) / 5), hunt.kills)
+    assert.are.same({ 1452, 55 }, { hunt.camp.map, hunt.camp.level })
+    assert.are.equal("GIFT", result.steps[at + 1].kind)
+    assert.are.equal(420 * 5, result.steps[at + 1].gift.need)
+    assert.are.equal(2000, result.steps[at + 1].gift.missing)
+    assert.is_true(result.reached)
+    assert.is_truthy(E.PlanPage.numbers:GetText():find("furbolgs to kill, 5 points each (expected), up to Revered", 1, true))
+  end)
+
+  it("sends us where we can win, and nowhere once it pays no more", function()
+    assert.are.equal(48, last(plan({ level = 52, standings = { [576] = 0 } }).steps, "HUNT").camp.level)
+    assert.are.equal(48, last(plan({ level = 20, standings = { [576] = 0 } }).steps, "HUNT").camp.level)
+    assert.are.equal(1448, last(plan({ level = 54, map = 1448, standings = { [576] = 0 } }).steps, "HUNT").camp.map)
+    assert.are.equal(1452, last(plan({ level = 54, map = 1452, standings = { [576] = 0 } }).steps, "HUNT").camp.map)
+    assert.is_nil(last(plan({ standings = { [576] = 21000 } }).steps, "HUNT"))
+    assert.are.equal(9000, last(plan({ standings = { [576] = 0 }, target = 9000 }).steps, "HUNT").to)
+    E.PlanPage.Go(last(plan({ standings = { [576] = 0 } }).steps, "HUNT"))
   end)
 end)
 

@@ -32,7 +32,7 @@ describe("The data of", function()
         for _, item in ipairs(quest.items or {}) do assert.is_truthy(faction.items[item[1]], where .. ": item " .. item[1]) end
         if quest.standing then
           assert.is_truthy(E.Reputations[quest.standing[1]], where .. ": standing")
-          assert.is_true(quest.standing[2] > 0 and quest.standing[2] < 43000, where .. ": standing")
+          assert.is_true(quest.standing[2] >= 0 and quest.standing[2] < 43000, where .. ": standing")
         end
         for _, kill in ipairs(quest.kills or {}) do assert.is_truthy(E.Locales.enUS["CREATURE_" .. kill[1]], where .. ": creature") end
         if quest.skill then assert.is_truthy(E.Locales.enUS["SKILL_" .. quest.skill[1]], where .. ": profession") end
@@ -48,6 +48,14 @@ describe("The data of", function()
       for _, key in ipairs(faction.mount and { faction.mount.level.SLOW and "MOUNT_SLOW_" or "MOUNT_FAST_", "MOUNT_FAST_", "MOUNT_READY_",
         #faction.mount.natives > 0 and "MOUNT_NATIVE_" or nil } or {}) do
         assert.is_truthy(E.Locales.enUS[key .. faction.mount.animal], key)
+      end
+      if faction.hunt then
+        assert.is_truthy(E.Locales.enUS["HUNT_" .. faction.hunt.prey])
+        assert.is_truthy(E.Locales.enUS["HUNT_NOTE_" .. faction.hunt.prey])
+        for i, camp in ipairs(faction.hunt.camps) do
+          assert.is_true(camp.x > 0 and camp.x < 100 and camp.y > 0 and camp.y < 100 and camp.level <= camp.top, "camp " .. i)
+          assert.is_true(i == 1 or camp.level >= faction.hunt.camps[i - 1].level, "camp " .. i)
+        end
       end
       for _, id in ipairs(faction.rounds or {}) do
         assert.is_true(faction.quests[id].repeatable and faction.quests[id].rep > 0 and not faction.quests[id].donation, "round " .. id)
@@ -66,7 +74,7 @@ describe("A level 60 who does everything", function()
     [4] = "WARRIOR HUNTER ROGUE PRIEST DRUID", [7] = "WARRIOR ROGUE MAGE WARLOCK" },
     Horde = { [2] = "WARRIOR HUNTER ROGUE SHAMAN WARLOCK", [5] = "WARRIOR ROGUE PRIEST MAGE WARLOCK",
     [6] = "WARRIOR HUNTER SHAMAN DRUID", [8] = "WARRIOR HUNTER ROGUE PRIEST SHAMAN MAGE" } }
-  local SKILLS = { [164] = 300, [171] = 300, [185] = 300, [356] = 300, [393] = 300 }
+  local SKILLS = { [164] = 300, [171] = 300, [185] = 300, [356] = 300, [393] = 300, [197] = 300 }
 
   for _, side in ipairs({ "Alliance", "Horde" }) do for _, faction in ipairs(E.Factions.For(side)) do
     it("opens every quest of " .. faction.key .. " made for them, " .. side, function()
