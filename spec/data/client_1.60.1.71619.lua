@@ -237,6 +237,10 @@ return {
         [1] = "questId",
       },
     },
+    ["QUEST_COMPLETE"] = {
+      ["payload"] = {
+      },
+    },
     ["QUEST_DATA_LOAD_RESULT"] = {
       ["payload"] = {
         [1] = "questID",
@@ -387,6 +391,14 @@ return {
         [1] = "yards",
       },
     },
+    ["C_QuestLog.GetQuestDifficultyLevel"] = {
+      ["args"] = {
+        [1] = "questID",
+      },
+      ["returns"] = {
+        [1] = "level",
+      },
+    },
     ["C_QuestLog.GetTitleForQuestID"] = {
       ["args"] = {
         [1] = "questID",
@@ -409,6 +421,14 @@ return {
       },
       ["returns"] = {
         [1] = "isCompleted",
+      },
+    },
+    ["C_QuestLog.IsRepeatableQuest"] = {
+      ["args"] = {
+        [1] = "questID",
+      },
+      ["returns"] = {
+        [1] = "isRepeatable",
       },
     },
     ["C_QuestLog.ReadyForTurnIn"] = {
@@ -558,6 +578,7 @@ return {
     },
     ["GetProfessionInfo"] = "undocumented",
     ["GetProfessions"] = "undocumented",
+    ["GetQuestID"] = "undocumented",
     ["InCombatLockdown"] = "undocumented",
     ["Minimap"] = "undocumented",
     ["PlaySound"] = "undocumented",
@@ -586,6 +607,15 @@ return {
         [2] = "localized",
       },
     },
+    ["UnitGUID"] = {
+      ["args"] = {
+        [1] = "unit",
+      },
+      ["returns"] = {
+        [1] = "result?",
+      },
+      ["secret"] = "SecretWhenUnitIdentityRestricted",
+    },
     ["UnitLevel"] = {
       ["args"] = {
         [1] = "name",
@@ -593,6 +623,16 @@ return {
       ["returns"] = {
         [1] = "result",
       },
+    },
+    ["UnitName"] = {
+      ["args"] = {
+        [1] = "unit",
+      },
+      ["returns"] = {
+        [1] = "unitName",
+        [2] = "unitServer",
+      },
+      ["secret"] = "SecretWhenUnitNameIdentityRestricted",
     },
     ["UnitRace"] = {
       ["args"] = {

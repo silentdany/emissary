@@ -11,7 +11,7 @@ local asked = {}
 local english = GetLocale() == "enUS" or GetLocale() == "enGB"
 
 function Names.Quest(quest)
-  if english then return quest.name end
+  if english and not quest.found then return quest.name end
   local title = Safe.Read(C_QuestLog and C_QuestLog.GetTitleForQuestID, quest.id)
   if type(title) == "string" and title ~= "" then return title end
   if not asked[quest.id] then

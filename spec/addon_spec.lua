@@ -310,3 +310,126 @@ describe("The points seen in the game", function()
     assert.are.equal(75, _G.EmissaryDB.seen[1][People.ID])
   end)
 end)
+
+describe("The notebook", function()
+  local NEW, KIRIN_TOR = 95001, 2740
+  local function begin(options)
+    options = options or {}
+    options.map, options.x, options.y, options.real = 1, 0.25, 0.5, true
+    options.standings = options.standings or { [69] = 3100, [72] = 3100, [47] = 3100, [54] = 3100, [KIRIN_TOR] = 0 }
+    options.quests = { [NEW] = "A new road" }
+    options.questLevels = options.questLevels or { [NEW] = 12 }
+    start(options)
+    stub:Advance(5)
+  end
+  -- Taken from Mira, handed in to Oren, then the points.
+  local function play(points, guid)
+    stub.shown = { id = NEW, guid = guid or "Creature-0-1461-0-52-31146-000136DF91", name = "Mira" }
+    stub.log[NEW] = true
+    stub:Fire("QUEST_ACCEPTED", NEW)
+    stub.x, stub.shown = 0.75, { id = NEW, guid = "GameObject-0-1461-0-52-777-000136DF91", name = "Oren" }
+    stub:Fire("QUEST_COMPLETE")
+    stub.shown, stub.x = nil, 0.8
+    stub.done[NEW], stub.log[NEW] = true, nil
+    stub:Fire("QUEST_TURNED_IN", NEW, 100, 0)
+    for faction, gained in pairs(points) do stub.standings[faction] = stub.standings[faction] + gained end
+    stub:Fire("UPDATE_FACTION")
+    stub:Advance(5)
+    return _G.EmissaryDB.found[NEW]
+  end
+
+  it("writes down a quest nobody knows, for a faction nobody plans", function()
+    begin({ level = 60 })
+    local found = play({ [KIRIN_TOR] = 75 })
+    assert.are.same({
+      name = "A new road", level = 12, min = 60, side = "Alliance", diplomat = 0, locale = "enUS", points = { [KIRIN_TOR] = 75 },
+      start = { name = "Mira", kind = "Creature", id = 31146, map = 1, x = 25, y = 50 },
+      finish = { name = "Oren", kind = "GameObject", id = 777, map = 1, x = 75, y = 50 },
+    }, found)
+    assert.are.same({}, stub.errors)
+    assert.are.same({}, stub.printed)
+    assert.are.same({}, _G.EmissaryCharDB.taken)
+  end)
+
+  it("adds it to the list of the capital it pays, and knows who shares", function()
+    begin()
+    play({ [69] = 100, [72] = 25, [47] = 25, [54] = 25 })
+    local quest = E.Factions.Get(69).quests[NEW]
+    assert.are.equal(100, quest.rep)
+    assert.are.equal(12, quest.min) -- another character may take it earlier
+    assert.is_true(quest.seen)
+    assert.is_nil(quest.noSpill)
+    assert.is_nil(E.Factions.Get(72).quests[NEW]) -- a quarter is only the sharing
+    E.QuestPage.Open(NEW)
+    assert.are.same({}, stub.errors)
+  end)
+
+  it("knows it again in the next session, for another character", function()
+    begin()
+    play({ [69] = 100, [72] = 0, [47] = 0, [54] = 0 })
+    begin({ account = _G.EmissaryDB, level = 20 })
+    local quest = E.Factions.Get(69).quests[NEW]
+    assert.are.equal(100, quest.rep)
+    assert.is_true(quest.noSpill)
+    assert.are.equal("OPEN", E.Quests.Status(E.Factions.Get(69), quest, E.Character.Read()))
+  end)
+
+  it("takes the talent off", function()
+    begin({ legacy = { [1225485] = 5 } })
+    play({ [69] = 110 })
+    assert.are.equal(100, E.Factions.Get(69).quests[NEW].rep)
+  end)
+
+  it("leaves out what is not sure", function()
+    begin({ repeatable = { [NEW] = true } })
+    assert.is_true(play({ [69] = 100 }).repeatable)
+    assert.is_nil(E.Factions.Get(69).quests[NEW])
+    begin()
+    play({ [69] = 37 }) -- fits no tier
+    assert.is_nil(E.Factions.Get(69).quests[NEW])
+  end)
+
+  it("never keeps the name of a player", function()
+    begin()
+    local found = play({ [KIRIN_TOR] = 75 }, "Player-1461-0A1B2C3D")
+    assert.are.same({ map = 1, x = 25, y = 50 }, found.start)
+  end)
+
+  it("says nothing of a quest without points, nor of one we know", function()
+    begin()
+    assert.is_nil(play({}))
+    local known
+    for id, quest in pairs(E.Factions.Get(69).quests) do
+      if quest.rep > 0 and not quest.donation then known = id end
+    end
+    stub:Fire("QUEST_TURNED_IN", known, 0, 0)
+    for _, id in ipairs({ 69, 72 }) do stub.standings[id] = stub.standings[id] + 25 end
+    stub:Fire("UPDATE_FACTION")
+    stub:Advance(5)
+    assert.are.same({}, _G.EmissaryDB.found)
+  end)
+
+  it("is read by the tool, which cannot be harmed", function()
+    local path = os.tmpname()
+    local function write(text)
+      local file = assert(io.open(path, "w"))
+      file:write(text)
+      file:close()
+    end
+    local function run(arguments)
+      local pipe = io.popen("lua5.1 tools/found.lua " .. arguments .. " " .. path .. " 2>&1")
+      local out = pipe:read("*a")
+      pipe:close()
+      return out
+    end
+    write([[EmissaryDB = { found = { [95001] = { name = "A new road", level = 12, min = 10, side = "Horde", diplomat = 5,
+      locale = "enUS", points = { [2740] = 110, [76] = 37 }, start = { name = "Mira", map = 1, x = 25, y = 50 } } } }]])
+    assert.is_truthy(run(""):find("2740  Kirin Tor +1 quests +100 points"))
+    assert.is_truthy(run("2740"):find('[95001] = { name = "A new road", level = 12, min = 10, zone = 1, rep = 100, side = "Horde", '
+      .. 'start = { name = "Mira", map = 1, x = 25, y = 50 } },', 1, true))
+    assert.is_truthy(run("76"):find("37 points fit no tier", 1, true))
+    write("os.exit(0)")
+    assert.is_truthy(run(""):find("attempt to index"))
+    os.remove(path)
+  end)
+end)

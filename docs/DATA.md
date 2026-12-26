@@ -105,3 +105,18 @@ lua5.1 tools/foreverdb.lua <ForeverDB/Data> "Darkspear Trolls" Darkspear > Emiss
 | Forever | 10 | 25 | 50 | 75 | 100 | 150 | 200 |
 
 **Expected, then seen.** The window says "expected" until the quest is handed in. `Core/Learn.lua` then reads what the game really gave and keeps it in `EmissaryDB.seen`.
+
+## The notebook
+
+No source says what the new quests of Forever pay. `Core/Notebook.lua` writes it down while we play: at each quest handed in, it looks at every reputation of the client (`Data/Reputations.lua`, table Faction) and keeps in `EmissaryDB.found` the quests that pay something our lists do not say. The name, the level, who gives it, who takes it, where they stand, the points. Never the name of a player, neither ours nor the one who shared the quest.
+
+- **One of our factions is paid:** the quest joins its list at once, for every character of the account, when a tier explains the points. Repeatable quests stay in the notebook.
+- **Another faction is paid:** it waits there until we write its file.
+- **What it cannot know:** the quests before it, the classes and races that may take it, and the points of a faction the game had not shown yet.
+
+```
+lua5.1 tools/found.lua <Emissary.lua>...
+lua5.1 tools/found.lua 2740 <Emissary.lua>...
+```
+
+The first line counts by faction, the second writes the quests of one, to put in a file of its own. The file of the game is `WTF/Account/<account>/SavedVariables/Emissary.lua`, written when we log out.

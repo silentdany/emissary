@@ -13,6 +13,7 @@ The capitals of both sides are in: Darnassus, Stormwind, Ironforge and the Gnome
 - **Donations**: what is left to give, what you hold (bank included) and what the rest costs at the prices you type. No price is ever made up.
 - **Mount**: every price, the 10% off from Honored, what you have already paid, what is left.
 - **Map and minimap**: the givers of the quests you can take, and those waiting for a quest you have finished.
+- **Notebook**: a quest new in Forever is written down when you hand it in, with its points. If it pays one of your capitals, it joins the list at once.
 - **Little panel**: your standing and the nearest quest, while you play.
 
 Your level, race, class, zone, finished quests, reputation, riding skills, and the Diplomat and Bartering talents of the Legacy tree are read from the game.
@@ -43,6 +44,7 @@ busted
 
 - `docs/DATA.md`: the fields of a faction file, and where each number comes from.
 - `tools/foreverdb.lua`: writes the quest list of a faction.
+- `tools/found.lua`: reads the notebook, to add new quests and factions.
 - `tools/client_api.lua`: checks every game function and image we use against Blizzard's description of the client.
 - `tools/preview.lua`: draws every page as a web page, without the game.
 

@@ -8,11 +8,12 @@ local Learn = { DELAY = 1.5 }
 E.Learn = Learn
 
 local known = {}     -- faction -> standing once all is quiet
-local handed = {}    -- quests handed in since then
+local handed = {}    -- quests handed in since then: { id, look }
 local waiting, late = false, false
 
 -- What was seen replaces what was expected.
 function Learn.Apply()
+  E.Notebook.Apply()
   for id, byFaction in pairs(EmissaryDB.seen) do
     for faction, points in pairs(type(byFaction) == "table" and byFaction or {}) do
       local data = E.Factions.Get(faction)
@@ -46,6 +47,14 @@ local function share(id, moved)
   if others then EmissaryDB.shared[id] = shared end
 end
 
+-- The reputations of the game, and those we plan.
+local function watched()
+  local out = {}
+  for id in pairs(E.Reputations) do out[id] = true end
+  for _, faction in ipairs(E.Factions.list) do out[faction.id] = true end
+  return out
+end
+
 local wait
 
 local function settle()
@@ -59,20 +68,27 @@ local function settle()
   handed = {}
   local diplomat = E.Character.Read().diplomat
   local moved = {}
+  for id in pairs(watched()) do
+    local before, now = known[id], E.Safe.Standing(id)
+    known[id] = now
+    if before and now then moved[id] = now - before end
+  end
+  local only = #quests == 1 and quests[1]
   for _, faction in ipairs(E.Factions.list) do
-    local before, now = known[faction.id], E.Safe.Standing(faction.id)
-    known[faction.id] = now
-    if before and now then moved[faction.id] = now - before end
-    local quest = #quests == 1 and faction.quests[quests[1]]
-    if quest and quest.rep > 0 and before and now and now > before then
-      local points = E.Standing.Reward(now - before, diplomat)
+    local quest, gained = only and faction.quests[only.id], moved[faction.id] or 0
+    if quest and quest.rep > 0 and gained > 0 then
+      local points = E.Standing.Reward(gained, diplomat)
       if points then
         EmissaryDB.seen[quest.id] = EmissaryDB.seen[quest.id] or {}
         EmissaryDB.seen[quest.id][faction.id] = points
       end
     end
   end
-  if #quests == 1 then share(quests[1], moved) end
+  if only then
+    E.Notebook.Keep(only.id, only.look, moved, diplomat)
+    E.Notebook.Apply() -- a quest just found tells who shares, too
+    share(only.id, moved)
+  end
   Learn.Apply()
   if #quests > 0 then E.Character.Changed() end
 end
@@ -89,7 +105,9 @@ E:On("EMISSARY_READY", function()
 end)
 E:On("UPDATE_FACTION", wait)
 E:On("QUEST_TURNED_IN", function(_, id)
-  handed[#handed + 1] = E.Safe.Value(id)
+  id = E.Safe.Value(id)
+  if not (id and E.ready) then return end
+  handed[#handed + 1] = { id = id, look = E.Notebook.Look(id) }
   late = waiting
   wait()
 end)

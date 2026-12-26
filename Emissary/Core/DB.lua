@@ -16,6 +16,7 @@ local function accountDefaults()
     },
     seen = {},   -- quest -> faction -> points before any talent, seen when handed in (Core/Learn.lua)
     shared = {}, -- quest -> did the other capitals get their part? (Core/Learn.lua)
+    found = {},  -- quest -> what the game showed of a quest no list knows (Core/Notebook.lua)
     prices = {}, -- item -> copper for one, typed by the player
   }
 end
@@ -29,6 +30,7 @@ local function characterDefaults()
     filter = "TODO",
     mount = "FAST",
     mini = { shown = false },
+    taken = {}, -- quest in the log -> who gave it, and our level then (Core/Notebook.lua)
   }
 end
 

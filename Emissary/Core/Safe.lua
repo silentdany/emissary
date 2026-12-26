@@ -89,6 +89,36 @@ function Safe.QuestReady(id)
   return read(C_QuestLog and C_QuestLog.ReadyForTurnIn, id) == true
 end
 
+function Safe.QuestTitle(id)
+  local title = read(C_QuestLog and C_QuestLog.GetTitleForQuestID, id)
+  return type(title) == "string" and title ~= "" and title or nil
+end
+
+function Safe.QuestLevel(id)
+  local level = Safe.Number(C_QuestLog and C_QuestLog.GetQuestDifficultyLevel, id)
+  return level and level > 0 and level or nil
+end
+
+function Safe.QuestRepeats(id)
+  return read(C_QuestLog and C_QuestLog.IsRepeatableQuest, id) == true
+end
+
+-- The quest of the window that is open.
+function Safe.QuestShown()
+  return Safe.Number(GetQuestID)
+end
+
+-- The person or the object of that window: "Creature", its number, its name.
+-- Nothing when it is a player.
+function Safe.QuestGiver()
+  for _, unit in ipairs({ "questnpc", "npc" }) do
+    local guid = read(UnitGUID, unit)
+    local kind, id = nil, nil
+    if type(guid) == "string" then kind, id = guid:match("^(%a+)%-%d+%-%d+%-%d+%-%d+%-(%d+)%-") end
+    if kind then return kind, tonumber(id), (read(UnitName, unit)) end
+  end
+end
+
 -- Our rank in a profession, by its number. 0 when we do not have it.
 function Safe.Skill(line)
   if not GetProfessions then return 0 end

@@ -160,6 +160,10 @@ function Stub.New(options)
   G.UnitClass = function() return stub.class, stub.class, 4 end
   G.UnitRace = function() return "Race", "Race", stub.race end
   G.UnitFactionGroup = function() return stub.side, stub.side end
+  -- The window of a quest: stub.shown = { id, guid, name }.
+  G.GetQuestID = function() return stub.shown and stub.shown.id or 0 end
+  G.UnitGUID = function(unit) return unit == "questnpc" and stub.shown and stub.shown.guid or nil end
+  G.UnitName = function(unit) return unit == "questnpc" and stub.shown and stub.shown.name or nil end
   G.GetPlayerFacing = function() return 0 end
   G.GetMoney = function() return stub.money end
   G.InCombatLockdown = function() return stub.combat or false end
@@ -174,6 +178,8 @@ function Stub.New(options)
     IsOnQuest = function(id) return stub.log[id] or false end,
     ReadyForTurnIn = function(id) return stub.ready[id] or false end,
     GetTitleForQuestID = function(id) return (options.quests or {})[id] end,
+    GetQuestDifficultyLevel = function(id) return (options.questLevels or {})[id] or 0 end,
+    IsRepeatableQuest = function(id) return (options.repeatable or {})[id] or false end,
     RequestLoadQuestByID = function(id) stub.asked = id end,
   }
   G.C_SpellBook = { IsSpellKnown = function(id) return stub.spells[id] or false end }
