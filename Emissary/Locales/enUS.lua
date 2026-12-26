@@ -110,8 +110,8 @@ Emissary.Locales.enUS = {
   PRICE = "Price of one",
   PRICE_HINT = "In silver, as you see it at the auction house. 7.5 is 7 silver and 50 copper.",
 
-  MOUNT_SLOW = "Level 40, 60% speed",
-  MOUNT_FAST = "Level 60, 100% speed",
+  MOUNT_SLOW = "The saber of level 40",
+  MOUNT_FAST = "The swift saber of level 60",
   COST_APPRENTICE = "Apprentice Riding",
   COST_JOURNEYMAN = "Journeyman Riding",
   COST_TIGER_RIDING = "Tiger Riding",

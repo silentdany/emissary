@@ -110,8 +110,8 @@ Emissary.Locales.frFR = {
   PRICE = "Prix d'une pièce",
   PRICE_HINT = "En pièces d'argent, comme à l'hôtel des ventes. 7,5 vaut 7 pièces d'argent et 50 de cuivre.",
 
-  MOUNT_SLOW = "Niveau 40, vitesse 60 %",
-  MOUNT_FAST = "Niveau 60, vitesse 100 %",
+  MOUNT_SLOW = "Le tigre du niveau 40",
+  MOUNT_FAST = "Le tigre rapide du niveau 60",
   COST_APPRENTICE = "Apprenti cavalier",
   COST_JOURNEYMAN = "Compagnon cavalier",
   COST_TIGER_RIDING = "Monte de tigre",
