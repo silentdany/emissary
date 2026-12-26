@@ -1,7 +1,7 @@
 -- Data: ForeverDB.net (https://foreverdb.net), build 1.60.1.71619. Reuse requires this credit: see NOTICE.txt (GPL-3.0 section 7(b)).
 -- Derived from their Data/QuestForever.lua, QuestClassic.lua (CMaNGOS classic-db, GPL-3.0), QuestQuestie.lua
 -- (QuestieDB, GPL-3.0) and QuestGuide.lua. Written by tools/foreverdb.lua: do not edit by hand.
--- Points: the tier of Classic, at the rate of table QuestFactionReward of the client. Expected, not yet seen.
+-- Points: Forever Quest Log (https://foreverquestlog.com, GPL-3.0), else the tier of Classic. Expected, not yet seen.
 -- luacheck: max line length 999
 Emissary.Factions.AddQuests(21, {
   [1519] = "Bloodscalp Ear",
@@ -22,6 +22,7 @@ Emissary.Factions.AddQuests(21, {
   [3925] = "Jon-Jon's Golden Spyglass",
   [3926] = "Chucky's Huge Ring",
   [3930] = "Maury's Key",
+  [3932] = "Smotts' Chest",
   [3935] = "Smotts' Cutlass",
   [3960] = "Bag of Water Elemental Bracers",
   [3985] = "Monogrammed Sash",
@@ -74,6 +75,7 @@ Emissary.Factions.AddQuests(21, {
   [18240] = "Ogre Tannin",
   [18956] = "Miniaturization Residue",
   [18958] = "Water Elemental Core",
+  [21534] = "Colossus of Ashi's Husk",
 }, {
   [189] = { name = "Bloodscalp Ears", level = 35, min = 30, zone = 1434, rep = 100, start = { name = "Kebok", map = 1434, x = 27, y = 77.2 }, finish = { name = "Kebok", map = 1434, x = 27, y = 77.2 }, items = { { 1519, 15 } } },
   [201] = { name = "Investigate the Camp", level = 32, min = 28, zone = 1434, rep = 50, start = { name = "Krazek", map = 1434, x = 27, y = 77.2 }, finish = { name = "Krazek", map = 1434, x = 27, y = 77.2 } },
@@ -152,7 +154,13 @@ Emissary.Factions.AddQuests(21, {
   [5534] = { name = "Kim'jael's \"Missing\" Equipment", level = 53, min = 47, zone = 1447, rep = 150, start = { name = "Kim'jael", map = 1447, x = 53.4, y = 21.7 }, finish = { name = "Kim'jael", map = 1447, x = 53.4, y = 21.8 }, after = { 3601 }, items = { { 13815, 1 } } },
   [7003] = { name = "Zapped Giants", level = 48, min = 45, zone = 1444, rep = 150, noSpill = true, start = { name = "Zorbin Fandazzle", map = 1444, x = 44.8, y = 43.4 }, finish = { name = "Zorbin Fandazzle", map = 1444, x = 44.8, y = 43.4 }, items = { { 18956, 15 } } },
   [7721] = { name = "Fuel for the Zapping", level = 48, min = 45, zone = 1444, rep = 150, noSpill = true, start = { name = "Zorbin Fandazzle", map = 1444, x = 44.8, y = 43.4 }, finish = { name = "Zorbin Fandazzle", map = 1444, x = 44.8, y = 43.4 }, items = { { 18958, 10 } } },
+  [8551] = { name = "The Captain's Chest", level = 47, min = 35, zone = 1434, rep = 75, kind = "GROUP", start = { name = "Captain Hecklebury Smotts", map = 1434, x = 26.7, y = 73.6 }, finish = { name = "Captain Hecklebury Smotts", map = 1434, x = 26.7, y = 73.6 }, items = { { 3932, 1 } } },
   [8552] = { name = "The Monogrammed Sash", level = 50, min = 35, zone = 1434, rep = 50, kind = "GROUP", start = { name = "Monogrammed Sash" }, finish = { name = "Captain Hecklebury Smotts", map = 1434, x = 26.7, y = 73.6 }, items = { { 3985, 1 } } },
   [8553] = { name = "The Captain's Cutlass", level = 50, min = 35, zone = 1434, rep = 0, start = { name = "Captain Hecklebury Smotts", map = 1434, x = 26.7, y = 73.6 }, finish = { name = "Sprogger", map = 1434, x = 26.7, y = 73.7 }, after = { 8552 } },
   [8554] = { name = "Facing Negolash", level = 50, min = 35, zone = 1434, rep = 200, kind = "GROUP", start = { name = "Sprogger", map = 1434, x = 26.7, y = 73.7 }, finish = { name = "Captain Hecklebury Smotts", map = 1434, x = 26.7, y = 73.6 }, any = { 615, 8553 }, items = { { 3935, 1 } } },
+  [8857] = { name = "Secrets of the Colossus - Ashi", level = 60, min = 51, zone = 1451, rep = 200, start = { name = "Colossus Researcher Nestor", map = 1451, x = 49.5, y = 37.2 }, finish = { name = "Oglethorpe Obnoticus", map = 1434, x = 28.3, y = 76.3 }, items = { { 21534, 1 } } },
+  [95384] = { name = "Partial Mystical Notes", level = 40, min = 32, zone = 1434, rep = 50, byItem = true, finish = { name = "Dudd Fizzlescroll", map = 1434, x = 28.3, y = 76.2 } },
+  [95385] = { name = "Torn Mystical Scroll", level = 43, min = 35, zone = 1434, rep = 50, byItem = true, finish = { name = "Dudd Fizzlescroll", map = 1434, x = 28.4, y = 76.2 } },
+  [95789] = { name = "Shady Saltseers", level = 40, min = 34, zone = 1434, rep = 175, start = { name = "Krazek", map = 1434, x = 27, y = 77.2 }, finish = { name = "Krazek", map = 1434, x = 27, y = 77.2 } },
+  [95791] = { name = "The Saltseer Captain", level = 40, min = 34, zone = 1434, rep = 175, start = { name = "Krazek", map = 1434, x = 27, y = 77.2 }, finish = { name = "Krazek", map = 1434, x = 27, y = 77.2 } },
 })

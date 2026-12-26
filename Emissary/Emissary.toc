@@ -6,7 +6,7 @@
 ## Category: Quests
 ## Category-frFR: Quêtes
 ## Author: silentdany
-## Version: 0.5.3
+## Version: 0.6.0
 ## X-License: GPL-3.0
 ## X-Credits: Data from ForeverDB.net (https://foreverdb.net)
 ## SavedVariables: EmissaryDB
@@ -126,28 +126,42 @@ Data/Factions/Defilers.lua
 Data/Factions/DefilersQuests.lua
 Data/Factions/DefilersRewards.lua
 Data/Factions/KirinTor.lua
+Data/Factions/KirinTorQuests.lua
 Data/Factions/KirinTorRewards.lua
 Data/Factions/HighOrder.lua
+Data/Factions/HighOrderQuests.lua
 Data/Factions/BrotherhoodOfTheHorse.lua
+Data/Factions/BrotherhoodOfTheHorseQuests.lua
 Data/Factions/CommerceAuthority.lua
+Data/Factions/CommerceAuthorityQuests.lua
 Data/Factions/CommerceAuthorityRewards.lua
 Data/Factions/Theramore.lua
+Data/Factions/TheramoreQuests.lua
 Data/Factions/TheramoreRewards.lua
 Data/Factions/Windshapers.lua
+Data/Factions/WindshapersQuests.lua
 Data/Factions/Bolderok.lua
+Data/Factions/BolderokQuests.lua
 Data/Factions/EarthenRing.lua
+Data/Factions/EarthenRingQuests.lua
 Data/Factions/EarthenRingRewards.lua
 Data/Factions/DurotarSupply.lua
+Data/Factions/DurotarSupplyQuests.lua
 Data/Factions/DurotarSupplyRewards.lua
 Data/Factions/DarkspearRaiders.lua
+Data/Factions/DarkspearRaidersQuests.lua
 Data/Factions/DarkspearRaidersRewards.lua
 Data/Factions/Barkskin.lua
+Data/Factions/BarkskinQuests.lua
 Data/Factions/BarkskinRewards.lua
 Data/Factions/GuardiansOfHyjal.lua
+Data/Factions/GuardiansOfHyjalQuests.lua
 Data/Factions/GuardiansOfHyjalRewards.lua
 Data/Factions/Nightclaw.lua
+Data/Factions/NightclawQuests.lua
 Data/Factions/NightclawRewards.lua
 Data/Factions/Watchers.lua
+Data/Factions/WatchersQuests.lua
 Data/Factions/WatchersRewards.lua
 Data/Factions/Ravasaur.lua
 

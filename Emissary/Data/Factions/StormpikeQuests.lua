@@ -1,7 +1,7 @@
 -- Data: ForeverDB.net (https://foreverdb.net), build 1.60.1.71619. Reuse requires this credit: see NOTICE.txt (GPL-3.0 section 7(b)).
 -- Derived from their Data/QuestForever.lua, QuestClassic.lua (CMaNGOS classic-db, GPL-3.0), QuestQuestie.lua
 -- (QuestieDB, GPL-3.0) and QuestGuide.lua. Written by tools/foreverdb.lua: do not edit by hand.
--- Points: the tier of Classic, at the rate of table QuestFactionReward of the client. Expected, not yet seen.
+-- Points: Forever Quest Log (https://foreverquestlog.com, GPL-3.0), else the tier of Classic. Expected, not yet seen.
 -- luacheck: max line length 999
 Emissary.Factions.AddQuests(730, {
   [17422] = "Armor Scraps",
@@ -32,5 +32,5 @@ Emissary.Factions.AddQuests(730, {
   [7301] = { name = "Fallen Sky Lords", level = 60, min = 51, zone = 1459, rep = 100, side = "Alliance", start = { name = "Commander Duffy", map = 1459, x = 49, y = 14.6 }, finish = { name = "Commander Duffy", map = 1459, x = 49, y = 14.6 } },
   [8271] = { name = "Hero of the Stormpike", level = 60, min = 58, zone = 1416, rep = 10, side = "Alliance", start = { name = "Prospector Stonehewer", map = 1416, x = 40.6, y = 79.7 }, finish = { name = "Prospector Stonehewer", map = 1416, x = 40.7, y = 79.7 }, after = { 7141 } },
   [8371] = { name = "Concerted Efforts", level = 60, min = 51, zone = 1453, rep = 200, side = "Alliance", start = { name = "Alliance Brigadier General", map = 1453, x = 81.1, y = 38.2 }, finish = { name = "Alliance Brigadier General", map = 1453, x = 81.1, y = 38.2 }, items = { { 20560, 3 }, { 20559, 3 }, { 20558, 3 } } },
-  [8375] = { name = "Remember Alterac Valley!", level = 60, min = 51, zone = 1416, rep = 75, side = "Alliance", start = { name = "Alliance Brigadier General", map = 1416, x = 39.4, y = 82.2 }, finish = { name = "Alliance Brigadier General", map = 1416, x = 39.4, y = 82.2 }, items = { { 20560, 3 } } },
+  [8375] = { name = "Remember Alterac Valley!", level = 60, min = 51, zone = 1416, rep = 150, side = "Alliance", start = { name = "Alliance Brigadier General", map = 1416, x = 39.4, y = 82.2 }, finish = { name = "Alliance Brigadier General", map = 1416, x = 39.4, y = 82.2 }, items = { { 20560, 3 } } },
 })

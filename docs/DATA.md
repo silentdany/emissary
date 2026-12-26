@@ -15,6 +15,7 @@ Emissary.Factions.Add({
   icon = "Interface\\...", -- its own icon and crest, over those of the theme. A theme without a crest needs it
   items = { [2592] = "Wool Cloth" },                 -- English names, until the game answers
   donations = { once = { ids }, again = { ids } },   -- the first of `again` is the one we plan with
+  cap = 12500,            -- the game stops this reputation there: the goal is the level below
   rounds = { ids },       -- instead of donations: quests done again and again, all of them each time
   hunt = { points, cap, prey, camps = { { map, x, y, level, top } } }, -- creatures that pay when killed, up to `cap`
   mount = { animal, icon, standing, natives = { races }, level = { SLOW, FAST }, costs = { ... } },
@@ -30,6 +31,7 @@ A quest:
 | `zone` | uiMapID of its zone |
 | `rep` | points, before any talent. 0 for a step that only opens the next one |
 | `start`, `finish` | `{ name, map, x, y }`, from 0 to 100 |
+| `byItem` | true when an item gives it, and no name is known for it |
 | `after` | quests that must all be done first |
 | `any` | quests of which one is enough |
 | `max` | the level above which it is closed (battlegrounds) |
@@ -37,7 +39,7 @@ A quest:
 | `kind` | `DUNGEON`, `GROUP`, `RAID` |
 | `skill` | `{ profession, rank }` |
 | `standing` | `{ faction, points }`: the standing it asks for |
-| `excludes` | quests that close this one |
+| `excludes` | quests that close this one, done or in the log |
 | `races`, `classes`, `side` | who may do it, everyone when left out |
 | `items` | `{ { id, count } }` to bring |
 | `donation`, `repeatable` | true or left out |
@@ -134,7 +136,7 @@ Checked against what Questie's players measured (nothing copied from there): eig
 Booty Bay, Ratchet, Gadgetzan, Everlook, and Powderfuse, new in Forever. Table Faction of the client gives them one parent, faction 169, and half of what each one earns goes to the others. We start with 500 points. `Data/Cartel.lua` holds what they have in common.
 
 - **Shared like the capitals**, with a half instead of a quarter: one paid alone shares, two paid the same do not, three or more pay all five. Checked against what Questie's players measured (nothing copied from there): some 190 of 213 quests follow the half, and 20 pay the five cities the whole.
-- **Powderfuse**: no source knows its own quests. It lives on its share, and on the five quests that pay every city.
+- **Powderfuse**: 32 quests, new in Forever (Forever Quest Log), and its share.
 - **Zorbin Fandazzle**, Feralas: 10 residues (7725) or 6 cores (7726) for 25 points with each city, again and again (ForeverDB.net; the points in CMaNGOS too). Both are bound: client, table ItemSparse.
 - **Not counted**: the pirates and the Venture Company, who pay too when killed, until Revered in Classic. Most are far below level 60, where a kill may pay less.
 
@@ -145,7 +147,7 @@ Quests come from ForeverDB.net, at the rate of the tiers below. The creatures, t
 | Faction | What repeats | Source, and what is left out |
 | --- | --- | --- |
 | Cenarion Circle | 5 points for each follower of the Twilight's Hammer in Silithus, until Revered. 10 Encrypted Twilight Texts for 100, to the end (8319, after 8318) | CMaNGOS; 250 points in Classic. Left out: what needs Ahn'Qiraj, Zul'Gurub or Blackwing Lair, the Lunar Festival, and the "Armaments of War" (8316, 8376 to 8382), marked for a raid without saying what they ask |
-| Thorium Brotherhood | 10 Dark Iron Ore for 50 points (6642), level 60, to Lokhtos in Blackrock Depths | CMaNGOS. Left out: what drops in the Molten Core, the flux of the first levels (7736, 7737, 8241, 8242: 25 points each), and 7604, whose 1,000 points fit no tier |
+| Thorium Brotherhood | 10 Dark Iron Ore for 50 points (6642), level 60, to Lokhtos in Blackrock Depths | CMaNGOS. Left out: what drops in the Molten Core, the flux of the first levels (7736, 7737, 8241, 8242: 25 points each), and 7604 |
 | Shen'dralar | One libram, one Pristine Black Diamond, shards and one more thing, for 200 points (7483 to 7485) | ForeverDB.net for the items. Part of them are bound |
 | Darkmoon Faire | 10 Evil Bat Eyes for 100 points up to 5,500, then 6 Thorium Widgets for 100 (7903, 7942) | CMaNGOS for the limits. Left out: the decks, and what is taken only at the first levels |
 | Ravenholdt | 5 Heavy Junkboxes for 50 points (8249), rogues only | ForeverDB.net; 75 in Classic. Left out: the Syndicate Emblems (6701), taken until 2,999 |
@@ -168,16 +170,26 @@ What is far below our level may pay less when killed: no source says how much in
 
 ## The battlegrounds
 
-Stormpike and Frostwolf (Alterac Valley), Silverwing and Warsong (Warsong Gulch), Arathor and Defilers (Arathi Basin). The battles pay, and we have no source for how much in Forever: not counted, and the window says it. What is planned: the quests, then three marks for 100 points in Alterac (8383, 8387) or 50 elsewhere (8408, 8435, 8398, 8443), ForeverDB.net.
+Stormpike and Frostwolf (Alterac Valley), Silverwing and Warsong (Warsong Gulch), Arathor and Defilers (Arathi Basin). The battles pay, and we have no source for how much in Forever: not counted, and the window says it. What is planned: the quests, then three marks for 100 points (8383, 8387, 8408, 8435, 8398, 8443): ForeverDB.net, and wowcalc.net for the last four. Forever Quest Log agrees on 8408 and 8398, and says 50 for 8435 and 8443, their twins of the Horde: the same quest pays the same, so 100.
 
 - Several quests are the same one for ranges of ten levels: `max` closes each above its range (CMaNGOS, `quest_template.MaxLevel`).
-- Left out: the same marks at lower levels, the quests that take one mark of each kind again and again, and those of four bases in Arathi Basin (8114, 8121): their 1,000 points fit no tier.
+- Left out: the same marks at lower levels, and the quests that take one mark of each kind again and again.
 
-## The factions only followed
+## The factions of Forever
 
-Kirin Tor, High Order, Brotherhood of the Horse, Azeroth Commerce Authority, Theramore Expeditionary Force (Alliance); Windshapers, Bolder'ok Clan, Earthen Ring, Durotar Supply and Logistics, Darkspear Raiders, Ravasaur Trainers (Horde); Barkskin Burrow, Guardians of Hyjal, Nightclaw Druids, The Watchers (both). Their side and their start come from table Faction of the client.
+Fifteen reputations that Classic did not have. Their side, their start and where they stop come from table Faction of the client; who gives the quests, where and in which order, from ForeverDB.net; the points from Forever Quest Log (below), and from players' guides for what it has no page for:
 
-ForeverDB knows many of their quests but not what they pay, and the client does not say it. So their files hold no quest, and the notebook fills the list.
+| Faction | What repeats | Source |
+| --- | --- | --- |
+| Kirin Tor, Brotherhood of the Horse, Bolder'ok Clan | nothing we know of: the quests do not reach Exalted, and the window says how much is missing | Forever Quest Log |
+| High Order, Windshapers | the cloth of the capitals (99191 to 99195, 99196 to 99200), for the same points | ForeverDB.net, rankedboost.com, wowcalc.net |
+| Azeroth Commerce Authority, Durotar Supply and Logistics | nothing. About 150 Craftsman's Writs, each once: 175 points from level 10, 225 from 20, 300 from 35. "Shipping Label" 2,000, "You're Hired!" 3,000, "Special Deliveries" 4,000 | wowforever.be and wowcalc.net, which agree. Forever Quest Log still says 75, 125 and 200 for the writs. Left out: the 50 points of a Forged Delivery Receipt |
+| Theramore Expeditionary Force, Darkspear Raiders | three marks of the Darkspear Islands for 100 (98902, 98894). The battles may pay: not counted | Forever Quest Log for the quests, wowcalc.net for what repeats |
+| Barkskin Burrow | 8 Deadwood Tribal Beads for 150 (93925, after 93952), to the end | rankedboost.com and wowcalc.net, which agree on every quest |
+| Nightclaw Druids | 10 Al'Aketh Cultist's Ears for 200 (93459, after 93165), to the end | rankedboost.com, wowcalc.net. They say 5 ears; the text of the quest in ForeverDB.net says 10, and we keep that |
+| Earthen Ring | 5 Motes of Unstable Magic for 150 (98476, after 98477), until Honored. The game stops the reputation at 12,500 points (`cap`): Honored is the end | rankedboost.com; table Faction |
+| Guardians of Hyjal, The Watchers | nothing sure: the monsters of their raids pay, and the guides do not agree on how much. Not counted | rankedboost.com, wowcalc.net |
+| Ravasaur Trainers | "Ravasaur Provisions" (94399), 5 meats of each kind for 50 points | Forever Quest Log. Guides name two more quests, without a number for the game to recognise them: the notebook will |
 
 **Not even followed:** the Cenarion Scouts (2719), with nothing seen that pays them; the Emerald Wardens (2641), hidden by the client; the Zandalar Tribe (270) and the Brood of Nozdormu (910), whose raids Forever does not have. The notebook watches them all the same.
 
@@ -254,52 +266,81 @@ lua5.1 tools/foreverdb.lua <ForeverDB/Data> "Timbermaw Hold" Timbermaw > Emissar
 
 And the same way: "Booty Bay" BootyBay, Ratchet Ratchet, Gadgetzan Gadgetzan, Everlook Everlook, Powderfuse Powderfuse, "Cenarion Circle" CenarionCircle, "Thorium Brotherhood" ThoriumBrotherhood, "Shen'dralar" Shendralar, "Darkmoon Faire" Darkmoon, Ravenholdt Ravenholdt, "Gelkis Clan Centaur" Gelkis, "Magram Clan Centaur" Magram, "Wildhammer Clan" Wildhammer, "Bloodsail Buccaneers" Bloodsail, "Stormpike Guard" Stormpike, "Frostwolf Clan" Frostwolf, "Silverwing Sentinels" Silverwing, "Warsong Outriders" Warsong, "The League of Arathor" Arathor, "The Defilers" Defilers.
 
+The fourth argument is what each quest pays in Forever:
+
+```
+python3 -I tools/questlog.py <folder of pages> > points.tsv
+lua5.1 tools/foreverdb.lua <ForeverDB/Data> Darnassus Darnassus points.tsv > Emissary/Data/Factions/DarnassusQuests.lua
+```
+
+The new factions the same way: "Kirin Tor" KirinTor, "High Order" HighOrder, "Brotherhood of the Horse" BrotherhoodOfTheHorse, "Azeroth Commerce Authority" CommerceAuthority, "Theramore Expeditionary Force" Theramore, Windshapers Windshapers, "Bolder'ok Clan" Bolderok, "Earthen Ring" EarthenRing, "Durotar Supply and Logistics" DurotarSupply, "Darkspear Raiders" DarkspearRaiders, "Barkskin Burrow" Barkskin, "Guardians of Hyjal" GuardiansOfHyjal, "Nightclaw Druids" Nightclaw, "The Watchers" Watchers.
+
 **Source.** The add-on of [ForeverDB.net](https://foreverdb.net), under GPL-3.0 with a credit to show. That is why Emissary is under GPL-3.0 too, and why the first line of the file and `Emissary/NOTICE.txt` must stay. Wowhead refuses automated readers (robots.txt, "Request blocked"): we do not go around that.
 
-**What is in it.** 1,794 different quests. 162 pay the Steamwheedle Cartel, 1,397 pay the capitals, 777 for the Alliance and 620 for the Horde, some of them several. The donations are not in this count. The last columns are for a rogue of level 60, human or orc, who still has the points of the first day (4,000 at home, 3,100 elsewhere, 500 for an orc in Undercity): runecloth left with the quests of the faction alone, then with those of the other capitals too.
+**What is in it.** 2,667 different quests, donations aside. The two last columns are for a rogue of level 60, human or orc, who still has the points of the first day (4,000 at home, 3,100 in the other capitals, 500 for an orc in Undercity): the quests open to them, then what is left to reach Exalted with "60: cheapest" or the only plan there is. For a faction of both sides, the human.
 
-| Faction | Quests | Points | Steps that pay nothing | This rogue | Runecloth | With the others |
-| --- | --- | --- | --- | --- | --- | --- |
-| Darnassus | 236 | 20,615 | 54 | 227 for 20,115 | 7,340 | 3,760 |
-| Stormwind | 312 | 25,079 | 114 | 298 for 24,077 | 5,400 | 2,240 |
-| Ironforge | 221 | 20,225 | 87 | 209 for 19,375 | 7,640 | 4,080 |
-| Gnomeregan Exiles | 99 | 8,930 | 45 | 90 for 8,330 | 12,060 | 7,380 |
-| Orgrimmar | 212 | 21,075 | 66 | 205 for 20,515 | 6,820 | 3,960 |
-| Thunder Bluff | 162 | 15,450 | 45 | 145 for 13,975 | 9,800 | 6,420 |
-| Undercity | 209 | 19,105 | 52 | 192 for 17,780 | 9,320 | 6,260 |
-| Darkspear Trolls | 130 | 12,325 | 50 | 121 for 11,665 | 10,720 | 7,000 |
+| Faction | Quests | Points | Steps that pay nothing | This rogue | Then |
+| --- | --- | --- | --- | --- | --- |
+| Darnassus | 277 | 24,070 | 60 | 266 for 23,510 | 10,840 from the other cities, 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 1,640 Runecloth |
+| Stormwind | 402 | 32,494 | 132 | 387 for 31,442 | 8,090 from the other cities |
+| Ironforge | 264 | 23,870 | 93 | 251 for 22,970 | 10,804 from the other cities, 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 1,880 Runecloth |
+| Gnomeregan Exiles | 122 | 10,615 | 49 | 112 for 10,015 | 14,036 from the other cities, 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 5,760 Runecloth |
+| Orgrimmar | 296 | 28,965 | 113 | 286 for 28,205 | 8,566 from the other cities, 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 320 Runecloth |
+| Thunder Bluff | 212 | 19,150 | 88 | 194 for 17,665 | 10,679 from the other cities, 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 4,060 Runecloth |
+| Undercity | 284 | 25,185 | 103 | 247 for 22,585 | 9,632 from the other cities, 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 3,540 Runecloth |
+| Darkspear Trolls | 152 | 14,485 | 92 | 142 for 13,775 | 11,951 from the other cities, 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 5,100 Runecloth |
+| Argent Dawn | 62 | 6,905 | 69 | 41 for 4,555 | 14,900 Minion's Scourgestone |
+| Wintersaber Trainers | 0 | 0 | 0 | 0 for 0 | 30 rounds, 75 rounds, 220 rounds |
+| Timbermaw Hold | 9 | 1,000 | 0 | 9 for 1,000 | 4,730 kills, 2,100 Deadwood Headdress Feather |
+| Booty Bay | 71 | 7,725 | 15 | 70 for 7,625 | 5,052 from the other cities, 6,918 Water Elemental Core |
+| Ratchet | 62 | 5,845 | 18 | 47 for 4,320 | 6,803 from the other cities, 7,296 Water Elemental Core |
+| Gadgetzan | 42 | 4,245 | 35 | 39 for 3,920 | 6,889 from the other cities, 7,368 Water Elemental Core |
+| Everlook | 23 | 2,100 | 4 | 22 for 2,050 | 7,823 from the other cities, 7,596 Water Elemental Core |
+| Powderfuse | 32 | 2,870 | 9 | 29 for 2,660 | 7,517 from the other cities, 7,518 Water Elemental Core |
+| Cenarion Circle | 91 | 7,060 | 15 | 46 for 4,480 | 3,304 kills, 2,100 Encrypted Twilight Text |
+| Thorium Brotherhood | 16 | 1,950 | 0 | 16 for 1,950 | 8,010 Dark Iron Ore |
+| Shen'dralar | 14 | 2,800 | 2 | 5 for 1,000 | 205 Libram of Protection, 205 Pristine Black Diamond, 410 Large Brilliant Shard, 205 Frayed Abomination Stitching |
+| Darkmoon Faire | 5 | 250 | 0 | 4 for 200 | 530 Evil Bat Eye, 2,190 Thorium Widget |
+| Ravenholdt | 9 | 1,060 | 3 | 9 for 1,060 | 4,095 Heavy Junkbox |
+| Gelkis Clan Centaur | 21 | 22,125 | 2 | 19 for 18,875 | 88 kills, 150 Carved Centaur Totem |
+| Magram Clan Centaur | 22 | 22,625 | 2 | 20 for 19,375 | 88 kills, 150 Carved Centaur Totem |
+| Hydraxian Waterlords | 0 | 0 | 0 | 0 for 0 | 1,800 kills, stops at 9,000 |
+| Wildhammer Clan | 19 | 1,835 | 9 | 19 for 1,835 | 4,017 kills |
+| Bloodsail Buccaneers | 1 | 10 | 0 | 1 for 10 | 1,100 kills, stops at 21,010 |
+| Stormpike Guard | 17 | 2,020 | 1 | 17 for 2,020 | 1,200 Alterac Valley Mark of Honor |
+| Frostwolf Clan | 17 | 2,020 | 1 | 17 for 2,020 | 1,200 Alterac Valley Mark of Honor |
+| Silverwing Sentinels | 10 | 880 | 0 | 3 for 260 | 1,254 Warsong Gulch Mark of Honor |
+| Warsong Outriders | 10 | 780 | 0 | 3 for 260 | 1,254 Warsong Gulch Mark of Honor |
+| The League of Arathor | 11 | 1,230 | 0 | 5 for 660 | 1,242 Arathi Basin Mark of Honor |
+| The Defilers | 11 | 1,130 | 0 | 5 for 660 | 1,242 Arathi Basin Mark of Honor |
+| Kirin Tor | 20 | 3,370 | 4 | 20 for 3,370 | stops at 3,370 |
+| High Order | 55 | 2,890 | 12 | 48 for 2,540 | 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 15,620 Runecloth |
+| Brotherhood of the Horse | 75 | 6,925 | 5 | 75 for 6,925 | stops at 6,926 |
+| Azeroth Commerce Authority | 146 | 42,325 | 1 | 146 for 42,325 | done |
+| Theramore Expeditionary Force | 6 | 1,000 | 0 | 6 for 1,000 | 1,230 Darkspear Islands Mark of Honor |
+| Windshapers | 72 | 3,435 | 12 | 60 for 2,935 | 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 15,460 Runecloth |
+| Bolder'ok Clan | 24 | 3,960 | 5 | 24 for 3,960 | stops at 3,961 |
+| Earthen Ring | 22 | 4,050 | 46 | 18 for 3,600 | 180 Mote of Unstable Magic, Honored |
+| Durotar Supply and Logistics | 154 | 43,925 | 2 | 154 for 43,925 | done |
+| Darkspear Raiders | 7 | 1,200 | 0 | 7 for 1,200 | 1,224 Darkspear Islands Mark of Honor |
+| Barkskin Burrow | 14 | 4,125 | 2 | 13 for 3,925 | 2,216 Deadwood Tribal Beads |
+| Guardians of Hyjal | 6 | 850 | 2 | 6 for 850 | stops at 850 |
+| Nightclaw Druids | 13 | 5,500 | 1 | 10 for 5,200 | 1,840 Al'Aketh Cultist's Ear |
+| The Watchers | 1 | 1,500 | 0 | 1 for 1,500 | stops at 1,500 |
+| Ravasaur Trainers | 0 | 0 | 0 | 0 for 0 | 840 rounds |
 
-The same rogue with the others, "60: all that is left" or the hunt, and Exalted when it can be reached:
+The three Commissions of the Argent Dawn are in these numbers, 10 points each, and only one can be done.
 
-| Faction | Quests | Points | This rogue | Then |
-| --- | --- | --- | --- | --- |
-| Booty Bay | 65 | 7,000 | 64 for 6,900 | 3,698 from the other cities, 7,422 Water Elemental Cores |
-| Ratchet | 54 | 4,845 | 43 for 3,820 | 5,238 from the other cities, 7,788 cores |
-| Gadgetzan | 36 | 3,745 | 34 for 3,520 | 5,374 from the other cities, 7,830 cores |
-| Everlook | 23 | 2,100 | 22 for 2,050 | 6,108 from the other cities, 8,004 cores |
-| Powderfuse | 5 | 650 | 5 for 650 | 6,806 from the other cities, 8,172 cores |
-| Cenarion Circle | 63 | 5,265 | 45 for 3,980 | 3,404 kills, 2,100 texts |
-| Thorium Brotherhood | 16 | 2,050 | 16 for 2,050 | 7,990 Dark Iron Ore |
-| Shen'dralar | 14 | 2,800 | 5 for 1,000 | 205 librams |
-| Darkmoon Faire | 5 | 250 | 4 for 200 | 530 eyes, 2,190 widgets |
-| Ravenholdt | 5 | 460 | 5 for 460 | 4,155 junkboxes |
-| Gelkis | 21 | 22,125 | 16 for 15,875 | 88 kills on the way, 150 totems |
-| Magram | 22 | 22,625 | 17 for 16,375 | 88 kills on the way, 150 totems |
-| Hydraxian Waterlords | 0 | 0 | 0 | 1,800 kills, Honored |
-| Wildhammer Clan | 0 | 0 | 0 | 4,200 kills |
-| Bloodsail Buccaneers | 1 | 10 | 1 for 10 | 1,100 kills, Revered |
-| Stormpike Guard | 17 | 1,945 | 17 for 1,945 | 1,203 marks |
-| Frostwolf Clan | 14 | 1,446 | 14 for 1,446 | 1,218 marks |
-| Silverwing, Warsong | 10 | 705 | 3 for 185 | 2,511 marks |
-| Arathor, Defilers | 10 | 805 | 4 for 385 | 2,499 marks |
+**What is not.** Repeatable quests, those of a holiday ("Seasonal" in ForeverDB, and Children's Week), those ForeverDB marks as gone, those of raids that Forever does not have (Naxxramas, Ahn'Qiraj). Quests new in Forever that nobody met yet (ForeverDB counts who did): they may only sleep in the files. Quest 5651 (Undercity): its 60 points fit no tier, and we do not guess.
 
-The Argent Dawn: 52 quests for 5,080 points, 71 steps that pay nothing, and 4 of these quests pay a capital too. A rogue of level 60 on the first day (200 points, table Faction) finds 37 quests for 3,655 points in the Alliance, 35 for 3,430 in the Horde. The three Commissions are in these numbers, 10 points each, and only one can be done. Then 763 or 768 hand-ins are left: 15,260 or 15,360 Minion's Scourgestones, or half as many Invader's, or 763 or 768 Corruptor's.
+**Quests that only lead to another.** 124 quests of Classic send us to someone who gives a better one ("The Corruption Abroad" to "Researching the Corruption"). The game stops offering the first once we have the second, done or in the log: `excludes` holds it. From CMaNGOS classic-db (`quest_template.BreadcrumbForQuestId`), kept by ForeverDB. Nothing says it for the new quests of Forever.
 
-Checked against what Questie's players measured (nothing copied from there): 54 of the 62 quests they know pay the Argent Dawn exactly what we expect, repeatable ones included. The eight others pay more in the game.
+**Points.** Those of [Forever Quest Log](https://foreverquestlog.com/data-sources/), whose quest data are GPL-3.0 and build on NorgannonDB, QuestieDB, pfQuest and CMaNGOS. Their robots.txt closes the JSON files to programs, not the pages: `tools/questlog.py` reads pages, saved one by one. Two things to know:
 
-**What is not.** Repeatable quests, those of a holiday ("Seasonal" in ForeverDB, and Children's Week), those ForeverDB marks as gone, those of raids that Forever does not have (Naxxramas, Ahn'Qiraj). Quests that are new in Forever: ForeverDB knows them but not what they pay. Quest 5651 (Undercity): its 60 points fit no tier, and we do not guess.
+- What Questie's players measured agrees almost everywhere, but it is no second source: both build on it. The probe and `Core/Learn.lua` are the real check.
+- For the capitals, three names or more on a quest, or two that differ, already hold the part of the others: `noSpill`.
 
-**Points.** ForeverDB keeps those of Classic. The game stores a tier, and table QuestFactionReward of the client gives its points in Forever:
+A quest it does not have keeps the points of Classic, which ForeverDB gives. The game stores a tier, and table QuestFactionReward of the client gives its points in Forever:
 
 | Classic | 10 | 25 | 75 | 150 | 250 | 350 | 500 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -309,7 +350,7 @@ Checked against what Questie's players measured (nothing copied from there): 54 
 
 ## The notebook
 
-No source says what the new quests of Forever pay. `Core/Notebook.lua` writes it down while we play: at each quest handed in, it looks at every reputation of the client (`Data/Reputations.lua`, table Faction) and keeps in `EmissaryDB.found` the quests that pay something our lists do not say. The name, the level, who gives it, who takes it, where they stand, the points. Never the name of a player, neither ours nor the one who shared the quest.
+No list is whole, and the game changes. `Core/Notebook.lua` writes down what is missing while we play: at each quest handed in, it looks at every reputation of the client (`Data/Reputations.lua`, table Faction) and keeps in `EmissaryDB.found` the quests that pay something our lists do not say. The name, the level, who gives it, who takes it, where they stand, the points. Never the name of a player, neither ours nor the one who shared the quest.
 
 - **One of our factions is paid:** the quest joins its list at once, for every character of the account, when a tier explains the points. Repeatable quests stay in the notebook.
 - **Another faction is paid:** it waits there until we write its file.

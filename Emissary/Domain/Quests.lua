@@ -72,8 +72,8 @@ end
 -- `faction` holds the quests the chain goes through.
 function Quests.Status(faction, quest, c, seen)
   if not quest.repeatable and c.done(quest.id) then return "DONE" end
+  if c.onQuest(quest.id) then return c.ready(quest.id) and "READY" or "ACTIVE" end -- it is ours already
   if not allowed(quest, c) then return "NEVER" end
-  if c.onQuest(quest.id) then return c.ready(quest.id) and "READY" or "ACTIVE" end
   -- Made for a range of levels, or refused once we are known well enough.
   if quest.max and c.level > quest.max or quest.below and c.standing(faction.id) >= quest.below then return "NEVER" end
   seen = seen or {}

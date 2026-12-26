@@ -10,7 +10,7 @@ Emissary.Factions.Add({
   items = { [MARK] = "Warsong Gulch Mark of Honor" },
   donations = { once = {}, again = { 8408 }, bound = true, aside = "BATTLES", icon = "Interface\\Icons\\INV_Misc_Rune_07" },
   quests = {
-    [8408] = { name = "Fight for Warsong Gulch", level = 60, min = 60, zone = herald.map, rep = 50, donation = true, repeatable = true,
+    [8408] = { name = "Fight for Warsong Gulch", level = 60, min = 60, zone = herald.map, rep = 100, donation = true, repeatable = true,
       items = { { MARK, 3 } }, start = herald, finish = herald, any = { 8372, 8399, 8400, 8401, 8402, 8403 } },
   },
 })

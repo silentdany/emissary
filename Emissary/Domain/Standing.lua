@@ -35,15 +35,22 @@ function Standing.Gain(points, diplomat)
   return math.floor(points * (100 + Standing.DIPLOMAT * (diplomat or 0)) / 100)
 end
 
--- What a quest gives in Forever, before any talent (client 1.60.1, table
--- QuestFactionReward, and the donations).
-Standing.TIERS = { 1, 5, 10, 25, 50, 75, 100, 150, 200 }
+-- What a quest gives in Forever, before any talent: the tiers of the client
+-- 1.60.1 (table QuestFactionReward), then what a few quests set by hand.
+Standing.TIERS = { 1, 5, 10, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 300, 325, 350, 400, 500, 750, 1000,
+  1500, 2000, 3000, 4000 }
 
 -- The reward behind the points we saw come in. Nil when none explains them.
 function Standing.Reward(gained, diplomat)
   for _, points in ipairs(Standing.TIERS) do
     if math.abs(points * (100 + Standing.DIPLOMAT * (diplomat or 0)) / 100 - gained) < 1 then return points end
   end
+end
+
+-- The game stops some reputations early (`cap`): no level above it is a target.
+function Standing.Goal(faction, target)
+  if not faction.cap or faction.cap >= target then return target end
+  return (Standing.Of(faction.cap)).from
 end
 
 function Standing.Missing(points, target)

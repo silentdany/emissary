@@ -2,9 +2,9 @@
 
 An add-on for **World of Warcraft: Forever** (client 1.60.1). It tells you what is left between you and Exalted: which quests, in which order, how much cloth, and what the mount costs at the end.
 
-The capitals of both sides are in: Darnassus, Stormwind, Ironforge and the Gnomeregan Exiles; Orgrimmar, Thunder Bluff, Undercity and the Darkspear Trolls. So are the five cities of the Steamwheedle Cartel, the Argent Dawn, Timbermaw Hold, the Cenarion Circle, the Thorium Brotherhood, the Shen'dralar, the Darkmoon Faire, Ravenholdt, both clans of centaurs, the Hydraxian Waterlords, the Bloodsail Buccaneers, the Wildhammer Clan, the Wintersaber Trainers and the six factions of the battlegrounds. Fifteen more, absent from Classic, are only followed: no source we may use says what their quests pay, so Emissary writes it down while you play. The engine knows no faction by name: each one is a data file, with its own look.
+The capitals of both sides are in: Darnassus, Stormwind, Ironforge and the Gnomeregan Exiles; Orgrimmar, Thunder Bluff, Undercity and the Darkspear Trolls. So are the five cities of the Steamwheedle Cartel, the Argent Dawn, Timbermaw Hold, the Cenarion Circle, the Thorium Brotherhood, the Shen'dralar, the Darkmoon Faire, Ravenholdt, both clans of centaurs, the Hydraxian Waterlords, the Bloodsail Buccaneers, the Wildhammer Clan, the Wintersaber Trainers and the six factions of the battlegrounds. So are the fifteen that Classic did not have, from the Kirin Tor and the Azeroth Commerce Authority to Barkskin Burrow and the Darkspear Raiders. The engine knows no faction by name: each one is a data file, with its own look.
 
-> **In development.** 1,794 quests in all, with the donations and the mount of each capital, what the other factions take again and again, and what they pay for a hunt. 792 rewards in 36 factions. The points of a quest are marked "expected" until you hand it in: Emissary then keeps what the game really gave.
+> **In development.** 2,667 quests in all, with the donations and the mount of each capital, what the other factions take again and again, and what they pay for a hunt. 792 rewards in 36 factions. The points of a quest are marked "expected" until you hand it in: Emissary then keeps what the game really gave.
 
 ## What it does
 
@@ -15,7 +15,7 @@ The capitals of both sides are in: Darnassus, Stormwind, Ironforge and the Gnome
 - **Donations**: what is left to give, what you hold (bank included) and what the rest costs at the prices you type. No price is ever made up. For the Argent Dawn: how many scourgestones of each kind.
 - **Mount**: every price, the 10% off from Honored, what you have already paid, what is left.
 - **Map and minimap**: the givers of the quests you can take, and those waiting for a quest you have finished.
-- **Notebook**: a quest new in Forever is written down when you hand it in, with its points. If it pays one of your capitals, it joins the list at once.
+- **Notebook**: a quest our lists do not have is written down when you hand it in, with its points. If it pays one of your capitals, it joins the list at once.
 - **Little panel**: your standing and the nearest quest, while you play.
 
 Your level, race, class, zone, finished quests, reputation, riding skills, and the Diplomat and Bartering talents of the Legacy tree are read from the game.
@@ -47,7 +47,7 @@ busted
 ```
 
 - `docs/DATA.md`: the fields of a faction file, and where each number comes from.
-- `tools/foreverdb.lua`: writes the quest list of a faction.
+- `tools/foreverdb.lua`: writes the quest list of a faction, with the points `tools/questlog.py` read.
 - `tools/rewards.lua`: writes the rewards of every faction.
 - `tools/found.lua`: reads the notebook, to add new quests and factions.
 - `tests/EmissaryProbe`: a silent test add-on, to play with. `tools/probe_report.lua` reads its answers.
@@ -56,7 +56,7 @@ busted
 
 ## Licence and credits
 
-GPL-3.0 (`LICENSE`). Quest lists and rewards: **Data from ForeverDB.net (https://foreverdb.net)**, built on CMaNGOS classic-db and QuestieDB. Details in `Emissary/NOTICE.txt`: keep it with the add-on.
+GPL-3.0 (`LICENSE`). Quest lists and rewards: **Data from ForeverDB.net (https://foreverdb.net)**, built on CMaNGOS classic-db and QuestieDB. Points of the quests: **Forever Quest Log (https://foreverquestlog.com)**, built on NorgannonDB, QuestieDB, pfQuest and CMaNGOS. Details in `Emissary/NOTICE.txt`: keep it with the add-on.
 
 English and French. No library, no image shipped: everything you see comes from the game client.
 

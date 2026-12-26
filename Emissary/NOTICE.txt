@@ -25,6 +25,14 @@ ForeverDB's data build on:
   CMaNGOS project and its contributors, GPL-3.0.
 - QuestieDB (https://github.com/Questie/QuestieDB), Copyright (C) the Questie
   and QuestieDB contributors, GPL-3.0.
+
+What the quests pay in Forever comes from Forever Quest Log
+(https://foreverquestlog.com), whose quest data are under GPL-3.0. They build on:
+- NorgannonDB (https://github.com/zmarotrix/NorgannonDB), Maro, GPL-3.0.
+- QuestieDB and Questie, and CMaNGOS classic-db, above.
+- pfQuest (https://github.com/shagu/pfQuest), Shagu, MIT.
+Changes made by Emissary: only the points and the side of each quest, rounded.
+
 Thank you to them all.
 
 The three quests of the Wintersaber Trainers
@@ -38,7 +46,7 @@ Dawn, what Lokhtos Darkbargainer sells, and the rewards given by a quest.
 
 What the centaurs and Barkskin Burrow ask for their goods, and what the quests
 and totems of the centaurs pay, is in no file of the game. These numbers come from players'
-guides (wowforever.be, rankedboost.com): the facts alone, no text of theirs.
+guides (wowforever.be, rankedboost.com, wowcalc.net): the facts alone, no text of theirs.
 
 World of Warcraft is a trademark of Blizzard Entertainment, Inc. Emissary is not
 affiliated with or endorsed by Blizzard Entertainment.

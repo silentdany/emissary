@@ -277,7 +277,11 @@ describe("The other factions", function()
   end
 
   it("says that a new one is only followed, in the words of the game", function()
-    open(2740, "QUESTS", { words = { [2740] = "The mages of Dalaran." } })
+    -- None of ours is in that case any more: the next one of the game may be.
+    start({ level = 60, real = true, standings = { [2740] = 0 }, words = { [2740] = "The mages of Dalaran." } })
+    E.Factions.Get(2740).quests = {}
+    _G.EmissaryCharDB.faction = 2740
+    E.Window.Open("QUESTS")
     assert.is_truthy(E.QuestPage.empty:GetText():find("^The mages of Dalaran%.\n\nNobody we may quote"))
     E.Window.Open("PLAN")
     assert.is_truthy(E.PlanPage.choices.FOLLOW)
@@ -304,13 +308,13 @@ describe("The other factions", function()
     open(2827, "PLAN", { standings = { [2827] = 500 } })
     E.PlanPage.choices.CHEAP:GetScript("OnClick")(E.PlanPage.choices.CHEAP)
     local shares = 0
-    for _, row in ipairs(E.PlanPage.list.rows) do
-      if row:IsShown() and row.item.kind == "SHARE" then
-        shares = shares + 1
-        assert.is_truthy(row.what:GetText():find("50%% of their points"))
-      end
+    for _, step in ipairs(E.Strategy.Build("CHEAP", E.Factions.Get(2827), E.Character.Read(), 42000, _G.EmissaryDB.config.spillover).steps) do
+      if step.kind == "SHARE" then shares = shares + 1 end
     end
     assert.are.equal(4, shares)
+    for _, row in ipairs(E.PlanPage.list.rows) do
+      if row:IsShown() and row.item.kind == "SHARE" then assert.is_truthy(row.what:GetText():find("50%% of their points")) end
+    end
   end)
 
   it("warns before hunting those who will hate us, or what is too low for us", function()

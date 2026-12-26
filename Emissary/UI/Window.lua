@@ -95,15 +95,16 @@ function Window.Refresh()
   local c = E.Character.Read()
   local points = c.standing(faction.id)
   local level, into, length = E.Standing.Of(points)
-  local missing = E.Standing.Missing(points, EmissaryCharDB.target)
-  local goal = E.Standing.Of(EmissaryCharDB.target)
+  local target = E.Standing.Goal(faction, EmissaryCharDB.target)
+  local missing, goal = E.Standing.Missing(points, target), E.Standing.Of(target)
   frame.title:SetText(E.Names.Faction(faction))
   if missing > 0 then
     frame.state:SetText(L.STATE:format(E.Names.Number(missing), E.Names.Level(goal)))
   else
     frame.state:SetText(L.STATE_DONE:format(E.Names.Level(goal)))
   end
-  frame.strip.Set(points, EmissaryCharDB.target)
+  if target < EmissaryCharDB.target then frame.state:SetText(frame.state:GetText() .. L.STATE_CAP) end
+  frame.strip.Set(points, target)
   frame.strip.text:SetText(length and L.STANDING:format(E.Names.Level(level), E.Names.Number(into), E.Names.Number(length)) or E.Names.Level(level))
   -- The page we were on, unless this faction has none like it.
   local page = frame.views[Window.page] and Window.page or "QUESTS"

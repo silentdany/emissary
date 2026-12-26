@@ -10,7 +10,7 @@ Emissary.Factions.Add({
   items = { [MARK] = "Arathi Basin Mark of Honor" },
   donations = { once = {}, again = { 8443 }, bound = true, aside = "BATTLES", icon = "Interface\\Icons\\INV_Jewelry_Amulet_07" },
   quests = {
-    [8443] = { name = "Conquering Arathi Basin", level = 60, min = 60, zone = herald.map, rep = 50, donation = true, repeatable = true,
+    [8443] = { name = "Conquering Arathi Basin", level = 60, min = 60, zone = herald.map, rep = 100, donation = true, repeatable = true,
       items = { { MARK, 3 } }, start = herald, finish = herald, any = { 8370, 8436, 8437, 8438, 8439 } },
   },
 })

@@ -148,7 +148,7 @@ function QuestPage.Detail()
   Put(QuestPage.reward, reward .. "\n" .. L.LEVELS:format(quest.level, quest.min), 5)
   local same = quest.start and quest.finish and quest.start.name == quest.finish.name
   Put(QuestPage.fromLabel, same and L.GIVER_AND_TAKER or L.GIVER, 7)
-  Put(QuestPage.from, E.Names.Place(quest.start), 1)
+  Put(QuestPage.from, quest.byItem and L.FROM_ITEM or E.Names.Place(quest.start), 1)
   Put(QuestPage.toLabel, not same and L.TAKER or nil, 5)
   Put(QuestPage.to, not same and E.Names.Place(quest.finish) or nil, 1)
   Put(QuestPage.bring, bring(quest, faction, c), 6)

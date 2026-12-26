@@ -1,7 +1,7 @@
 -- Data: ForeverDB.net (https://foreverdb.net), build 1.60.1.71619. Reuse requires this credit: see NOTICE.txt (GPL-3.0 section 7(b)).
 -- Derived from their Data/QuestForever.lua, QuestClassic.lua (CMaNGOS classic-db, GPL-3.0), QuestQuestie.lua
 -- (QuestieDB, GPL-3.0) and QuestGuide.lua. Written by tools/foreverdb.lua: do not edit by hand.
--- Points: the tier of Classic, at the rate of table QuestFactionReward of the client. Expected, not yet seen.
+-- Points: Forever Quest Log (https://foreverquestlog.com, GPL-3.0), else the tier of Classic. Expected, not yet seen.
 -- luacheck: max line length 999
 Emissary.Factions.AddQuests(369, {
   [4306] = "Silk Cloth",
@@ -87,8 +87,8 @@ Emissary.Factions.AddQuests(369, {
   [2781] = { name = "WANTED: Caliph Scorpidsting", level = 46, min = 39, zone = 1446, rep = 150, start = { name = "Wanted Poster", map = 1446, x = 51.9, y = 27 }, finish = { name = "Chief Engineer Bilgewhizzle", map = 1446, x = 52.4, y = 28.5 }, items = { { 8723, 1 } } },
   [2862] = { name = "War on the Woodpaw", level = 42, min = 39, zone = 1444, rep = 0, side = "Horde", start = { name = "Hadoken Swiftstrider", map = 1444, x = 74.9, y = 42.5 }, finish = { name = "Hadoken Swiftstrider", map = 1444, x = 74.9, y = 42.5 }, items = { { 9237, 10 } } },
   [2863] = { name = "Alpha Strike", level = 43, min = 39, zone = 1444, rep = 0, side = "Horde", start = { name = "Hadoken Swiftstrider", map = 1444, x = 74.9, y = 42.5 }, finish = { name = "Hadoken Swiftstrider", map = 1444, x = 74.9, y = 42.5 }, after = { 2862 } },
-  [2864] = { name = "Tran'rek", level = 45, min = 40, zone = 1434, rep = 25, kind = "DUNGEON", start = { name = "Krazek", map = 1434, x = 27, y = 77.2 }, finish = { name = "Tran'rek", map = 1446, x = 51.6, y = 26.8 } },
-  [2865] = { name = "Scarab Shells", level = 45, min = 40, zone = 1446, rep = 200, kind = "DUNGEON", start = { name = "Tran'rek", map = 1446, x = 51.6, y = 26.8 }, finish = { name = "Tran'rek", map = 1446, x = 51.6, y = 26.8 }, items = { { 9238, 5 } } },
+  [2864] = { name = "Tran'rek", level = 45, min = 40, zone = 1434, rep = 25, kind = "DUNGEON", start = { name = "Krazek", map = 1434, x = 27, y = 77.2 }, finish = { name = "Tran'rek", map = 1446, x = 51.6, y = 26.8 }, excludes = { 2865 } },
+  [2865] = { name = "Scarab Shells", level = 45, min = 40, zone = 1446, rep = 100, kind = "DUNGEON", start = { name = "Tran'rek", map = 1446, x = 51.6, y = 26.8 }, finish = { name = "Tran'rek", map = 1446, x = 51.6, y = 26.8 }, items = { { 9238, 5 } } },
   [2875] = { name = "WANTED: Andre Firebeard", level = 45, min = 40, zone = 1446, rep = 100, start = { name = "Wanted Poster", map = 1446, x = 51.9, y = 27 }, finish = { name = "Security Chief Bilgewhizzle", map = 1446, x = 67, y = 23.9 }, items = { { 9246, 1 } } },
   [2876] = { name = "Ship Schedules", level = 45, min = 40, zone = 1446, rep = 150, start = { name = "Ship Schedule" }, finish = { name = "Security Chief Bilgewhizzle", map = 1446, x = 67, y = 23.9 }, items = { { 9250, 1 } } },
   [2902] = { name = "Woodpaw Investigation", level = 43, min = 39, zone = 1444, rep = 0, side = "Horde", start = { name = "Hadoken Swiftstrider", map = 1444, x = 74.9, y = 42.5 }, finish = { name = "Woodpaw Battle Map", map = 1444, x = 71.7, y = 55.9 }, after = { 2863 } },
@@ -127,4 +127,10 @@ Emissary.Factions.AddQuests(369, {
   [7732] = { name = "Zukk'ash Report", level = 48, min = 39, zone = 1444, rep = 0, side = "Horde", start = { name = "Hadoken Swiftstrider", map = 1444, x = 74.9, y = 42.5 }, finish = { name = "Zilzibin Drumlore", map = 1454, x = 56.4, y = 46.5 }, after = { 7730, 7731 }, items = { { 19020, 1 } } },
   [8365] = { name = "Pirate Hats Ahoy!", level = 45, min = 40, zone = 1446, rep = 100, start = { name = "Haughty Modiste", map = 1446, x = 66.6, y = 22.3 }, finish = { name = "Haughty Modiste", map = 1446, x = 66.6, y = 22.3 }, items = { { 20519, 20 } } },
   [8366] = { name = "Southsea Shakedown", level = 45, min = 40, zone = 1446, rep = 100, start = { name = "Security Chief Bilgewhizzle", map = 1446, x = 67, y = 23.9 }, finish = { name = "Security Chief Bilgewhizzle", map = 1446, x = 67, y = 23.9 } },
+  [96403] = { name = "Important Heirlooms", level = 15, min = 10, zone = 1455, rep = 100, side = "Alliance", start = { name = "Thom Filch", map = 1455, x = 32.5, y = 44.7 }, finish = { name = "Thom Filch", map = 1455, x = 32.2, y = 44.8 } },
+  [97530] = { name = "Dunemaul Dues", level = 47, min = 40, zone = 1446, rep = 100, start = { name = "Security Chief Bilgewhizzle", map = 1446, x = 67, y = 23.9 }, finish = { name = "Security Chief Bilgewhizzle", map = 1446, x = 67, y = 23.9 }, after = { 2876 } },
+  [97534] = { name = "Gritty Business", level = 45, min = 40, zone = 1446, rep = 100, side = "Horde", start = { name = "Quinn", map = 1446, x = 51.2, y = 27.9 }, finish = { name = "Quinn", map = 1446, x = 51.2, y = 27.9 } },
+  [97536] = { name = "Gnomish Garbage", level = 45, min = 40, zone = 1446, rep = 100, side = "Alliance", start = { name = "Jhordy Lapforge", map = 1446, x = 52.3, y = 26.9 }, finish = { name = "Jhordy Lapforge", map = 1446, x = 52.3, y = 26.9 } },
+  [98205] = { name = "Whelps are the Worst!", level = 44, min = 39, zone = 1445, rep = 100, start = { name = "Drazzit Dripvalve", map = 1445, x = 41, y = 75.7 }, finish = { name = "Drazzit Dripvalve", map = 1445, x = 41, y = 75.7 }, after = { 98215 } },
+  [98215] = { name = "Dragon Scales, Post Burnt Tails", level = 44, min = 39, zone = 1445, rep = 100, start = { name = "Drazzit Dripvalve", map = 1445, x = 41, y = 75.7 }, finish = { name = "Drazzit Dripvalve", map = 1445, x = 41, y = 75.8 } },
 })

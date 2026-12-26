@@ -5,7 +5,7 @@ World of Warcraft: Forever add-on that plans a reputation, Darnassus first. The 
 - **Forever only.** Interface 16001, client 1.60.1. No other client, no library, no image of ours: the window wears the art of the game, never its red buttons.
 - **The engine knows no faction.** Everything about one is in its file in `Emissary/Data/Factions` (`docs/DATA.md`). A new faction is a new file, its quest list written by `tools/foreverdb.lua`, its rewards by `tools/rewards.lua`, up to three lines in the TOC, a `FACTION_<KEY>` in the locales, and a theme if it needs one. What the capitals share is in `Data/Capitals.lua`.
 - **No invented number.** Each one has its source in `docs/DATA.md`. Prices of cloth are typed by the player.
-- **Do not get around a site that refuses automated readers** (Wowhead does). Check the licence before shipping someone's data. Quest lists come from ForeverDB.net: GPL-3.0, credit in `Emissary/NOTICE.txt`, never removed.
+- **Do not get around a site that refuses automated readers** (Wowhead does). Check the licence before shipping someone's data. Quest lists come from ForeverDB.net, points from Forever Quest Log (`tools/questlog.py`): GPL-3.0, credits in `Emissary/NOTICE.txt`, never removed.
 - One global, `Emissary`. Files in `Domain/` never touch the game: the character comes in `c` (`Core/Character.lua`).
 - Every read of the game that may fail or be secret goes through `Core/Safe.lua`.
 - Texts go through the locales, `enUS` and `frFR` together. Code, commits and docs in English.

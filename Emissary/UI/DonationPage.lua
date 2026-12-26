@@ -117,7 +117,7 @@ local function share(gifts)
 end
 
 function DonationPage.Refresh(faction, c)
-  local target = EmissaryCharDB.target
+  local target = E.Standing.Goal(faction, EmissaryCharDB.target)
   local points = c.standing(faction.id)
   local plan = E.Donations.Plan(faction, c, points, target)
   local gifts = {}

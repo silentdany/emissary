@@ -31,7 +31,7 @@ describe("The data of", function()
       for _, points in ipairs(E.Standing.TIERS) do paid[points] = true end
       -- The clans of centaurs, from players' guides: no tier.
       if faction.key == "GELKIS" or faction.key == "MAGRAM" then
-        for _, points in ipairs({ 125, 250, 500, 750, 1000, 3000, 6000 }) do paid[points] = true end
+        paid[6000] = true
       end
       for id, quest in pairs(faction.quests) do
         local where = faction.key .. " " .. id
@@ -181,14 +181,14 @@ describe("The capitals of a side", function()
   local list = {}
   for _, id in ipairs({ 69, 72, 47, 54, 76, 81, 68, 530 }) do list[id] = E.Factions.Get(id) end
 
+  -- When two are not paid the same, the smaller number holds the part of the other already.
   it("agree on every quest that pays several of them", function()
     for id, faction in pairs(list) do
       for number, quest in pairs(faction.quests) do
         for other, their in pairs(list) do
           local twin = id < other and faction.side == their.side and quest.rep > 0 and their.quests[number]
           if twin and twin.rep > 0 then
-            assert.are.equal(quest.rep, twin.rep, number)
-            assert.is_true(quest.noSpill and twin.noSpill, number)
+            assert.is_true((quest.noSpill or quest.rep > twin.rep) and (twin.noSpill or twin.rep > quest.rep), number)
           end
         end
       end
@@ -205,6 +205,51 @@ describe("The capitals of a side", function()
     local crossed = 0
     for _, quest in pairs(list[76].quests) do crossed = crossed + E.Spillover.Gain(list[76], quest, 69, 0, c, { rate = 0.25, cap = 42000 }) end
     assert.are.equal(0, crossed)            -- nothing from one side to the other
+  end)
+end)
+
+-- Seen by Dany: Argos Nightwhisper on the map of Stormwind, with nothing to offer.
+describe("A quest that only leads to another", function()
+  local function status(id, o)
+    local c = People.Character(o)
+    local faction = E.Factions.Get(69)
+    return E.Quests.Status(faction, faction.quests[id], c)
+  end
+
+  it("goes away once we have that one", function()
+    assert.are.equal("OPEN", status(3765, { race = 4 }))
+    assert.are.equal("NEVER", status(3765, { race = 4, log = { 1275 } }))
+    assert.are.equal("NEVER", status(3765, { race = 4, done = { 1275 } }))
+  end)
+
+  it("is never needed by what follows", function()
+    for _, faction in ipairs(E.Factions.list) do
+      for id, quest in pairs(faction.quests) do
+        for _, before in ipairs(quest.after or {}) do
+          for _, closing in ipairs(faction.quests[before] and faction.quests[before].excludes or {}) do
+            assert.are_not.equal(closing, id, faction.key .. " " .. id)
+          end
+        end
+      end
+    end
+  end)
+end)
+
+describe("What is new in Forever", function()
+  it("is in the lists: Commander Truesong, in Azshara", function()
+    local c = People.Character({ race = 4, level = 52, map = 1447 })
+    local names = {}
+    for _, entry in ipairs(E.Quests.List(E.Factions.Get(69), c, "HERE")) do
+      if entry.place.name == "Commander Truesong" then names[#names + 1] = entry.quest.name end
+    end
+    table.sort(names)
+    assert.are.same({ "Preserving Eldarath", "Reclaiming Ravencrest", "Slay the Spitelash" }, names)
+  end)
+
+  it("leaves no faction without a quest or a hunt", function()
+    for _, faction in ipairs(E.Factions.list) do
+      assert.is_truthy(faction.hunt or faction.rounds or E.Quests.Known(faction), faction.key)
+    end
   end)
 end)
 

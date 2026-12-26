@@ -1,7 +1,7 @@
 -- Data: ForeverDB.net (https://foreverdb.net), build 1.60.1.71619. Reuse requires this credit: see NOTICE.txt (GPL-3.0 section 7(b)).
 -- Derived from their Data/QuestForever.lua, QuestClassic.lua (CMaNGOS classic-db, GPL-3.0), QuestQuestie.lua
 -- (QuestieDB, GPL-3.0) and QuestGuide.lua. Written by tools/foreverdb.lua: do not edit by hand.
--- Points: the tier of Classic, at the rate of table QuestFactionReward of the client. Expected, not yet seen.
+-- Points: Forever Quest Log (https://foreverquestlog.com, GPL-3.0), else the tier of Classic. Expected, not yet seen.
 -- luacheck: max line length 999
 Emissary.Factions.AddQuests(909, {
   [19338] = "Free Ticket Voucher",

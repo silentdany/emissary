@@ -67,6 +67,8 @@ end
 local function name(id, faction)
   local gifts = faction.donations
   if id == "HUNT" and not (gifts and faction.hunt.cap < E.Standing.EXALTED) then return "HUNT_ONLY" end
+  if id == "ROUNDS" and #faction.rounds == 1 then return "ROUND" end
+  if id == "CHEAP" and not gifts then return "CHEAP_QUESTS" end
   if gifts and #gifts.once == 0 and (id == "CHEAP" or id == "FAST") then return id .. "_GOODS" end
   return id
 end
@@ -145,7 +147,7 @@ function PlanPage.Refresh(faction, c)
   local id = EmissaryCharDB.strategy
   if not PlanPage.choices[id] then id = PlanPage.choices.CHEAP and "CHEAP" or E.Strategy.For(faction)[1] end
   PlanPage.faction = faction
-  local plan = E.Strategy.Build(id, faction, c, EmissaryCharDB.target, EmissaryDB.config.spillover)
+  local plan = E.Strategy.Build(id, faction, c, E.Standing.Goal(faction, EmissaryCharDB.target), EmissaryDB.config.spillover)
   for i, step in ipairs(plan.steps) do step.number = i end
   for key, button in pairs(PlanPage.choices) do button.Select(key == id) end
   PlanPage.list.Set(plan.steps, PlanPage.shown == id)

@@ -65,7 +65,7 @@ function MiniPanel.Refresh()
   -- We walk: the nearest quest changes without any event.
   MiniPanel.ticker = MiniPanel.ticker or C_Timer.NewTicker(MiniPanel.EVERY, MiniPanel.Refresh)
   local frame, c = MiniPanel.frame, E.Character.Read()
-  local points, target = c.standing(faction.id), EmissaryCharDB.target
+  local points, target = c.standing(faction.id), E.Standing.Goal(faction, EmissaryCharDB.target)
   local missing = E.Standing.Missing(points, target)
   local goal = E.Names.Level((E.Standing.Of(target)))
   frame.title:SetText(E.Names.Faction(faction))

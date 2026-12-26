@@ -34,7 +34,7 @@ local function fillCard(card, faction)
   card.faction = faction
   if not faction then return end
   local theme, points = E.Look(faction), FactionPage.c.standing(faction.id)
-  local missing = E.Standing.Missing(points, EmissaryCharDB.target)
+  local missing = E.Standing.Missing(points, E.Standing.Goal(faction, EmissaryCharDB.target))
   local chosen = faction.id == FactionPage.faction.id
   card.icon:SetTexture(theme.icon)
   card.name:SetText(E.Names.Faction(faction))

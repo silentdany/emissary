@@ -33,6 +33,14 @@ describe("Standing", function()
   end)
 end)
 
+describe("The goal", function()
+  it("is no higher than where the game stops the reputation", function()
+    assert.are.equal(42000, E.Standing.Goal({}, 42000))
+    assert.are.equal(9000, E.Standing.Goal({ cap = 12500 }, 42000))
+    assert.are.equal(3000, E.Standing.Goal({ cap = 12500 }, 3000))
+  end)
+end)
+
 describe("The reward behind the points", function()
   it("is found with or without the talent", function()
     for _, points in ipairs(E.Standing.TIERS) do
@@ -75,6 +83,13 @@ describe("A quest", function()
     assert.are.equal("NEVER", status(8, { done = { 7 } }))
     assert.are.equal("NEVER", status(8, { log = { 7 } }))
     assert.are.equal("OPEN", status(8))
+  end)
+
+  -- "That road" only sends us to the one who gives "This road".
+  it("closes when the one it leads to is ours, but stays while it is in the log itself", function()
+    assert.are.equal("OPEN", status(8))
+    assert.are.equal("NEVER", status(8, { done = { 7 } }))
+    assert.are.equal("ACTIVE", status(8, { log = { 7, 8 } }))
   end)
 
   it("stays open after a donation that repeats", function()

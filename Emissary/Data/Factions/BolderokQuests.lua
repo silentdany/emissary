@@ -1,0 +1,37 @@
+-- Data: ForeverDB.net (https://foreverdb.net), build 1.60.1.71619. Reuse requires this credit: see NOTICE.txt (GPL-3.0 section 7(b)).
+-- Derived from their Data/QuestForever.lua, QuestClassic.lua (CMaNGOS classic-db, GPL-3.0), QuestQuestie.lua
+-- (QuestieDB, GPL-3.0) and QuestGuide.lua. Written by tools/foreverdb.lua: do not edit by hand.
+-- Points: Forever Quest Log (https://foreverquestlog.com, GPL-3.0), else the tier of Classic. Expected, not yet seen.
+-- luacheck: max line length 999
+Emissary.Factions.AddQuests(2782, {
+}, {
+  [94556] = { name = "Jom-jom's Escape", level = 42, min = 36, zone = 2548, rep = 500, side = "Horde", start = { name = "Jom-jom", map = 2548, x = 73.4, y = 24.7 }, finish = { name = "Clugfist", map = 2548, x = 64.5, y = 14.8 } },
+  [94668] = { name = "Bloodmaster's Ring", level = 41, min = 36, zone = 2548, rep = 10, side = "Horde", start = { name = "Clugfist", map = 2548, x = 64.5, y = 14.8 }, finish = { name = "Jezap Jinglesprocket", map = 2548, x = 65.6, y = 21.3 } },
+  [94669] = { name = "Pay to Play", level = 41, min = 36, zone = 2548, rep = 10, side = "Horde", start = { name = "Jezap Jinglesprocket", map = 2548, x = 65.6, y = 21.3 }, finish = { name = "Jezap Jinglesprocket", map = 2548, x = 65.6, y = 21.3 }, after = { 94668 } },
+  [94670] = { name = "Bloodmaster's Ring", level = 41, min = 36, zone = 2548, rep = 150, side = "Horde", start = { name = "Jezap Jinglesprocket", map = 2548, x = 65.6, y = 21.3 }, finish = { name = "Jezap Jinglesprocket", map = 2548, x = 65.6, y = 21.3 }, after = { 94669 } },
+  [94680] = { name = "Twilight Missives", level = 41, min = 36, zone = 2548, rep = 0, side = "Horde", start = { name = "Tran'gul", map = 2548, x = 59.5, y = 44 }, finish = { name = "Tran'gul", map = 2548, x = 59.5, y = 44 } },
+  [94727] = { name = "Digging for Answers", level = 40, min = 36, zone = 2548, rep = 100, side = "Horde", start = { name = "Tran'gul", map = 2548, x = 59.5, y = 44 }, finish = { name = "Clubtoe", map = 2548, x = 49.9, y = 46.9 }, after = { 94680 } },
+  [94733] = { name = "Our Ogre Friend", level = 41, min = 36, zone = 2548, rep = 10, side = "Horde", start = { name = "Jezap Jinglesprocket", map = 2548, x = 65.6, y = 21.3 }, finish = { name = "Gobam", map = 2548, x = 66.9, y = 17.2 }, after = { 94964 } },
+  [94734] = { name = "A Boar's Delight", level = 41, min = 36, zone = 2548, rep = 100, side = "Horde", start = { name = "Gobam", map = 2548, x = 66.9, y = 17.2 }, finish = { name = "Gobam", map = 2548, x = 66.9, y = 17.3 }, after = { 94733 } },
+  [94737] = { name = "A Treat for a Friend", level = 41, min = 36, zone = 2548, rep = 10, side = "Horde", start = { name = "Gobam", map = 2548, x = 66.9, y = 17.3 }, finish = { name = "Jezap Jinglesprocket", map = 2548, x = 65.6, y = 21.4 }, after = { 94734 } },
+  [94739] = { name = "Bloodmaster's Ring", level = 42, min = 36, zone = 2548, rep = 150, side = "Horde", start = { name = "Jezap Jinglesprocket", map = 2548, x = 65.6, y = 21.3 }, finish = { name = "Jezap Jinglesprocket", map = 2548, x = 65.6, y = 21.3 }, after = { 94670 } },
+  [94962] = { name = "Bloodmaster's Ring", level = 42, min = 36, zone = 2548, rep = 150, side = "Horde", start = { name = "Jezap Jinglesprocket", map = 2548, x = 65.6, y = 21.3 }, finish = { name = "Jezap Jinglesprocket", map = 2548, x = 65.6, y = 21.3 }, after = { 94739 } },
+  [94964] = { name = "Bloodmaster's Ring", level = 43, min = 36, zone = 2548, rep = 150, side = "Horde", start = { name = "Jezap Jinglesprocket", map = 2548, x = 65.6, y = 21.3 }, finish = { name = "Jezap Jinglesprocket", map = 2548, x = 65.6, y = 21.3 }, after = { 94962 } },
+  [94965] = { name = "Bloodmaster's Ring", level = 44, min = 36, zone = 2548, rep = 150, side = "Horde", start = { name = "Jezap Jinglesprocket", map = 2548, x = 65.6, y = 21.4 }, finish = { name = "Jezap Jinglesprocket", map = 2548, x = 65.6, y = 21.3 }, after = { 94737 } },
+  [95063] = { name = "Bloodmaster's Ring", level = 45, min = 36, zone = 2548, rep = 1500, side = "Horde", start = { name = "Jezap Jinglesprocket", map = 2548, x = 65.6, y = 21.3 }, finish = { name = "Clugfist", map = 2548, x = 64.5, y = 14.8 }, after = { 94965 } },
+  [95183] = { name = "Step One: Rock", level = 41, min = 38, zone = 2548, rep = 100, side = "Horde", start = { name = "Hamur", map = 2548, x = 67.2, y = 21.7 }, finish = { name = "Hamur", map = 2548, x = 67.2, y = 21.7 } },
+  [95417] = { name = "The Purple Ones", level = 40, min = 36, zone = 2548, rep = 0, side = "Horde", start = { name = "Clubtoe", map = 2548, x = 49.9, y = 46.9 }, finish = { name = "Twilight Brute", map = 2548, x = 49.2, y = 46.9 }, after = { 95424, 95425 } },
+  [95418] = { name = "Spread the Word", level = 40, min = 36, zone = 2548, rep = 0, side = "Horde", start = { name = "Clubtoe", map = 2548, x = 49.9, y = 47.1 }, finish = { name = "Tran'gul", map = 2548, x = 59.5, y = 44 }, after = { 95427 } },
+  [95420] = { name = "Land of Giants", level = 40, min = 36, zone = 2548, rep = 10, side = "Horde", start = { name = "Tran'gul", map = 2548, x = 59.5, y = 44 }, finish = { name = "Clugfist", map = 2548, x = 64.5, y = 14.8 }, after = { 95418 } },
+  [95424] = { name = "Might Makes Right", level = 41, min = 36, zone = 2548, rep = 100, side = "Horde", start = { name = "Clugfist", map = 2548, x = 64.5, y = 14.8 }, finish = { name = "Clugfist", map = 2548, x = 64.5, y = 14.8 }, after = { 95431, 95433 } },
+  [95425] = { name = "Unworthy Champion", level = 42, min = 36, zone = 2548, rep = 100, side = "Horde", start = { name = "Clugfist", map = 2548, x = 64.5, y = 14.8 }, finish = { name = "Clugfist", map = 2548, x = 64.5, y = 14.8 } },
+  [95427] = { name = "Twilight No More!", level = 41, min = 36, zone = 2548, rep = 100, side = "Horde", start = { name = "Clubtoe", map = 2548, x = 49.9, y = 47 }, finish = { name = "Clubtoe", map = 2548, x = 49.9, y = 47.1 }, after = { 95601, 95602 } },
+  [95431] = { name = "Rumblings of Discontent", level = 41, min = 38, zone = 2548, rep = 10, side = "Horde", start = { name = "Da'grosh", map = 2548, x = 33.4, y = 38 }, finish = { name = "Crag'rog", map = 2548, x = 27.4, y = 37 } },
+  [95432] = { name = "Rise Up!", level = 43, min = 36, zone = 2548, rep = 100, side = "Horde", start = { name = "Crag'rog", map = 2548, x = 27.4, y = 37 }, finish = { name = "Crag'rog", map = 2548, x = 27.4, y = 36.9 }, after = { 95431 } },
+  [95433] = { name = "Death to the Executioner", level = 46, min = 36, zone = 2548, rep = 150, side = "Horde", start = { name = "Crag'rog", map = 2548, x = 27.4, y = 36.9 }, finish = { name = "Clugfist", map = 2548, x = 64.5, y = 14.8 }, after = { 95432 } },
+  [95601] = { name = "The Purple Ones", level = 40, min = 36, zone = 2548, rep = 100, side = "Horde", start = { name = "Twilight Brute", map = 2548, x = 49.2, y = 46.9 }, finish = { name = "Clubtoe", map = 2548, x = 49.9, y = 47 }, after = { 95417 } },
+  [95602] = { name = "Sickening Lights", level = 40, min = 36, zone = 2548, rep = 100, side = "Horde", start = { name = "Clubtoe", map = 2548, x = 49.9, y = 46.9 }, finish = { name = "Clubtoe", map = 2548, x = 49.9, y = 47 } },
+  [96026] = { name = "Step Two: More Rock", level = 41, min = 38, zone = 2548, rep = 100, side = "Horde", start = { name = "Hamur", map = 2548, x = 67.2, y = 21.7 }, finish = { name = "Hamur", map = 2548, x = 67.2, y = 21.7 }, after = { 95183, 96027, 96028 } },
+  [96027] = { name = "Might Over Magic", level = 41, min = 38, rep = 0 },
+  [96028] = { name = "Magic Over Might", level = 40, min = 38, rep = 0 },
+})

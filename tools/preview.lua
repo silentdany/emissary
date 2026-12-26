@@ -39,6 +39,9 @@ local ICONS = {
   [18956] = "Interface\\ICONS\\INV_Enchant_DustSoul", [18958] = "Interface\\ICONS\\INV_Stone_02",
   [20558] = "Interface\\ICONS\\INV_Misc_Rune_07", [20559] = "Interface\\ICONS\\INV_Jewelry_Amulet_07",
   [20560] = "Interface\\ICONS\\INV_Jewelry_Necklace_21",
+  [258771] = "Interface\\ICONS\\INV_Misc_Ear_NightElf_01", [263439] = "Interface\\ICONS\\INV_Jewelcrafting_DragonsEye02",
+  [264360] = "Interface\\ICONS\\INV_Misc_Food_14", [264361] = "Interface\\ICONS\\INV_Misc_Food_14",
+  [274895] = "Interface\\ICONS\\INV_Misc_Rune_14", [274964] = "Interface\\ICONS\\INV_Elemental_Primal_Mana",
   [13086] = "Interface\\Icons\\Ability_Mount_WhiteTiger", [8629] = "Interface\\Icons\\Ability_Mount_BlackPanther",
 }
 local MAPS = {
@@ -50,7 +53,7 @@ local MAPS = {
     [1426] = "Dun Morogh", [1427] = "Gorge des Vents brûlants",
     [1428] = "Steppes ardentes", [1429] = "Forêt d'Elwynn", [1431] = "Bois de la Pénombre", [1432] = "Loch Modan", [1433] = "Les Carmines",
     [1434] = "Vallée de Strangleronce", [1435] = "Marais des Chagrins", [1436] = "Marche de l'Ouest", [1437] = "Les Paluns", [1438] = "Teldrassil",
-    [2482] = "Mont Hyjal", [2521] = "Île de Zéphras", [2652] = "Shen’dralas",
+    [2482] = "Mont Hyjal", [2521] = "Île de Zéphras", [2548] = "Rives Claires", [2652] = "Shen’dralas",
     [1439] = "Sombrivage", [1440] = "Orneval", [1441] = "Mille pointes", [1442] = "Les Serres-Rocheuses", [1443] = "Désolace",
     [1444] = "Féralas", [1445] = "Marécage d'Âprefange", [1446] = "Tanaris", [1447] = "Azshara", [1448] = "Gangrebois",
     [1430] = "Défilé de Deuillevent", [1449] = "Cratère d'Un'Goro", [1450] = "Reflet-de-Lune", [1451] = "Silithus",
@@ -62,7 +65,7 @@ local MAPS = {
     [1423] = "Eastern Plaguelands", [1424] = "Hillsbrad Foothills", [1425] = "The Hinterlands", [1426] = "Dun Morogh", [1427] = "Searing Gorge",
     [1428] = "Burning Steppes", [1429] = "Elwynn Forest", [1431] = "Duskwood", [1432] = "Loch Modan", [1433] = "Redridge Mountains",
     [1434] = "Stranglethorn Vale", [1435] = "Swamp of Sorrows", [1436] = "Westfall", [1437] = "Wetlands", [1438] = "Teldrassil",
-    [2482] = "Mount Hyjal", [2521] = "Zephras Isle", [2652] = "Shen'dralas",
+    [2482] = "Mount Hyjal", [2521] = "Zephras Isle", [2548] = "Riverglades", [2652] = "Shen'dralas",
     [1439] = "Darkshore", [1440] = "Ashenvale", [1441] = "Thousand Needles", [1442] = "Stonetalon Mountains", [1443] = "Desolace",
     [1444] = "Feralas", [1445] = "Dustwallow Marsh", [1446] = "Tanaris", [1447] = "Azshara", [1448] = "Felwood",
     [1430] = "Deadwind Pass", [1449] = "Un'Goro Crater", [1450] = "Moonglade", [1451] = "Silithus",
@@ -81,6 +84,8 @@ local ITEMS = { frFR = { [2592] = "Etoffe de laine", [4306] = "Etoffe de soie", 
   [16885] = "Coffret lourd", [9259] = "Collier tribal troll", [18956] = "Résidus de miniaturisation",
   [18958] = "Noyau d'élémentaire d'eau", [20558] = "Marque d'honneur du goulet des Chanteguerres",
   [20559] = "Marque d'honneur du bassin d'Arathi", [20560] = "Marque d'honneur de la vallée d'Alterac",
+  [258771] = "Oreille de sectateur al'aketh", [263439] = "Perles tribales mort-bois", [264360] = "Viande de dimeurtrodon",
+  [264361] = "Viande de pterreurdactyle", [274895] = "Marque d'honneur des îles des Sombrelances", [274964] = "Granule de magie instable",
 } }
 
 -- What the client says of the rewards, when we have its tables.
@@ -366,6 +371,12 @@ for _, locale in ipairs(arg[3] and { arg[3] } or { "frFR", "enUS" }) do
         show(stub, E.Window.frame, locale .. " " .. E.Factions.Get(id).key .. " " .. page)
       end
     end
+  end
+  -- What a night elf of level 52 finds around: Commander Truesong is new in Forever.
+  for _, map in ipairs({ 1447, 1444 }) do
+    stub, E = open(locale, { real = true, race = 4, class = "DRUID", level = 52, map = map, x = 0.2, y = 0.7, factions = names, standings = { [69] = 9500 } })
+    stub:Click(E.QuestPage.filters.HERE)
+    show(stub, E.Window.frame, ("%s here %d"):format(locale, map))
   end
   for _, message in ipairs(stub.errors) do io.stderr:write(message, "\n") end
 end
