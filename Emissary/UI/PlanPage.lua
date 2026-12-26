@@ -172,7 +172,9 @@ function PlanPage.Refresh(faction, c)
   local note = level and c.level < level and L.PLAN_FOR:format(level) or nil
   if id == "HUNT" then
     local low = E.Hunt.Low(E.Hunt.Camp(faction, c), c) and L.HUNT_LOW or note
-    note = L["HUNT_NOTE_" .. faction.hunt.prey] .. (low and "\n" .. low or "")
+    local gift = plan.gifts and plan.gifts.again
+    local loss = gift and E.Names.Loss(gift.quest)
+    note = L["HUNT_NOTE_" .. faction.hunt.prey] .. (loss and "\n" .. loss or "") .. (low and "\n" .. low or "")
   end
   Put(PlanPage.note, note, 10)
 end

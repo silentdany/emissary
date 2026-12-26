@@ -79,7 +79,7 @@ local function compare(d, best)
   local top, seen = 0, false
   for _, value in pairs(d.expected) do top = math.max(top, value) end
   for id, value in pairs(d.expected) do
-    if (value == top) == best then
+    if value > 0 and (value == top) == best then
       seen = true
       if math.abs((d.moved[id] or 0) - value) >= 1 then return false end
     end
@@ -166,6 +166,11 @@ local QUESTIONS = {
   { "E05", "Part of the other capitals as expected", rate(function(d)
     if not alone(d) then return nil end
     return compare(d, false) end, shownPoints) },
+  { "E05", "What a gift takes from another faction, as expected", rate(function(d)
+    if not alone(d) then return nil end
+    for id, value in pairs(d.expected) do
+      if value < 0 then return math.abs((d.moved[id] or 0) - value) < 1 end
+    end end, shownPoints) },
   { "E05", "Quest marked done at once", rate(function(d)
     return d.flagged end, quest) },
   { "E05", "Points kept by Emissary", rate(function(d)

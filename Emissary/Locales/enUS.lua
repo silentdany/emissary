@@ -249,6 +249,7 @@ Emissary.Locales.enUS = {
   GIFT_ONCE = "Once",
   GIFT_TIMES = "%s times %d",
   GIFT_WITH = "%d with each: %s",
+  GIFT_LOSS = "Each hand-in also costs you %s points (expected): %s.",
   GIFT_POINTS = ", +%s",
   COLUMN_NEED = "To give",
   COLUMN_OWN = "You have",

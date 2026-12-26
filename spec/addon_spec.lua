@@ -322,6 +322,48 @@ describe("The other factions", function()
   end)
 end)
 
+describe("The totems of the centaurs", function()
+  local function plan(id, options)
+    options.level, options.real = options.level or 60, true
+    start(options)
+    _G.EmissaryCharDB.faction = id
+    E.Window.Open("PLAN")
+    return E.Strategy.Build("HUNT", E.Factions.Get(id), E.Character.Read(), 42000)
+  end
+
+  it("follow the quests and the hunt, up to Exalted", function()
+    for id, gift in pairs({ [92] = 92812, [93] = 92811 }) do
+      local steps = plan(id, { standings = { [id] = 2000 }, bags = { [254432] = 20 } }).steps
+      assert.are.equal("ZONE HUNT GIFT", steps[1].kind .. " " .. steps[2].kind .. " " .. steps[3].kind)
+      assert.are.equal(3100, steps[1].points) -- Buying Friendship, and the quest of our side
+      assert.are.equal(195, steps[2].kills)
+      assert.are.same({ gift, 44, 220, 200 }, { steps[3].gift.quest.id, steps[3].gift.times, steps[3].gift.need, steps[3].gift.missing })
+      assert.are.equal(3, #steps)
+      assert.is_truthy(E.PlanPage.note:GetText():find("costs you 3,750 points", 1, true))
+      assert.is_truthy(E.PlanPage.result:GetText():find("Exalted"))
+    end
+  end)
+
+  it("are taken from Friendly on, once the friendship is bought", function()
+    local function status(options)
+      plan(92, options)
+      return E.Quests.Status(E.Factions.Get(92), E.Factions.Get(92).quests[92812], E.Character.Read())
+    end
+    assert.are.equal("LOCKED", status({ standings = { [92] = 5000 } }))
+    assert.are.equal("LOCKED", status({ standings = { [92] = 2900 }, done = { [93227] = true } }))
+    assert.are.equal("OPEN", status({ standings = { [92] = 3000 }, done = { [93227] = true } }))
+  end)
+
+  it("have their page, with a price to type and what they cost the other clan", function()
+    plan(92, { standings = { [92] = 9000 }, done = { [93227] = true, [1382] = true } })
+    E.Window.Open("GIFTS")
+    local row = E.DonationPage.rows[1]
+    assert.are.equal("220", row.NEED:GetText())
+    assert.is_true(row.price:IsShown())
+    assert.is_truthy(E.DonationPage.other:GetText():find("Magram", 1, true))
+  end)
+end)
+
 describe("The hunt of Timbermaw Hold", function()
   local function plan(options)
     options.level, options.real = options.level or 60, true

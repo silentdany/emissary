@@ -6,7 +6,7 @@
 ## Category: Quests
 ## Category-frFR: Quêtes
 ## Author: silentdany
-## Version: 0.5.1
+## Version: 0.5.2
 ## X-License: GPL-3.0
 ## X-Credits: Data from ForeverDB.net (https://foreverdb.net)
 ## SavedVariables: EmissaryDB

@@ -8,7 +8,7 @@ local E = Emissary
 local MAX_ROWS = 300 -- by test, over all sessions
 local MAX_ERRORS = 50
 
-P.VERSION = "0.5.1"
+P.VERSION = "0.5.2"
 P.frame = CreateFrame("Frame")
 
 local rowsOf = {} -- test -> rows in the file

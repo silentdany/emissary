@@ -249,6 +249,7 @@ Emissary.Locales.frFR = {
   GIFT_ONCE = "Une seule fois",
   GIFT_TIMES = "%s fois %d",
   GIFT_WITH = "%d avec chaque : %s",
+  GIFT_LOSS = "Chaque remise vous fait aussi perdre %s points (attendu) : %s.",
   GIFT_POINTS = ", +%s",
   COLUMN_NEED = "À donner",
   COLUMN_OWN = "Vous avez",

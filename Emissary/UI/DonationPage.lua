@@ -154,8 +154,8 @@ function DonationPage.Refresh(faction, c)
   local words = bonus and L.GIFTS_BONUS:format(E.Names.Item(bonus[1], faction), bonus[2])
     or not either and other and (other.also and L.GIFTS_OTHER_WITH or L.GIFTS_OTHER)
       :format(E.Names.Number(other.need), E.Names.Item(other.item, faction))
-  DonationPage.other:SetText(words or "")
   local quest = faction.donations and faction.quests[faction.donations.again[1]]
+  DonationPage.other:SetText(words or quest and E.Names.Loss(quest) or "")
   DonationPage.place = quest and quest.start
   DonationPage.go:SetShown(DonationPage.place ~= nil)
 end

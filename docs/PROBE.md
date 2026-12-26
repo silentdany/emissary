@@ -33,11 +33,11 @@ The report holds no name of a player. The other files name characters and realms
 | E02 | Is the file read back? |
 | E03 | Are the character, the place, the Legacy tree and the professions read? |
 | E04 | Which reputations does the game give before we meet the faction? |
-| E05 | Points of a quest, part of the other capitals, delay: as we expect? Is the quest marked done at once? `IsRepeatableQuest` says no for all the gifts, so that mark is what could tell a quest to repeat. |
+| E05 | Points of a quest, part of the other capitals, delay: as we expect? Is the quest marked done at once? `IsRepeatableQuest` says no for all the gifts, so that mark is what could tell a quest to repeat. The totems of the centaurs too: 750 points a hand-in, 3,000 for "Buying Friendship", 3,750 lost with the other clan? |
 | E06 | Who gives a quest: readable, and where our lists say? |
 | E07 | Is a quest offered one we call open? Which quests do our lists not hold? |
 | E08 | Do our lists forbid a quest the character has done? The quests made for a range of levels, or that exclude one another, are read as they were then. |
-| E09 | Does the game know the thirty-five repeated quests? For the thirteen gifts of the capitals: yes. The table QuestV2 of the client holds every other quest of ours, but none of those. |
+| E09 | Does the game know the thirty-seven repeated quests? For the thirteen gifts of the capitals: yes. The table QuestV2 of the client holds every other quest of ours, but none of those. |
 | E10 | Price of the riding lessons (100g by analogy for seven of the eight peoples) |
 | E11 | Price of the animals |
 | E12 | Is every page drawn, in how long, and does every text fit? |

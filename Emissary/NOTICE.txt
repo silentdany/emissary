@@ -36,5 +36,9 @@ Gelkis, Magram, Hydraxian, Wildhammer and Bloodsail.lua), the repeated quests
 standings of the rewards of Alterac Valley and of the mantles of the Argent
 Dawn, what Lokhtos Darkbargainer sells, and the rewards given by a quest.
 
+What the centaurs and Barkskin Burrow ask for their goods, and what the totems
+of the centaurs pay, is in no file of the game. These numbers come from players'
+guides (wowforever.be, rankedboost.com): the facts alone, no text of theirs.
+
 World of Warcraft is a trademark of Blizzard Entertainment, Inc. Emissary is not
 affiliated with or endorsed by Blizzard Entertainment.

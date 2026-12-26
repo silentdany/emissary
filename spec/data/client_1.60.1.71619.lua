@@ -214,6 +214,7 @@ return {
     ["Interface\\Icons\\Spell_Nature_NatureGuardian"] = "image",
     ["Interface\\Icons\\Spell_Nature_Regeneration"] = "image",
     ["Interface\\Icons\\Spell_Nature_Swiftness"] = "image",
+    ["Interface\\Icons\\Trade_Archaeology_Vrykul_RuneStick"] = "image",
     ["Interface\\Minimap\\MiniMap-TrackingBorder"] = "image",
     ["Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight"] = "image",
     ["Interface\\PetBattles\\PetBattle-LockIcon"] = "image",

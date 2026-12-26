@@ -29,6 +29,8 @@ describe("The data of", function()
       assert.is_truthy(E.Locales.enUS["FACTION_" .. faction.key])
       local paid = { [0] = true, [20] = true }
       for _, points in ipairs(E.Standing.TIERS) do paid[points] = true end
+      -- The totems of the centaurs, from players' guides: no tier.
+      if faction.key == "GELKIS" or faction.key == "MAGRAM" then paid[750], paid[3000] = true, true end
       for id, quest in pairs(faction.quests) do
         local where = faction.key .. " " .. id
         assert.is_true(type(quest.name) == "string" and #quest.name > 0, where)
@@ -41,6 +43,7 @@ describe("The data of", function()
           assert.is_truthy(E.Reputations[quest.standing[1]], where .. ": standing")
           assert.is_true(quest.standing[2] >= 0 and quest.standing[2] < 43000, where .. ": standing")
         end
+        if quest.loses then assert.is_truthy(E.Factions.Get(quest.loses[1]), where .. ": what it takes") end
         for _, kill in ipairs(quest.kills or {}) do assert.is_truthy(E.Locales.enUS["CREATURE_" .. kill[1]], where .. ": creature") end
         if quest.skill then assert.is_truthy(E.Locales.enUS["SKILL_" .. quest.skill[1]], where .. ": profession") end
         assert.is_true(#E.Quests.Chain(faction, id) >= 1, where)

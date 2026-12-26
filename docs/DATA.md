@@ -43,6 +43,7 @@ A quest:
 | `donation`, `repeatable` | true or left out |
 | `kills` | `{ { creature, count } }` to kill, `CREATURE_<number>` in the locales |
 | `bonus` | `{ item, points }`: an item given each time, and what using it is worth |
+| `loses` | `{ faction, points }`: what each hand-in takes from another faction |
 | `noSpill` | true when the quest passes nothing on to the other cities of the group |
 
 `donations` may also say `bound = true`: its items are bound to the one who finds them. The window then asks no price, shows every line of `again` as a choice, and drops the plan "60: fastest". `aside = "KILLS"` or `"BATTLES"` says what is not counted. `icon` is the image of the tab. A gift may take several items: the first one names it, the others are counted along. When the first of `again` asks for a standing with the faction itself, and another one carries `below`, the plan goes from one to the other. Without `mount`, the window has no mount page, and without `donations`, no page for them. `level` of the mount may hold one kind only.
@@ -148,10 +149,14 @@ Quests come from ForeverDB.net, at the rate of the tiers below. The creatures, t
 | Shen'dralar | One libram, one Pristine Black Diamond, shards and one more thing, for 200 points (7483 to 7485) | ForeverDB.net for the items. Part of them are bound |
 | Darkmoon Faire | 10 Evil Bat Eyes for 100 points up to 5,500, then 6 Thorium Widgets for 100 (7903, 7942) | CMaNGOS for the limits. Left out: the decks, and what is taken only at the first levels |
 | Ravenholdt | 5 Heavy Junkboxes for 50 points (8249), rogues only | ForeverDB.net; 75 in Classic. Left out: the Syndicate Emblems (6701), taken until 2,999 |
-| Gelkis, Magram | 20 points for each centaur of the other clan, until Honored, and 100 lost with that clan | CMaNGOS. We start at 2,000 with both |
+| Gelkis, Magram | 20 points for each centaur of the other clan, until Honored, and 100 lost with that clan. 5 Carved Centaur Totems for 750 (92812, 92811), from Friendly to the end | CMaNGOS. We start at 2,000 with both. The totems: below |
 | Hydraxian Waterlords | 5 points for each Dust Stormer or Desert Rumbler of Silithus, until Honored | CMaNGOS. Their quests need the Molten Core: left out |
 | Wildhammer Clan | 10 points for each Witherbark or Vilebranch troll, to the end. 5 Troll Tribal Necklaces for 25 (2881, after 2880) | CMaNGOS, ForeverDB.net |
 | Bloodsail Buccaneers | 25 points for each Booty Bay Bruiser, until Revered, and 125 lost with the whole Cartel | CMaNGOS. We start at -6,500 |
+
+**The totems of the centaurs.** New in Forever. Every centaur of Desolace carries them, they are not bound (table ItemSparse) and players sell them (the auction prices of ForeverDB.net). First 5 of them to Captain Pentigast or Gurda Wildmane (93224, 93225: no point known), which opens "Buying Friendship" of the clan we choose (93227, 94873, 93226, 94872), once; then "Economic Warfare", again and again. The quests, who gives them and where: ForeverDB.net. The client does not say what they pay: 3,000 and 750 are on both wowforever.be and rankedboost.com (the pages of "The rewards"). That each hand-in costs 3,750 with the other clan is on rankedboost.com alone; wowforever.be only says that one goes down when the other goes up. The probe looks at all three (E05).
+
+Not in the plan: the other quests the same guides give to each clan. The new ones are in ForeverDB without their points.
 
 What is far below our level may pay less when killed: no source says how much in Forever. The window warns from nine levels up.
 
@@ -245,7 +250,7 @@ And the same way: "Booty Bay" BootyBay, Ratchet Ratchet, Gadgetzan Gadgetzan, Ev
 
 **Source.** The add-on of [ForeverDB.net](https://foreverdb.net), under GPL-3.0 with a credit to show. That is why Emissary is under GPL-3.0 too, and why the first line of the file and `Emissary/NOTICE.txt` must stay. Wowhead refuses automated readers (robots.txt, "Request blocked"): we do not go around that.
 
-**What is in it.** 1,755 different quests. 162 pay the Steamwheedle Cartel, 1,397 pay the capitals, 777 for the Alliance and 620 for the Horde, some of them several. The donations are not in this count. The last columns are for a rogue of level 60, human or orc, who still has the points of the first day (4,000 at home, 3,100 elsewhere, 500 for an orc in Undercity): runecloth left with the quests of the faction alone, then with those of the other capitals too.
+**What is in it.** 1,759 different quests. 162 pay the Steamwheedle Cartel, 1,397 pay the capitals, 777 for the Alliance and 620 for the Horde, some of them several. The donations are not in this count. The last columns are for a rogue of level 60, human or orc, who still has the points of the first day (4,000 at home, 3,100 elsewhere, 500 for an orc in Undercity): runecloth left with the quests of the faction alone, then with those of the other capitals too.
 
 | Faction | Quests | Points | Steps that pay nothing | This rogue | Runecloth | With the others |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -272,7 +277,7 @@ The same rogue with the others, "60: all that is left" or the hunt, and Exalted 
 | Shen'dralar | 14 | 2,800 | 5 for 1,000 | 205 librams |
 | Darkmoon Faire | 5 | 250 | 4 for 200 | 530 eyes, 2,190 widgets |
 | Ravenholdt | 5 | 460 | 5 for 460 | 4,155 junkboxes |
-| Gelkis, Magram | 2 | 200 | 1 for 100 | 345 kills, Honored |
+| Gelkis, Magram | 4 | 6,200 | 2 for 3,100 | 195 kills, 220 totems |
 | Hydraxian Waterlords | 0 | 0 | 0 | 1,800 kills, Honored |
 | Wildhammer Clan | 0 | 0 | 0 | 4,200 kills |
 | Bloodsail Buccaneers | 1 | 10 | 1 for 10 | 1,100 kills, Revered |

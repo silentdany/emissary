@@ -79,6 +79,7 @@ local function expected(id)
   for _, data in ipairs(E.Factions.list) do
     local quest = data.quests[id]
     if quest and quest.rep > 0 then out[data.id] = E.Standing.Gain(quest.rep, c.diplomat) end
+    if quest and quest.loses then out[quest.loses[1]] = -quest.loses[2] end
   end
   for _, data in ipairs(E.Factions.list) do
     local quest = data.quests[id]

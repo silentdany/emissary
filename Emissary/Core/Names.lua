@@ -79,6 +79,12 @@ function Names.Faction(faction)
   return type(data) == "table" and Safe.Value(data.name) or L["FACTION_" .. faction.key]
 end
 
+-- What a gift takes from another faction, nil when it takes nothing.
+function Names.Loss(quest)
+  local other = quest.loses and E.Factions.Get(quest.loses[1])
+  return other and L.GIFT_LOSS:format(Names.Number(quest.loses[2]), Names.Faction(other)) or nil
+end
+
 -- Why a faction has no quest to show: all we have on it, or the words of the
 -- game about it and what the notebook will do.
 function Names.Silence(faction)
