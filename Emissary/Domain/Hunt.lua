@@ -18,6 +18,12 @@ function Hunt.Camp(faction, c)
   return best
 end
 
+-- Killing what is far below us may pay less: the game does not say how much.
+local FAR = 8
+function Hunt.Low(camp, c)
+  return c.level - camp.top > FAR
+end
+
 -- From `points` to `target`, or as far as hunting goes: one step
 -- { kind = "HUNT", camp, kills, each, points, to }. Nil when it brings nothing more.
 function Hunt.Step(faction, c, points, target)

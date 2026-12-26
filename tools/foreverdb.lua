@@ -7,6 +7,9 @@
 --   lua5.1 tools/foreverdb.lua <ForeverDB/Data> "Argent Dawn" ArgentDawn > Emissary/Data/Factions/ArgentDawnQuests.lua
 --   lua5.1 tools/foreverdb.lua <ForeverDB/Data> "Timbermaw Hold" Timbermaw > Emissary/Data/Factions/TimbermawQuests.lua
 --
+-- The others the same way: "Booty Bay" BootyBay, "Cenarion Circle" CenarionCircle,
+-- "Shen'dralar" Shendralar, "Gelkis Clan Centaur" Gelkis, "The Defilers" Defilers…
+--
 -- First the name of the faction in ForeverDB, then that of our own file: its
 -- quests are left alone.
 -- Their files are run without any access to Lua's functions: they only fill a table.
@@ -15,6 +18,7 @@ local folder, NAME = arg[1], arg[2]
 local ours
 Emissary = { Factions = { Add = function(faction) ours = faction end } }
 dofile("Emissary/Data/Capitals.lua")
+dofile("Emissary/Data/Cartel.lua")
 dofile("Emissary/Data/Factions/" .. arg[3] .. ".lua")
 
 local db = {}
@@ -33,14 +37,27 @@ local TIERS = { [1] = 1, [5] = 5, [20] = 20, [200] = 200, [10] = 10,
   [25] = 25, [75] = 50, [150] = 75, [250] = 100, [350] = 150, [500] = 200, [50] = 50, [100] = 100 }
 
 -- Quests of a holiday are not something to plan. ForeverDB files most of them
--- under "Seasonal", not these: Children's Week, Hallow's End, Harvest Festival.
-local HOLIDAY = { [1468] = true, [1658] = true, [8149] = true }
+-- under "Seasonal", not these: Children's Week, Hallow's End, Harvest Festival,
+-- the Lunar Festival.
+local HOLIDAY = { [1468] = true, [1658] = true, [8149] = true, [8870] = true, [8871] = true, [8872] = true, [8873] = true,
+  [8874] = true, [8875] = true }
 
 -- Quests that need Naxxramas, Ahn'Qiraj or the invasion before Naxxramas. The
 -- raids of Forever are Barrow Deeps, Hyjal Summit and Onyxia's Lair (ForeverDB,
 -- Data/Raids.lua): nobody can do these.
 local NO_RAID = { [8858] = true, [8859] = true, [9121] = true, [9122] = true, [9124] = true, [9126] = true, [9128] = true,
-  [9131] = true, [9136] = true, [9141] = true, [9154] = true, [9257] = true }
+  [9131] = true, [9136] = true, [9141] = true, [9154] = true, [9257] = true,
+  [8579] = true, [8733] = true, [8734] = true, [8791] = true, [8801] = true, [8802] = true, [9023] = true }
+
+-- Marked for a raid, and nothing says what they ask for: we do not guess.
+local UNCLEAR = { [8316] = true, [8376] = true, [8377] = true, [8378] = true, [8379] = true, [8380] = true, [8381] = true,
+  [8382] = true }
+
+-- Quests of the battlegrounds made for a range of levels: closed above this one
+-- (CMaNGOS classic-db, quest_template.MaxLevel). ForeverDB does not keep it.
+local MAX = { [7863] = 34, [7864] = 44, [7866] = 34, [7867] = 44, [8260] = 34, [8261] = 44, [8263] = 34, [8264] = 44,
+  [8368] = 19, [8370] = 29, [8372] = 19, [8374] = 29, [8393] = 39, [8394] = 49, [8395] = 59, [8399] = 29, [8400] = 39,
+  [8401] = 49, [8402] = 59, [8426] = 29, [8427] = 39, [8428] = 49, [8429] = 59, [8436] = 39, [8437] = 49, [8438] = 59 }
 
 -- Purchases, paid in valor tokens: used, these are worth more points than the
 -- quest gives (docs/DATA.md, "Scourgestones").
@@ -115,24 +132,27 @@ local PEOPLES = { Alliance = { [1] = true, [3] = true, [4] = true, [7] = true },
 local RACES = { [77] = true, [178] = true, [255] = true, [0] = true }
 local KINDS = { d = "DUNGEON", g = "GROUP", r = "RAID" }
 
--- The capitals of a side share what they earn (docs/DATA.md, "Sharing").
-local CAPITALS = ({
-  Alliance = { Darnassus = true, Stormwind = true, Ironforge = true, ["Gnomeregan Exiles"] = true },
-  Horde = { Orgrimmar = true, ["Thunder Bluff"] = true, Undercity = true, ["Darkspear Trolls"] = true },
-})[ours.side] or {}
+-- The capitals of a side share what they earn, so do the cities of the Cartel
+-- (docs/DATA.md, "Sharing"). Powderfuse is new: ForeverDB knows no quest of it,
+-- but what pays every city pays it too.
+local CITIES = ({
+  ALLIANCE = { Darnassus = true, Stormwind = true, Ironforge = true, ["Gnomeregan Exiles"] = true },
+  HORDE = { Orgrimmar = true, ["Thunder Bluff"] = true, Undercity = true, ["Darkspear Trolls"] = true },
+  CARTEL = { ["Booty Bay"] = true, Ratchet = true, Gadgetzan = true, Everlook = true, Powderfuse = true },
+})[ours.group] or {}
 local CRADLES = { ["Teldrassil"] = true, ["Elwynn Forest"] = true, ["Dun Morogh"] = true,
   ["Durotar"] = true, ["Mulgore"] = true, ["Tirisfal Glades"] = true }
 
 local items, dropped = {}, {}
 
--- What a quest pays our faction, and whether the other capitals get their
--- share: the best paid earns, the others get a quarter through the game.
+-- What a quest pays our faction, and whether the other cities get their share:
+-- the best paid earns, the others get a part of it through the game.
 local function reward(id)
   local guide = split(db.qgQuests[id])
   local paid, best, count = {}, 0, 0
   for faction, points in (guide[11] or ""):gmatch("(%d+):(%-?%d+)") do
     local name = db.qgS[tonumber(faction)]
-    if tonumber(points) > 0 and (name == NAME or CAPITALS[NAME] and CAPITALS[name]) then
+    if tonumber(points) > 0 and (name == NAME or CITIES[NAME] and CITIES[name]) then
       if not TIERS[tonumber(points)] then
         if name == NAME then dropped[#dropped + 1] = id .. " (no tier for " .. points .. ")" end
         return nil
@@ -141,7 +161,7 @@ local function reward(id)
       best = math.max(best, paid[name])
     end
   end
-  if not CAPITALS[NAME] then return paid[NAME] end
+  if not CITIES[NAME] then return paid[NAME] end
   for _, points in pairs(paid) do if points == best then count = count + 1 end end
   local forever, classic = split(db.qfQuests[id]), split(db.qcQuests[id])
   local level, min = tonumber(filled(forever[2], classic[2])) or 60, tonumber(filled(classic[3])) or 60
@@ -157,7 +177,8 @@ local function read(id, points, alone)
   if not name then return nil end
   local flags = classic[14] or ""
   local seasonal = db.qgS[tonumber(split(db.qgQuests[id])[1]) or 0] == "Seasonal"
-  if points > 0 and (db.qcGone[id] or db.qfRemoved[id] or HOLIDAY[id] or NO_RAID[id] or PURCHASE[id] or TOO_LATE[id] or seasonal or flags:find("p")) then
+  local gone = db.qcGone[id] or db.qfRemoved[id] or HOLIDAY[id] or NO_RAID[id] or UNCLEAR[id] or PURCHASE[id] or TOO_LATE[id]
+  if points > 0 and (gone or seasonal or flags:find("p")) then
     dropped[#dropped + 1] = id .. " " .. name
     return nil
   end
@@ -166,7 +187,7 @@ local function read(id, points, alone)
   local quest = {
     name = name, rep = points, noSpill = points > 0 and alone or nil,
     level = tonumber(filled(forever[2], questie[2], classic[2])) or 1,
-    min = math.max(1, tonumber(filled(forever[3], questie[3], classic[3])) or 1),
+    min = math.max(1, tonumber(filled(forever[3], questie[3], classic[3])) or 1), max = MAX[id],
     start = person(id, "s", filled(forever[5], questie[5], classic[10])),
     finish = person(id, "e", filled(forever[6], questie[6], classic[11])),
     after = ids(classic[7]), any = ids(classic[8]), kind = KINDS[flags:match("[rdg]") or ""],
@@ -213,13 +234,14 @@ local function add(id, points, alone)
   local quest = read(id, points, alone)
   if not quest then return end
   quests[id] = quest
-  order[#order + 1], queue[#queue + 1] = id, id
+  order[#order + 1], queue[#queue + 1] = id, quest
 end
 local pays, alone = {}, {}
 for id in pairs(db.qgQuests) do pays[id], alone[id] = reward(id) end
 for id, points in pairs(pays) do add(id, points, alone[id]) end
+for _, quest in pairs(ours.quests) do queue[#queue + 1] = quest end
 while #queue > 0 do
-  local quest = quests[table.remove(queue)]
+  local quest = table.remove(queue)
   for _, list in ipairs({ quest.after or {}, quest.any or {} }) do
     for _, id in ipairs(list) do add(id, pays[id] or 0, alone[id]) end
   end
@@ -245,7 +267,7 @@ for _, id in ipairs(order) do
 end
 
 -- Writing it down.
-local FIELDS = { "name", "level", "min", "zone", "rep", "noSpill", "side", "races", "classes", "kind",
+local FIELDS = { "name", "level", "min", "max", "zone", "rep", "noSpill", "side", "races", "classes", "kind",
   "start", "finish", "after", "any", "excludes", "standing", "skill", "items" }
 local function write(value)
   if type(value) == "string" then return ("%q"):format(value) end

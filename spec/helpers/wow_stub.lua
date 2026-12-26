@@ -181,7 +181,8 @@ function Stub.New(options)
   G.C_CVar = { GetCVarBool = function() return false end }
   G.C_Reputation = { GetFactionDataByID = function(id)
     local standing = stub.standings[id]
-    return standing and { name = (options.factions or {})[id] or "Faction" .. id, currentStanding = standing } or nil
+    return standing and { name = (options.factions or {})[id] or "Faction" .. id, currentStanding = standing,
+      description = (options.words or {})[id] } or nil
   end }
   G.C_QuestLog = {
     IsQuestFlaggedCompleted = function(id) return stub.done[id] or false end,

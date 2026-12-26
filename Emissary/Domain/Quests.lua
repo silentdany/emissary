@@ -47,12 +47,14 @@ end
 -- The status of a quest for this character:
 --   DONE    READY (to hand in)    ACTIVE (in the log)    OPEN (go and take it)
 --   LATER   (level too low)       LOCKED (another quest, a profession or a standing first)
---   NEVER   (another race, class or side, or a choice already made)
+--   NEVER   (another race, class or side, a choice already made, or too late)
 -- `faction` holds the quests the chain goes through.
 function Quests.Status(faction, quest, c, seen)
   if not quest.repeatable and c.done(quest.id) then return "DONE" end
   if not allowed(quest, c) then return "NEVER" end
   if c.onQuest(quest.id) then return c.ready(quest.id) and "READY" or "ACTIVE" end
+  -- Made for a range of levels, or refused once we are known well enough.
+  if quest.max and c.level > quest.max or quest.below and c.standing(faction.id) >= quest.below then return "NEVER" end
   seen = seen or {}
   if seen[quest.id] then return "LOCKED" end -- a loop in the data must not hang the game
   seen[quest.id] = true

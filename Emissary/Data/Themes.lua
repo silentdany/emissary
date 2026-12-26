@@ -2,11 +2,25 @@
 -- painting and crest are cut in squares by the game (columns, rows; tile when
 -- they are not of 256 pixels; no columns when in one piece). view is the part of
 -- the painting we show, in its own pixels, and sky what is seen through its holes.
--- A crest may be an icon.
+-- tall is the height of a piece that is not a square. A crest may be an icon:
+-- a theme without any is lent to several factions, each with its own icon.
 local E = Emissary
 
 local CREDITS = "Interface\\Glues\\Credits\\"
 local PLACES = "Interface\\Glues\\Models\\" -- behind the characters, when we create one
+local LOADING = "Interface\\Glues\\LoadingScreens\\"
+local FOREVER = "Interface\\Glues\\LoadingScreens\\Camelot160\\Main\\"
+-- The recent loading screens: 2992 by 1684, empty above and below. Those of
+-- Forever are of this kind.
+local function wide(file, top)
+  return { file = file, tile = 2992, tall = 1684, view = { 0, top, 2992, top + 612 } }
+end
+-- The older ones: 4 by 3, stored as a square.
+local function square(file, top, tile)
+  tile = tile or 2048
+  return { file = file, tile = tile, view = { 0, top, tile, top + math.floor(tile * 0.273) } }
+end
+local BOTH = "Interface\\WorldStateFrame\\ColumnIcon-FlagCapture2"
 
 E.Themes = {
   NIGHT_ELF = {
@@ -114,7 +128,70 @@ E.Themes = {
     bar = { 0.36, 0.52, 0.16 },
     glow = { 0.80, 1.00, 0.55 },
   },
+  SEA = {
+    painting = wide(LOADING .. "Expansion09\\Main\\LoadScreen_MapPirate", 520),
+    backdrop = "Artifacts-Rogue-BG", flag = BOTH, bar = { 0.55, 0.42, 0.14 }, glow = { 1.00, 0.86, 0.50 },
+  },
+  HYJAL = {
+    painting = square(LOADING .. "LoadScreenHyjal", 620),
+    backdrop = "Artifacts-Druid-BG", flag = BOTH, bar = { 0.18, 0.50, 0.28 }, glow = { 0.65, 1.00, 0.75 },
+  },
+  FORGE = {
+    painting = square(LOADING .. "LoadScreenBlackrockDepths", 700),
+    backdrop = "Artifacts-Warrior-BG", flag = BOTH, bar = { 0.72, 0.32, 0.10 }, glow = { 1.00, 0.70, 0.40 },
+  },
+  DIRE_MAUL = {
+    painting = square(LOADING .. "LoadScreenDireMaul", 700),
+    backdrop = "Artifacts-MageArcane-BG", flag = BOTH, bar = { 0.48, 0.28, 0.62 }, glow = { 0.85, 0.70, 1.00 },
+  },
+  MANOR = {
+    painting = square(LOADING .. "LoadScreenShadowfangKeep", 760),
+    backdrop = "Artifacts-Rogue-BG", flag = BOTH, bar = { 0.25, 0.38, 0.48 }, glow = { 0.65, 0.85, 1.00 },
+  },
+  FAIR = {
+    painting = square(LOADING .. "LoadScreenDarkmoonIsland", 400, 1024),
+    backdrop = "Artifacts-Warlock-BG", flag = BOTH, bar = { 0.55, 0.20, 0.55 }, glow = { 1.00, 0.65, 1.00 },
+  },
+  DEPTHS = {
+    painting = square(LOADING .. "LoadScreenBlackfathomDeeps", 760),
+    backdrop = "Artifacts-Shaman-BG", flag = BOTH, bar = { 0.12, 0.45, 0.60 }, glow = { 0.55, 0.92, 1.00 },
+  },
+  BATTLE = {
+    painting = square(LOADING .. "LoadScreenPvpBattleground", 640),
+    backdrop = "Artifacts-Warrior-BG", flag = BOTH, bar = { 0.58, 0.30, 0.18 }, glow = { 1.00, 0.78, 0.55 },
+  },
+  GULCH = {
+    painting = square(LOADING .. "LoadScreenWarsongGulch", 640),
+    backdrop = "Artifacts-Hunter-BG", flag = BOTH, bar = { 0.40, 0.42, 0.16 }, glow = { 0.92, 0.95, 0.55 },
+  },
+  KALIMDOR = {
+    painting = wide(FOREVER .. "LoadScreen_Camelot_Kalimdor", 500),
+    backdrop = "Artifacts-Paladin-BG", flag = BOTH, bar = { 0.62, 0.24, 0.12 }, glow = { 1.00, 0.68, 0.52 },
+  },
+  EASTERN = {
+    painting = wide(FOREVER .. "LoadScreen_Camelot_EasternKingdom", 420),
+    backdrop = "Artifacts-Shaman-BG", flag = BOTH, bar = { 0.18, 0.36, 0.70 }, glow = { 0.60, 0.80, 1.00 },
+  },
+  WILDS = {
+    painting = wide(FOREVER .. "LoadScreen_Camelot_Excavation", 560),
+    backdrop = "Artifacts-Hunter-BG", flag = BOTH, bar = { 0.60, 0.40, 0.12 }, glow = { 1.00, 0.85, 0.50 },
+  },
+  DALARAN = {
+    painting = wide(FOREVER .. "LoadScreen_Camelot_Dalaran", 330),
+    backdrop = "Artifacts-MageArcane-BG", flag = BOTH, bar = { 0.52, 0.24, 0.58 }, glow = { 0.95, 0.72, 1.00 },
+  },
+  ZEPHRAS = {
+    painting = wide(FOREVER .. "LoadScreen_Camelot_ZephrasIsle", 420),
+    backdrop = "Artifacts-Priest-BG", flag = BOTH, bar = { 0.14, 0.50, 0.55 }, glow = { 0.68, 1.00, 0.95 },
+  },
 }
+
+-- What a faction looks like: its theme, under its own icon when it has one.
+function E.Look(faction)
+  local theme = E.Themes[faction.theme]
+  if not faction.icon then return theme end
+  return setmetatable({ icon = faction.icon, crest = { icon = faction.icon } }, { __index = theme })
+end
 
 -- An icon for each zone: those of the exploration achievements.
 local ZONE = "Interface\\Icons\\Achievement_Zone_"

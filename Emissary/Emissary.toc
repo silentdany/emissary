@@ -6,7 +6,7 @@
 ## Category: Quests
 ## Category-frFR: Quêtes
 ## Author: silentdany
-## Version: 0.3.0
+## Version: 0.4.0
 ## X-License: GPL-3.0
 ## X-Credits: Data from ForeverDB.net (https://foreverdb.net)
 ## SavedVariables: EmissaryDB
@@ -34,6 +34,7 @@ Domain/Mount.lua
 
 Data/Themes.lua
 Data/Capitals.lua
+Data/Cartel.lua
 Data/Reputations.lua
 Data/Factions/Darnassus.lua
 Data/Factions/DarnassusQuests.lua
@@ -56,6 +57,62 @@ Data/Factions/ArgentDawnQuests.lua
 Data/Factions/WintersaberTrainers.lua
 Data/Factions/Timbermaw.lua
 Data/Factions/TimbermawQuests.lua
+Data/Factions/BootyBay.lua
+Data/Factions/BootyBayQuests.lua
+Data/Factions/Ratchet.lua
+Data/Factions/RatchetQuests.lua
+Data/Factions/Gadgetzan.lua
+Data/Factions/GadgetzanQuests.lua
+Data/Factions/Everlook.lua
+Data/Factions/EverlookQuests.lua
+Data/Factions/Powderfuse.lua
+Data/Factions/PowderfuseQuests.lua
+Data/Factions/CenarionCircle.lua
+Data/Factions/CenarionCircleQuests.lua
+Data/Factions/ThoriumBrotherhood.lua
+Data/Factions/ThoriumBrotherhoodQuests.lua
+Data/Factions/Shendralar.lua
+Data/Factions/ShendralarQuests.lua
+Data/Factions/Darkmoon.lua
+Data/Factions/DarkmoonQuests.lua
+Data/Factions/Ravenholdt.lua
+Data/Factions/RavenholdtQuests.lua
+Data/Factions/Gelkis.lua
+Data/Factions/GelkisQuests.lua
+Data/Factions/Magram.lua
+Data/Factions/MagramQuests.lua
+Data/Factions/Hydraxian.lua
+Data/Factions/Wildhammer.lua
+Data/Factions/WildhammerQuests.lua
+Data/Factions/Bloodsail.lua
+Data/Factions/BloodsailQuests.lua
+Data/Factions/Stormpike.lua
+Data/Factions/StormpikeQuests.lua
+Data/Factions/Frostwolf.lua
+Data/Factions/FrostwolfQuests.lua
+Data/Factions/Silverwing.lua
+Data/Factions/SilverwingQuests.lua
+Data/Factions/Warsong.lua
+Data/Factions/WarsongQuests.lua
+Data/Factions/Arathor.lua
+Data/Factions/ArathorQuests.lua
+Data/Factions/Defilers.lua
+Data/Factions/DefilersQuests.lua
+Data/Factions/KirinTor.lua
+Data/Factions/HighOrder.lua
+Data/Factions/BrotherhoodOfTheHorse.lua
+Data/Factions/CommerceAuthority.lua
+Data/Factions/Theramore.lua
+Data/Factions/Windshapers.lua
+Data/Factions/Bolderok.lua
+Data/Factions/EarthenRing.lua
+Data/Factions/DurotarSupply.lua
+Data/Factions/DarkspearRaiders.lua
+Data/Factions/Barkskin.lua
+Data/Factions/GuardiansOfHyjal.lua
+Data/Factions/Nightclaw.lua
+Data/Factions/Watchers.lua
+Data/Factions/Ravasaur.lua
 
 Core/Character.lua
 Core/Notebook.lua

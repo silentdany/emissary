@@ -42,7 +42,7 @@ local function header(frame, theme)
 end
 
 local function build(faction)
-  local theme = E.Themes[faction.theme]
+  local theme = E.Look(faction)
   local frame = Theme.Window(Window.WIDTH, Window.HEIGHT, theme.backdrop)
   frame:SetFrameStrata("HIGH")
   header(frame, theme)

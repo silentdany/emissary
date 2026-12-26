@@ -4,6 +4,7 @@ local People = require("helpers.people")
 
 local E = Stub.Pure("Domain/Standing.lua", "Domain/Factions.lua", "Domain/Quests.lua", "Data/Themes.lua", "Domain/Spillover.lua")
 dofile("Emissary/Data/Capitals.lua")
+dofile("Emissary/Data/Cartel.lua")
 dofile("Emissary/Data/Reputations.lua")
 for path in io.popen("ls Emissary/Data/Factions/*.lua"):lines() do dofile(path) end
 _G.GetLocale = function() return "enUS" end
@@ -19,7 +20,10 @@ end
 describe("The data of", function()
   for _, faction in ipairs(E.Factions.list) do
     it(faction.key .. " is whole", function()
-      assert.is_truthy(E.Themes[faction.theme])
+      assert.is_truthy(E.Themes[faction.theme], faction.theme)
+      assert.is_truthy(E.Themes[faction.theme].crest or faction.icon, "a crest")
+      assert.is_truthy(E.Locales.enUS["FACTIONS_" .. (faction.shelf or "WORLD")], "a shelf")
+      assert.is_truthy(E.Reputations[faction.id])
       assert.is_truthy(E.Locales.enUS["FACTION_" .. faction.key])
       local paid = { [0] = true, [20] = true }
       for _, points in ipairs(E.Standing.TIERS) do paid[points] = true end
@@ -27,6 +31,7 @@ describe("The data of", function()
         local where = faction.key .. " " .. id
         assert.is_true(type(quest.name) == "string" and #quest.name > 0, where)
         assert.is_true(quest.min >= 1 and quest.min <= 60 and quest.level >= 1 and quest.level <= 63, where .. ": levels")
+        assert.is_true(quest.min <= (quest.max or 60), where .. ": closed before it opens")
         assert.is_true(paid[quest.rep], where .. ": reputation")
         for _, spot in ipairs({ quest.start, quest.finish }) do place(where, spot) end
         for _, item in ipairs(quest.items or {}) do assert.is_truthy(faction.items[item[1]], where .. ": item " .. item[1]) end
@@ -45,6 +50,7 @@ describe("The data of", function()
         for _, id in ipairs(list) do assert.is_true(faction.quests[id].donation, "donation " .. id) end
       end
       for _, id in ipairs(faction.donations and faction.donations.again or {}) do assert.is_true(faction.quests[id].repeatable) end
+      if faction.donations and faction.donations.aside then assert.is_truthy(E.Locales.enUS["GIFTS_" .. faction.donations.aside]) end
       for _, key in ipairs(faction.mount and { faction.mount.level.SLOW and "MOUNT_SLOW_" or "MOUNT_FAST_", "MOUNT_FAST_", "MOUNT_READY_",
         #faction.mount.natives > 0 and "MOUNT_NATIVE_" or nil } or {}) do
         assert.is_truthy(E.Locales.enUS[key .. faction.mount.animal], key)
@@ -74,7 +80,7 @@ describe("A level 60 who does everything", function()
     [4] = "WARRIOR HUNTER ROGUE PRIEST DRUID", [7] = "WARRIOR ROGUE MAGE WARLOCK" },
     Horde = { [2] = "WARRIOR HUNTER ROGUE SHAMAN WARLOCK", [5] = "WARRIOR ROGUE PRIEST MAGE WARLOCK",
     [6] = "WARRIOR HUNTER SHAMAN DRUID", [8] = "WARRIOR HUNTER ROGUE PRIEST SHAMAN MAGE" } }
-  local SKILLS = { [164] = 300, [171] = 300, [185] = 300, [356] = 300, [393] = 300, [197] = 300 }
+  local SKILLS = { [164] = 300, [171] = 300, [185] = 300, [356] = 300, [393] = 300, [197] = 300, [165] = 300, [182] = 300 }
 
   for _, side in ipairs({ "Alliance", "Horde" }) do for _, faction in ipairs(E.Factions.For(side)) do
     it("opens every quest of " .. faction.key .. " made for them, " .. side, function()
@@ -127,5 +133,32 @@ describe("The capitals of a side", function()
     local crossed = 0
     for _, quest in pairs(list[76].quests) do crossed = crossed + E.Spillover.Gain(list[76], quest, 69, 0, c, { rate = 0.25, cap = 42000 }) end
     assert.are.equal(0, crossed)            -- nothing from one side to the other
+  end)
+end)
+
+describe("The cities of the Cartel", function()
+  local IDS = { 21, 470, 369, 577, 2827 }
+  local rules = { rate = 0.25, cap = 42000 }
+
+  it("agree on every quest that pays several of them", function()
+    for _, id in ipairs(IDS) do
+      for number, quest in pairs(E.Factions.Get(id).quests) do
+        for _, other in ipairs(IDS) do
+          local twin = id < other and quest.rep > 0 and not quest.donation and E.Factions.Get(other).quests[number]
+          if twin and twin.rep > 0 then
+            assert.are.equal(quest.rep, twin.rep, number)
+            assert.is_true(quest.noSpill and twin.noSpill, number)
+          end
+        end
+      end
+    end
+  end)
+
+  it("pass half of it on, and nothing to the capitals", function()
+    local bay, c = E.Factions.Get(21), People.Character()
+    local quest
+    for _, other in pairs(bay.quests) do if not quest and other.rep == 100 and not other.noSpill then quest = other end end
+    assert.are.equal(quest.rep / 2, E.Spillover.Gain(bay, quest, 2827, 0, c, rules))
+    assert.are.equal(0, E.Spillover.Gain(bay, quest, 72, 0, c, rules))
   end)
 end)

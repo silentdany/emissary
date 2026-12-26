@@ -15,7 +15,7 @@ Emissary.Factions.Add({
   id = 529, key = "ARGENT_DAWN", theme = "ARGENT",
   items = { [12840] = "Minion's Scourgestone", [12841] = "Invader's Scourgestone", [12843] = "Corruptor's Scourgestone",
     [TOKEN] = "Argent Dawn Valor Token" },
-  donations = { once = {}, again = { 5510, 5509, 5508 }, bound = true, icon = "Interface\\Icons\\INV_Jewelry_Talisman_14" },
+  donations = { once = {}, again = { 5510, 5509, 5508 }, bound = true, aside = "KILLS", icon = "Interface\\Icons\\INV_Jewelry_Talisman_14" },
   quests = {
     [5508] = stones("Corruptor's Scourgestones", 12843, 1),
     [5509] = stones("Invader's Scourgestones", 12841, 10),

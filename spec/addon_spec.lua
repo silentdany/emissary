@@ -34,10 +34,17 @@ describe("The window", function()
   end)
 
   it("draws every page for every filter, plan and mount, in both languages", function()
+    start()
+    local all, first = {}, { [69] = true, [72] = true, [47] = true, [54] = true, [529] = true, [589] = true, [576] = true,
+      [People.ID] = true, [76] = true, [81] = true, [68] = true, [530] = true }
+    for i, faction in ipairs(E.Factions.list) do all[i] = faction.id end
     for _, locale in ipairs({ "enUS", "frFR" }) do
       for _, level in ipairs({ 1, 30, 60 }) do
-        for _, faction in ipairs({ 69, 72, 47, 54, 529, 589, 576, People.ID, 76, 81, 68, 530 }) do
-          local horde = E and faction ~= People.ID and E.Factions.Get(faction).side == "Horde"
+        for _, faction in ipairs(all) do
+          -- The later ones only twice: low in one language, high in the other.
+          local drawn = first[faction] or locale == "enUS" and level == 30 or locale == "frFR" and level == 60
+          local horde = faction ~= People.ID and E.Factions.Get(faction).side == "Horde"
+          if drawn then
           start({ side = horde and "Horde" or nil, race = horde and 2 or nil, locale = locale, level = level, map = 1, x = 0.5, y = 0.5,
             standings = { [69] = 3100, [72] = 9000 } })
           _G.EmissaryCharDB.faction = faction
@@ -50,6 +57,7 @@ describe("The window", function()
           E.Window.Open("MOUNT")
           for _, kind in pairs(E.Window.frame.tabs.MOUNT and E.MountPage.kinds or {}) do stub:Click(kind) end
           assert.are.same({}, stub.errors)
+          end
         end
       end
     end
@@ -140,13 +148,19 @@ describe("The page of the reputations", function()
     return out
   end
 
-  it("shows those of our side, the capitals first", function()
+  it("shows those of our side by shelf, the capitals first", function()
     start({ side = "Horde", race = 2, real = true })
     E.Window.Open("FACTIONS")
     local ids = {}
     for i, card in ipairs(cards()) do ids[i] = card.faction.id end
-    assert.are.same({ 76, 81, 68, 530, 529, 576 }, ids)
+    assert.are.same({ 76, 81, 68, 530, 21, 470, 369, 577, 2827 }, ids)
     assert.are.equal("The capitals", E.FactionPage.list.rows[1].title:GetText())
+    local titles, count = {}, 0
+    for _, row in ipairs(E.FactionPage.Rows(E.Factions.For("Horde"), "Exalted")) do
+      titles[#titles + 1], count = row.title, count + #row
+    end
+    assert.are.equal("The capitals, The Steamwheedle Cartel, The others, The battlegrounds, Not in Classic", table.concat(titles, ", "))
+    assert.are.equal(#E.Factions.For("Horde"), count)
   end)
 
   it("follows the one we click, on the page we came from", function()
@@ -164,6 +178,66 @@ describe("The page of the reputations", function()
     stub:Click(found)
     assert.are.equal(72, _G.EmissaryCharDB.faction)
     assert.is_true(E.Window.frame.views.MOUNT:IsShown())
+  end)
+end)
+
+describe("The other factions", function()
+  local function open(faction, page, options)
+    options = options or {}
+    options.level, options.real, options.standings = options.level or 60, true, options.standings or { [faction] = 0 }
+    start(options)
+    _G.EmissaryCharDB.faction = faction
+    E.Window.Open(page)
+  end
+  local function rowNames(rows)
+    local out = {}
+    for _, row in ipairs(rows) do if row:IsShown() then out[#out + 1] = row.name:GetText() end end
+    return table.concat(out, ", ")
+  end
+
+  it("says that a new one is only followed, in the words of the game", function()
+    open(2740, "QUESTS", { words = { [2740] = "The mages of Dalaran." } })
+    assert.is_truthy(E.QuestPage.empty:GetText():find("^The mages of Dalaran%.\n\nNobody we may quote"))
+    E.Window.Open("PLAN")
+    assert.is_truthy(E.PlanPage.choices.FOLLOW)
+    assert.is_nil(E.Window.frame.tabs.GIFTS)
+  end)
+
+  it("asks for all that a libram takes along", function()
+    open(809, "GIFTS")
+    assert.are.equal("Libram of Protection, Pristine Black Diamond, Large Brilliant Shard, Frayed Abomination Stitching", rowNames(E.DonationPage.rows))
+    assert.are.equal("2 with each: Libram of Protection", E.DonationPage.rows[3].what:GetText())
+    assert.are.equal("What is left to give", E.DonationPage.title:GetText())
+  end)
+
+  it("gives bat eyes, then widgets, to the Darkmoon Faire", function()
+    open(909, "GIFTS")
+    assert.are.equal("Evil Bat Eye, Thorium Widget", rowNames(E.DonationPage.rows))
+    assert.are.equal("550", E.DonationPage.rows[1].NEED:GetText())
+    assert.are.equal("2,190", E.DonationPage.rows[2].NEED:GetText())
+    open(909, "GIFTS", { standings = { [909] = 5500 } })
+    assert.are.equal("Thorium Widget", rowNames(E.DonationPage.rows))
+  end)
+
+  it("counts half of the quests of the other cities of the Cartel", function()
+    open(2827, "PLAN", { standings = { [2827] = 500 } })
+    E.PlanPage.choices.CHEAP:GetScript("OnClick")(E.PlanPage.choices.CHEAP)
+    local shares = 0
+    for _, row in ipairs(E.PlanPage.list.rows) do
+      if row:IsShown() and row.item.kind == "SHARE" then
+        shares = shares + 1
+        assert.is_truthy(row.what:GetText():find("50%% of their points"))
+      end
+    end
+    assert.are.equal(4, shares)
+  end)
+
+  it("warns before hunting those who will hate us, or what is too low for us", function()
+    open(87, "PLAN", { standings = { [87] = -6500 } })
+    assert.is_truthy(E.PlanPage.note:GetText():find("125 points"))
+    assert.is_nil(E.PlanPage.note:GetText():find("far below"))
+    open(92, "PLAN", { standings = { [92] = 2000 } })
+    assert.is_truthy(E.PlanPage.note:GetText():find("far below"))
   end)
 end)
 

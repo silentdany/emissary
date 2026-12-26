@@ -71,7 +71,7 @@ function Points.Marker(parent, size)
   function marker.Set(point)
     marker.point = point
     marker.icon:SetTexture(Points.ICONS[point.kind])
-    local theme = E.Themes[Points.Faction().theme]
+    local theme = E.Look(Points.Faction())
     glow:SetVertexColor(theme.glow[1], theme.glow[2], theme.glow[3])
   end
   return marker

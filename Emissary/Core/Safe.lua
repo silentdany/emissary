@@ -185,6 +185,13 @@ function Safe.FactionName(faction)
   return type(data) == "table" and Safe.Value(data.name) or nil
 end
 
+-- What the game itself says of a faction, in the language of the client.
+function Safe.FactionWords(faction)
+  local data = read(C_Reputation and C_Reputation.GetFactionDataByID, faction)
+  local words = type(data) == "table" and Safe.Value(data.description)
+  return type(words) == "string" and words ~= "" and words or nil
+end
+
 -- What we carry, in copper.
 function Safe.Money()
   return Safe.Number(GetMoney)

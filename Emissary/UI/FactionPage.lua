@@ -33,7 +33,7 @@ local function fillCard(card, faction)
   card:SetShown(faction ~= nil)
   card.faction = faction
   if not faction then return end
-  local theme, points = E.Themes[faction.theme], FactionPage.c.standing(faction.id)
+  local theme, points = E.Look(faction), FactionPage.c.standing(faction.id)
   local missing = E.Standing.Missing(points, EmissaryCharDB.target)
   local chosen = faction.id == FactionPage.faction.id
   card.icon:SetTexture(theme.icon)
@@ -64,18 +64,26 @@ local function fillRow(row, item)
   for i, card in ipairs(row.cards) do fillCard(card, item[i]) end
 end
 
--- The capitals first, in the order of their files, then the others by name.
+-- The cities in the order of their files, the others by name. A faction may name
+-- its shelf.
+local SHELVES = { "CAPITALS", "CARTEL", "WORLD", "BATTLES", "NEW" }
+local ORDERED = { CAPITALS = true, CARTEL = true }
+
 function FactionPage.Rows(list, goal)
-  local capitals, others, rows = {}, {}, {}
-  for _, faction in ipairs(list) do table.insert(faction.group and capitals or others, faction) end
-  table.sort(others, function(a, b) return E.Names.Faction(a) < E.Names.Faction(b) end)
+  local shelves, rows = {}, {}
+  for _, shelf in ipairs(SHELVES) do shelves[shelf] = {} end
+  for _, faction in ipairs(list) do table.insert(shelves[faction.shelf or faction.group and "CAPITALS" or "WORLD"], faction) end
   local function group(title, factions)
     if #factions == 0 then return end
     rows[#rows + 1] = { title = title, goal = #rows == 0 and L.FACTIONS_GOAL:format(goal) or nil }
     for i = 1, #factions, 2 do rows[#rows + 1] = { factions[i], factions[i + 1] } end
   end
-  group(L.FACTIONS_CAPITALS, capitals)
-  group(L.FACTIONS_OTHERS, others)
+  for _, shelf in ipairs(SHELVES) do
+    if not ORDERED[shelf] then
+      table.sort(shelves[shelf], function(a, b) return E.Names.Faction(a) < E.Names.Faction(b) end)
+    end
+    group(L["FACTIONS_" .. shelf], shelves[shelf])
+  end
   return rows
 end
 

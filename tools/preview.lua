@@ -26,6 +26,16 @@ local ICONS = {
   [12843] = "Interface\\Icons\\INV_Jewelry_Talisman_12", [12844] = "Interface\\Icons\\INV_Jewelry_Talisman_08",
   [21377] = "Interface\\Icons\\INV_Feather_13", [21383] = "Interface\\Icons\\INV_Jewelry_Amulet_05",
   [18766] = "Interface\\Icons\\Ability_Mount_WhiteTiger",
+  [20404] = "Interface\\ICONS\\INV_MISC_NOTE_06", [11370] = "Interface\\ICONS\\INV_Ore_Mithril_01",
+  [18332] = "Interface\\ICONS\\INV_Misc_Book_02", [18333] = "Interface\\ICONS\\INV_Misc_Book_04",
+  [18334] = "Interface\\ICONS\\INV_Misc_Book_11", [18335] = "Interface\\ICONS\\INV_Misc_Gem_02",
+  [14344] = "Interface\\ICONS\\INV_Enchant_ShardBrilliantLarge", [12938] = "Interface\\ICONS\\INV_Potion_33",
+  [12753] = "Interface\\ICONS\\INV_Misc_ShadowEgg", [12735] = "Interface\\ICONS\\INV_Misc_Pelt_Boar_Ruin_03",
+  [11404] = "Interface\\ICONS\\INV_Misc_Eye_01", [15994] = "Interface\\ICONS\\INV_Gizmo_04",
+  [16885] = "Interface\\ICONS\\INV_Box_03", [9259] = "Interface\\ICONS\\INV_Jewelry_Necklace_09",
+  [18956] = "Interface\\ICONS\\INV_Enchant_DustSoul", [18958] = "Interface\\ICONS\\INV_Stone_02",
+  [20558] = "Interface\\ICONS\\INV_Misc_Rune_07", [20559] = "Interface\\ICONS\\INV_Jewelry_Amulet_07",
+  [20560] = "Interface\\ICONS\\INV_Jewelry_Necklace_21",
   [13086] = "Interface\\Icons\\Ability_Mount_WhiteTiger", [8629] = "Interface\\Icons\\Ability_Mount_BlackPanther",
 }
 local MAPS = {
@@ -39,6 +49,7 @@ local MAPS = {
     [1434] = "Vallée de Strangleronce", [1435] = "Marais des Chagrins", [1436] = "Marche de l'Ouest", [1437] = "Les Paluns", [1438] = "Teldrassil",
     [1439] = "Sombrivage", [1440] = "Orneval", [1441] = "Mille pointes", [1442] = "Les Serres-Rocheuses", [1443] = "Désolace",
     [1444] = "Féralas", [1445] = "Marécage d'Âprefange", [1446] = "Tanaris", [1447] = "Azshara", [1448] = "Gangrebois",
+    [1430] = "Défilé de Deuillevent", [1449] = "Cratère d'Un'Goro", [1450] = "Reflet-de-Lune", [1451] = "Silithus",
     [1452] = "Berceau-de-l’Hiver", [1453] = "Hurlevent", [1454] = "Orgrimmar", [1455] = "Forgefer", [1456] = "Thunder Bluff",
     [1457] = "Darnassus", [1458] = "Fossoyeuse", [1459] = "Vallée d'Alterac" },
   enUS = { "Teldrassil", "Winterspring",
@@ -49,6 +60,7 @@ local MAPS = {
     [1434] = "Stranglethorn Vale", [1435] = "Swamp of Sorrows", [1436] = "Westfall", [1437] = "Wetlands", [1438] = "Teldrassil",
     [1439] = "Darkshore", [1440] = "Ashenvale", [1441] = "Thousand Needles", [1442] = "Stonetalon Mountains", [1443] = "Desolace",
     [1444] = "Feralas", [1445] = "Dustwallow Marsh", [1446] = "Tanaris", [1447] = "Azshara", [1448] = "Felwood",
+    [1430] = "Deadwind Pass", [1449] = "Un'Goro Crater", [1450] = "Moonglade", [1451] = "Silithus",
     [1452] = "Winterspring", [1453] = "Stormwind City", [1454] = "Orgrimmar", [1455] = "Ironforge", [1456] = "Thunder Bluff",
     [1457] = "Darnassus", [1458] = "Undercity", [1459] = "Alterac Valley" },
 }
@@ -56,7 +68,22 @@ local ITEMS = { frFR = { [2592] = "Etoffe de laine", [4306] = "Etoffe de soie", 
   [11040] = "Fibre d'aurore",
     [12622] = "Viande de Croc acéré", [12623] = "Viande de Noroît", [12840] = "Pierre du Fléau des serviteurs", [12841] = "Pierre du Fléau des envahisseurs",
   [12843] = "Pierre du Fléau des corrupteurs", [12844] = "Marque de valeur de l'Aube d'argent",
-    [21377] = "Coiffure de plumes mort-bois", [21383] = "Perles d'esprit tombe-hiver" } }
+    [21377] = "Coiffure de plumes mort-bois", [21383] = "Perles d'esprit tombe-hiver",
+  [20404] = "Texte du crépuscule crypté", [11370] = "Minerai de sombrefer", [18332] = "Libram de rapidité",
+  [18333] = "Libram de focalisation", [18334] = "Libram de protection", [18335] = "Diamant noir parfait",
+  [14344] = "Grand éclat brillant", [12938] = "Sang des héros", [12753] = "Peau des ombres",
+  [12735] = "Couture d'Abomination effilochée", [11404] = "Oeil de chauve-souris maléfique", [15994] = "Rouage en thorium",
+  [16885] = "Coffret lourd", [9259] = "Collier tribal troll", [18956] = "Résidus de miniaturisation",
+  [18958] = "Noyau d'élémentaire d'eau", [20558] = "Marque d'honneur du goulet des Chanteguerres",
+  [20559] = "Marque d'honneur du bassin d'Arathi", [20560] = "Marque d'honneur de la vallée d'Alterac",
+} }
+
+-- Where we start with those that do not start at 0, and what the game says of one.
+local STARTS = { [21] = 500, [2827] = 500, [92] = 2000, [93] = 2000, [87] = -6500, [2747] = -3400 }
+local WORDS = {
+  enUS = { [2740] = "Here stand the words of the game about this faction, in a sentence or two, as its own window shows them." },
+  frFR = { [2740] = "Ici se tiennent les mots du jeu sur cette faction, en une phrase ou deux, comme les montre sa propre fenêtre." },
+}
 
 local out = {}
 local function css(c, a) return ("rgba(%d,%d,%d,%s)"):format(c[1] * 255, c[2] * 255, c[3] * 255, a or c[4] or 1) end
@@ -172,18 +199,16 @@ local function open(locale, options)
   options.locale, options.maps, options.icons, options.items = locale, MAPS[locale], ICONS, ITEMS[locale]
   local stub = Stub.New(options)
   local E = stub:Load(not options.real and function(addon) addon.Factions.Add(crowd()) end or nil)
+  -- What the game would answer: the words of our own texts.
+  for _, faction in ipairs(E.Factions.list) do
+    options.factions[faction.id] = options.factions[faction.id] or E.Locales[locale]["FACTION_" .. faction.key]
+  end
   E.Window.Open()
   return stub, E
 end
 
 for _, locale in ipairs({ "frFR", "enUS" }) do
-  local names = locale == "frFR"
-    and { [People.ID] = "Darnassus", [69] = "Darnassus", [72] = "Hurlevent", [47] = "Forgefer", [54] = "Exilés de Gnomeregan",
-      [76] = "Orgrimmar", [81] = "Thunder Bluff", [68] = "Fossoyeuse", [530] = "Trolls Darkspear", [529] = "Aube d'argent",
-      [589] = "Éleveurs de sabres-d'hiver", [576] = "Les Grumegueules" }
-    or { [People.ID] = "Darnassus", [69] = "Darnassus", [72] = "Stormwind", [47] = "Ironforge", [54] = "Gnomeregan Exiles",
-      [76] = "Orgrimmar", [81] = "Thunder Bluff", [68] = "Undercity", [530] = "Darkspear Trolls", [529] = "Argent Dawn",
-      [589] = "Wintersaber Trainers", [576] = "Timbermaw Hold" }
+  local names = { [People.ID] = "Darnassus" }
   local stub, E = open(locale, { character = { faction = People.ID }, level = 34, map = 1, x = 0.5, y = 0.6, factions = names,
     standings = { [People.ID] = 12400, [69] = 12400, [72] = 9000 }, done = { [1] = true, [9] = true }, log = { [2] = true, [202] = true },
     ready = { [2] = true }, bags = { [10] = 7 } })
@@ -231,6 +256,21 @@ for _, locale in ipairs({ "frFR", "enUS" }) do
   stub, E = open(locale, { real = true, side = "Horde", race = 2, level = 60, map = 1454, x = 0.5, y = 0.6, money = 3000000, factions = names,
     spells = { [33388] = true }, standings = { [76] = 4000, [81] = 3100, [68] = 500, [530] = 3100 }, bags = { [14047] = 143, [2592] = 60 } })
   capitals({ 76, 81, 68, 530, 529 })
+  -- The others, of both sides: only what changes from one to the next.
+  for _, id in ipairs({ 21, 2827, 609, 59, 809, 909, 349, 92, 93, 749, 471, 87, 730, 729, 890, 889, 509, 510, 2740, 2747, 2758, 2765,
+    2778, 2779, 2782, 2787, 2586, 2587, 2798, 2799, 2819, 2826, 630 }) do
+    local side = E.Factions.Get(id).side or "Alliance"
+    stub, E = open(locale, { real = true, side = side, race = side == "Horde" and 2 or 1, class = "ROGUE", level = 60, map = 1451, x = 0.5, y = 0.6,
+      factions = names, standings = { [id] = STARTS[id] or 0 }, words = WORDS[locale] })
+    EmissaryCharDB.faction = id
+    for _, page in ipairs(id == 21 and { "FACTIONS", "QUESTS", "PLAN", "GIFTS" } or { "QUESTS", "PLAN", "GIFTS" }) do
+      if page ~= "GIFTS" or E.Factions.Get(id).donations then
+        E.Window.page = page
+        E.Window.Rebuild()
+        show(stub, E.Window.frame, locale .. " " .. E.Factions.Get(id).key .. " " .. page)
+      end
+    end
+  end
   for _, message in ipairs(stub.errors) do io.stderr:write(message, "\n") end
 end
 

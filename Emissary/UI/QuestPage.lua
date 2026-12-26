@@ -187,7 +187,7 @@ function QuestPage.Refresh(faction, c, top)
   QuestPage.kept = nil
   for id, button in pairs(QuestPage.filters) do button.Select(id == filter) end
   QuestPage.list.Set(QuestPage.entries, not (top or moved))
-  local empty = E.Quests.Known(faction) and L["EMPTY_" .. filter] or L.NOT_YET
+  local empty = E.Quests.Known(faction) and L["EMPTY_" .. filter] or E.Names.Silence(faction)
   QuestPage.empty:SetText(#QuestPage.entries == 0 and empty or "")
   local progress, points = E.Quests.Progress(faction, c), 0
   for _, entry in ipairs(QuestPage.entries) do points = points + entry.points end

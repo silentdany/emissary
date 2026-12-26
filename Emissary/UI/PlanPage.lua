@@ -29,11 +29,12 @@ local function fillRow(row, step)
     row.name:SetText(E.Names.Map(step.map))
     row.what:SetText((#step.entries == 1 and L.QUEST_ONE or L.QUESTS_MANY):format(#step.entries))
   elseif step.kind == "SHARE" then
-    row.icon:SetTexture(E.Themes[step.faction.theme].icon)
+    row.icon:SetTexture(E.Look(step.faction).icon)
     row.name:SetText(L.SHARE:format(E.Names.Faction(step.faction)))
-    row.what:SetText(L.SHARE_WHAT:format(E.Names.Number(#step.entries), EmissaryDB.config.spillover.rate * 100))
+    row.what:SetText(L.SHARE_WHAT:format(E.Names.Number(#step.entries),
+      E.Spillover.Rate(step.faction, EmissaryDB.config.spillover) * 100))
   elseif step.kind == "ROUND" then
-    row.icon:SetTexture(E.Themes[PlanPage.faction.theme].icon)
+    row.icon:SetTexture(E.Look(PlanPage.faction).icon)
     row.name:SetText((step.times == 1 and L.ROUND_ONE or L.ROUNDS_MANY):format(E.Names.Number(step.times)))
     local level, into = E.Standing.Of(step.to)
     local goal = E.Names.Level(level)
@@ -65,9 +66,11 @@ function PlanPage.Go(step)
   E.QuestPage.Open(step.entries[step.kind == "ROUND" and #step.entries or 1].quest.id)
 end
 
--- The name of a plan. Gifts that cannot be bought ask for other words.
+-- The name of a plan. Gifts that are not cloth ask for other words.
 local function name(id, faction)
-  if id == "CHEAP" and faction.donations and faction.donations.bound then id = "CHEAP_BOUND" end
+  local gifts = faction.donations
+  if id == "HUNT" and not (gifts and faction.hunt.cap < E.Standing.EXALTED) then return "HUNT_ONLY" end
+  if gifts and #gifts.once == 0 and (id == "CHEAP" or id == "FAST") then return id .. "_GOODS" end
   return id
 end
 
@@ -117,7 +120,7 @@ local function numbers(plan)
     if step.kind == "HUNT" then hunt = step end
   end
   local lines = {}
-  if quests > 0 then lines[1] = L.PLAN_QUESTS:format(E.Names.Number(quests), E.Names.Number(points)) end
+  if quests > 0 then lines[1] = (quests == 1 and L.PLAN_QUEST or L.PLAN_QUESTS):format(E.Names.Number(quests), E.Names.Number(points)) end
   if others > 0 then lines[#lines + 1] = L.PLAN_SHARED:format(E.Names.Number(others), E.Names.Number(shared)) end
   if hunt then
     lines[#lines + 1] = L.PLAN_HUNT:format(L["HUNT_" .. PlanPage.faction.hunt.prey]:format(E.Names.Number(hunt.kills)), hunt.each,
@@ -131,7 +134,8 @@ local function numbers(plan)
     end
   end
   -- Any of them does: the others take the place of the last one.
-  if #cloth > 0 and PlanPage.faction.donations.bound then
+  local again = plan.gifts and plan.gifts.again
+  if #cloth > 0 and PlanPage.faction.donations.bound and not (again and again.also) then
     for _, gift in ipairs(plan.gifts.others) do
       cloth[#cloth + 1] = L.PLAN_OR:format(E.Names.Number(gift.missing), E.Names.Item(gift.item, PlanPage.faction))
     end
@@ -150,7 +154,7 @@ function PlanPage.Refresh(faction, c)
   PlanPage.list.Set(plan.steps, PlanPage.shown == id)
   PlanPage.shown = id
   local arrived = plan.reached and #plan.steps == 0
-  PlanPage.empty:SetText(#plan.steps > 0 and "" or arrived and L.PLAN_ARRIVED or E.Quests.Known(faction) and L.PLAN_EMPTY or L.NOT_YET)
+  PlanPage.empty:SetText(#plan.steps > 0 and "" or arrived and L.PLAN_ARRIVED or E.Quests.Known(faction) and L.PLAN_EMPTY or E.Names.Silence(faction))
   local goal = E.Names.Level((E.Standing.Of(plan.target)))
   local flow, Put = PlanPage.flow, PlanPage.flow.Put
   flow.Start(14)
@@ -169,7 +173,9 @@ function PlanPage.Refresh(faction, c)
   Put(PlanPage.result, result, 10)
   local level = E.Strategy.Level(id, faction)
   local note = level and c.level < level and L.PLAN_FOR:format(level) or nil
-  if id == "HUNT" then note = L["HUNT_NOTE_" .. faction.hunt.prey] .. (note and "\n" .. note or "") end
-  if id ~= "FAST" and not E.Quests.Known(faction) then note = L.NOT_YET end
+  if id == "HUNT" then
+    local low = E.Hunt.Low(E.Hunt.Camp(faction, c), c) and L.HUNT_LOW or note
+    note = L["HUNT_NOTE_" .. faction.hunt.prey] .. (low and "\n" .. low or "")
+  end
   Put(PlanPage.note, note, 10)
 end

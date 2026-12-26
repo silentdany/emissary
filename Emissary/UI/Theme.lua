@@ -68,21 +68,22 @@ local SQUARE = 256
 
 function Theme.Tiles(parent, x, y, width, height, picture, options)
   local TILE = picture.tile or SQUARE
+  local TALL = picture.tall or TILE
   local columns, rows = picture.columns or 1, picture.rows or 1
-  local view = picture.view or { 0, 0, columns * TILE, rows * TILE }
+  local view = picture.view or { 0, 0, columns * TILE, rows * TALL }
   local kx, ky = width / (view[3] - view[1]), height / (view[4] - view[2])
   local tiles = {}
   for row = 0, rows - 1 do
     for column = 0, columns - 1 do
       local left, right = math.max(view[1], column * TILE), math.min(view[3], (column + 1) * TILE)
-      local top, bottom = math.max(view[2], row * TILE), math.min(view[4], (row + 1) * TILE)
+      local top, bottom = math.max(view[2], row * TALL), math.min(view[4], (row + 1) * TALL)
       if right > left and bottom > top then
         -- Whole pixels, or a line shows between two squares.
         local x1, x2 = math.floor((left - view[1]) * kx + 0.5), math.floor((right - view[1]) * kx + 0.5)
         local y1, y2 = math.floor((top - view[2]) * ky + 0.5), math.floor((bottom - view[2]) * ky + 0.5)
         tiles[#tiles + 1] = Theme.Image(parent, x + x1, y + y1, x2 - x1, y2 - y1, {
             file = picture.file .. (picture.columns and row * columns + column + 1 or ""), layer = options.layer, level = options.level,
-            coords = { left / TILE - column, right / TILE - column, top / TILE - row, bottom / TILE - row },
+            coords = { left / TILE - column, right / TILE - column, top / TALL - row, bottom / TALL - row },
           })
       end
     end

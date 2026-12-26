@@ -13,7 +13,7 @@ local function moved(frame)
 end
 
 local function build(faction)
-  local theme = E.Themes[faction.theme]
+  local theme = E.Look(faction)
   local frame = Theme.Window(MiniPanel.WIDTH, MiniPanel.HEIGHT, theme.backdrop, moved)
   local place = EmissaryCharDB.mini.place
   frame:ClearAllPoints()

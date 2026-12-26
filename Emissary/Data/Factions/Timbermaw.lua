@@ -17,7 +17,7 @@ end
 Emissary.Factions.Add({
   id = ID, key = "TIMBERMAW", theme = "TIMBERMAW",
   items = { [FEATHER] = "Deadwood Headdress Feather", [BEADS] = "Winterfall Spirit Beads" },
-  donations = { once = {}, again = { 8467, 8469 }, bound = true, icon = "Interface\\Icons\\INV_Feather_13" },
+  donations = { once = {}, again = { 8467, 8469 }, bound = true, aside = "KILLS", icon = "Interface\\Icons\\INV_Feather_13" },
   hunt = {
     points = 5, cap = 21000, prey = "FURBOLG",
     camps = { -- from the weakest to the strongest

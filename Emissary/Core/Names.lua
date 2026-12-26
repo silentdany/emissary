@@ -36,13 +36,21 @@ function Names.ItemIcon(id)
 end
 
 function Names.Map(map)
-  local info = map and Safe.Read(C_Map and C_Map.GetMapInfo, map)
+  local info = map and map > 0 and Safe.Read(C_Map and C_Map.GetMapInfo, map)
   return type(info) == "table" and info.name or L.ELSEWHERE
 end
 
 function Names.Faction(faction)
   local data = Safe.Read(C_Reputation and C_Reputation.GetFactionDataByID, faction.id)
   return type(data) == "table" and Safe.Value(data.name) or L["FACTION_" .. faction.key]
+end
+
+-- Why a faction has no quest to show: all we have on it, or the words of the
+-- game about it and what the notebook will do.
+function Names.Silence(faction)
+  if faction.hunt or faction.donations then return L.QUESTS_NONE end
+  local words = Safe.FactionWords(faction.id)
+  return (words and words .. "\n\n" or "") .. L.NOT_YET
 end
 
 -- The game's own words for its levels: "Honored", "Honoré".

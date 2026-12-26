@@ -60,7 +60,7 @@ function DonationPage.Build(view, faction)
   -- What is bound to the one who finds it has no price.
   local bound = faction.donations and faction.donations.bound or false
   DonationPage.view = view
-  Theme.Text(view, "GameFontNormal", 4, 8, 340, 14, { color = Theme.GOLD, text = bound and L.GIFTS_TITLE_BOUND or L.GIFTS_TITLE })
+  DonationPage.title = Theme.Text(view, "GameFontNormal", 4, 8, 340, 14, { color = Theme.GOLD })
   for key, x in pairs(COLUMNS) do
     if key ~= "PRICE" or not bound then
       Theme.Text(view, "GameFontNormalSmall", x - 10, 10, key == "PRICE" and 104 or 88, 12, { align = "RIGHT", text = L["COLUMN_" .. key] })
@@ -77,14 +77,20 @@ function DonationPage.Build(view, faction)
   DonationPage.empty = Theme.Text(view, "GameFontNormal", 160, 130, 428, 60, { align = "CENTER" })
 end
 
-local function fillRow(row, gift, faction)
+-- The quest that opens a gift. Cloth opens cloth: its lines say it already.
+local function opener(gift, faction, c)
+  if #faction.donations.once > 0 then return nil end
+  for _, id in ipairs(E.Quests.Before(gift.quest)) do
+    local quest = faction.quests[id]
+    if quest and not c.done(id) and E.Quests.Status(faction, quest, c) ~= "NEVER" then return quest end
+  end
+end
+
+local function fillRow(row, gift, faction, c)
   row.item = gift.item
+  local first = opener(gift, faction, c)
   row.icon:SetTexture(E.Names.ItemIcon(gift.item) or E.ZONE_ICON)
   row.name:SetText(E.Names.Item(gift.item, faction))
-  local times = gift.times > 1 and L.GIFT_TIMES:format(E.Names.Number(gift.times), gift.each) or L.GIFT_ONCE
-  if gift.status == "LATER" then times = L.STATUS_LATER:format(gift.quest.min) end
-  if gift.status == "LOCKED" and gift.quest.any then times = L.STATUS_LOCKED:format(E.Names.Quest(faction.quests[gift.quest.any[1]])) end
-  row.what:SetText(times .. L.GIFT_POINTS:format(E.Names.Number(gift.points)))
   row.NEED:SetText(E.Names.Number(gift.need))
   row.OWN:SetText(E.Names.Number(math.min(gift.own, gift.need)))
   row.MISSING:SetText(E.Names.Number(gift.missing))
@@ -92,6 +98,11 @@ local function fillRow(row, gift, faction)
   local price = EmissaryDB.prices[gift.item]
   -- Never under the fingers of the player.
   if not row.price:HasFocus() then row.price:SetText(price and tostring(price / 100) or "") end
+  if gift.with then return row.what:SetText(L.GIFT_WITH:format(gift.each, E.Names.Item(gift.with, faction))) end
+  local times = gift.times > 1 and L.GIFT_TIMES:format(E.Names.Number(gift.times), gift.each) or L.GIFT_ONCE
+  if gift.status == "LATER" then times = L.STATUS_LATER:format(gift.quest.min) end
+  if gift.status == "LOCKED" and first then times = L.STATUS_LOCKED:format(E.Names.Quest(first)) end
+  row.what:SetText(times .. L.GIFT_POINTS:format(E.Names.Number(gift.points)))
 end
 
 -- The same item twice (60 to give once, then by 20): what we hold counts once.
@@ -112,28 +123,37 @@ function DonationPage.Refresh(faction, c)
   local gifts = {}
   for _, gift in ipairs(plan.once) do gifts[#gifts + 1] = gift end
   gifts[#gifts + 1] = plan.again
+  local also = plan.again and plan.again.also
+  for _, entry in ipairs(also or {}) do
+    entry.with = plan.again.item
+    gifts[#gifts + 1] = entry
+  end
   local bound = faction.donations and faction.donations.bound
-  for _, gift in ipairs(bound and plan.others or {}) do gifts[#gifts + 1] = gift end
+  local either = bound and not also -- each line alone is enough
+  for _, gift in ipairs(either and plan.others or {}) do gifts[#gifts + 1] = gift end
+  DonationPage.title:SetText(either and #gifts > 1 and L.GIFTS_TITLE_BOUND or L.GIFTS_TITLE)
   local cost, known = E.Donations.Cost(plan, EmissaryDB.prices) -- before the split below
   share(gifts)
   for i, row in ipairs(DonationPage.rows) do
     row:SetShown(gifts[i] ~= nil)
-    if gifts[i] then fillRow(row, gifts[i], faction) end
+    if gifts[i] then fillRow(row, gifts[i], faction, c) end
   end
   local goal = E.Names.Level((E.Standing.Of(target)))
   DonationPage.empty:SetText(#gifts > 0 and "" or points >= target and L.PLAN_ARRIVED or L.GIFTS_NONE)
-  local lines = { (bound and L.GIFTS_TOTAL_BOUND or L.GIFTS_TOTAL):format(goal) }
+  local lines = { (either and #gifts > 1 and L.GIFTS_TOTAL_BOUND or L.GIFTS_TOTAL):format(goal) }
   if not bound then lines[2] = known and L.GIFTS_COST:format(E.Names.Money(cost)) or L.GIFTS_NO_PRICE end
   if E.Quests.Known(faction) then
     lines[#lines + 1] = L.GIFTS_QUESTS:format(E.Names.Number(E.Quests.Progress(faction, c).left))
   end
-  if bound then lines[#lines + 1] = L.GIFTS_KILLS end
+  local aside = faction.donations and faction.donations.aside
+  if aside then lines[#lines + 1] = L["GIFTS_" .. aside] end
   DonationPage.total:SetText(table.concat(lines, "\n"))
   -- The other donation, alone, for the same distance.
-  local other = E.Donations.Compare(faction, c, points, target)[2]
+  local other = plan.others[1]
   local bonus = bound and plan.again and plan.again.quest.bonus
   local words = bonus and L.GIFTS_BONUS:format(E.Names.Item(bonus[1], faction), bonus[2])
-    or not bound and other and L.GIFTS_OTHER:format(E.Names.Number(other.need), E.Names.Item(other.item, faction))
+    or not either and other and (other.also and L.GIFTS_OTHER_WITH or L.GIFTS_OTHER)
+      :format(E.Names.Number(other.need), E.Names.Item(other.item, faction))
   DonationPage.other:SetText(words or "")
   local quest = faction.donations and faction.quests[faction.donations.again[1]]
   DonationPage.place = quest and quest.start

@@ -132,6 +132,12 @@ describe("Spillover", function()
     assert.are.equal(0, gain(1, 76))
   end)
 
+  it("passes half to the cities of the Cartel, whatever the settings", function()
+    local city = { id = 21, group = "CARTEL", quests = {} }
+    assert.are.equal(50, E.Spillover.Gain(city, faction.quests[1], 2827, 0, People.Character(), rules))
+    assert.are.equal(0, E.Spillover.Gain(city, faction.quests[1], 72, 0, People.Character(), rules))
+  end)
+
   it("passes nothing from the starting zones, nor over the cap", function()
     assert.are.equal(0, gain(9, 72))
     assert.are.equal(0, gain(1, 72, 42000))
@@ -194,6 +200,56 @@ describe("The donations", function()
   it("compare with the other donation alone", function()
     local lines = E.Donations.Compare(faction, People.Character({ diplomat = 5 }), 0, 1100)
     assert.are.same({ 400, 200 }, { lines[1].need, lines[2].need })
+  end)
+end)
+
+describe("A gift with a limit", function()
+  local ours, c
+  local function show(rep, item, change)
+    local quest = { name = "Gift " .. item, level = 60, min = 1, rep = rep, donation = true, repeatable = true, items = { { item, 5 } } }
+    for key, value in pairs(change) do quest[key] = value end
+    return quest
+  end
+  before_each(function()
+    ours = People.Faction({ id = 910, group = false, donations = { once = {}, again = { 2, 1 } }, quests = {
+      [1] = show(100, 21, { below = 5500 }), [2] = show(100, 22, { standing = { 910, 5500 } }) } })
+    for id, quest in pairs(ours.quests) do quest.id = id end
+  end)
+  local function plan(points, target)
+    c = People.Character({ standings = { [910] = points } })
+    return E.Donations.Plan(ours, c, points, target)
+  end
+
+  it("goes up to the standing where the best one is taken", function()
+    local p = plan(0, 42000)
+    assert.are.same({ 1, 21, 55, 22, 365, 0 }, { #p.once, p.once[1].item, p.once[1].times, p.again.item, p.again.times, #p.others })
+    assert.is_true(p.points >= 42000)
+  end)
+
+  it("does alone for a near target", function()
+    local p = plan(0, 3000)
+    assert.are.same({ 1, 30, 3000 }, { #p.once, p.once[1].times, p.points })
+    assert.is_nil(p.again)
+  end)
+
+  it("is refused once we are known", function()
+    local p = plan(6000, 9000)
+    assert.are.same({ 0, 30 }, { #p.once, p.again.times })
+    assert.are.equal("NEVER", E.Quests.Status(ours, ours.quests[1], c))
+  end)
+
+  it("may take several items at once", function()
+    ours.quests[2].items = { { 22, 1 }, { 23, 2 } }
+    local p = E.Donations.Plan(ours, People.Character({ standings = { [910] = 6000 }, bags = { [23] = 10 } }), 6000, 7000)
+    assert.are.same({ { item = 22, need = 10, own = 0, missing = 10 }, { item = 23, need = 20, own = 10, missing = 10 } }, E.Donations.Items(p))
+  end)
+end)
+
+describe("A quest for a range of levels", function()
+  it("closes above it, unless it is already in the log", function()
+    faction.quests[4].classes, faction.quests[4].max = nil, 19
+    local function at(level, log) return E.Quests.Status(faction, faction.quests[4], People.Character({ level = level, log = log })) end
+    assert.are.same({ "LATER", "OPEN", "NEVER", "ACTIVE" }, { at(9), at(19), at(20), at(20, { 4 }) })
   end)
 end)
 

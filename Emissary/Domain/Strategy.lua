@@ -5,11 +5,13 @@
 --   ROUNDS    the only way of a faction whose quests are always the same ones
 --   HUNT      the only way of a faction that pays for each creature killed:
 --             every quest left, the hunt, then what the creatures wore
+--   FOLLOW    nobody we may quote says what this faction pays: no plan, but
+--             the notebook lists its quests as we hand them in
 -- Each answers { steps, points, target, reached }. A step is
 --   { kind = "ZONE", map, entries, points },  { kind = "GIFT", gift, points }
 --   { kind = "ROUND", ... } (Domain/Rounds.lua),  { kind = "HUNT", ... } (Domain/Hunt.lua)
 --   or { kind = "SHARE", faction, entries, points }: the quests of another
---   capital, for the part that comes to us (Domain/Spillover.lua)
+--   city, for the part that comes to us (Domain/Spillover.lua)
 local E = Emissary
 
 local Strategy = { LIST = { "LEVELING", "CHEAP", "FAST" }, MAX_LEVEL = 60 }
@@ -19,7 +21,8 @@ E.Strategy = Strategy
 function Strategy.For(faction)
   if faction.rounds then return { "ROUNDS" } end
   if faction.hunt then return { "HUNT" } end
-  return faction.donations and faction.donations.bound and { "LEVELING", "CHEAP" } or Strategy.LIST
+  if not faction.donations and not E.Quests.Known(faction) then return { "FOLLOW" } end
+  return faction.donations and not faction.donations.bound and Strategy.LIST or { "LEVELING", "CHEAP" }
 end
 
 -- Quests grouped by the map of the one who gives them.
@@ -68,7 +71,7 @@ local function addRichest(result, faction, c)
   addZones(result, list)
 end
 
--- Then what the other capitals pass on, one step for each.
+-- Then what the other cities pass on, one step for each.
 local function addShares(result, faction, c, filter)
   for _, share in ipairs(result.rules and E.Spillover.List(faction, c, filter, result.rules) or {}) do
     if result.points >= result.target then return end
@@ -95,6 +98,7 @@ local BUILD = {
     addShares(result, faction, c, "LEVEL")
   end,
   FAST = addGifts,
+  FOLLOW = function() end,
   ROUNDS = function(result, faction, c)
     local plan = E.Rounds.Plan(faction, c, result.points, result.target)
     result.steps, result.points = plan.steps, plan.points
@@ -117,12 +121,12 @@ local BUILD = {
 
 -- The level a plan counts on, when it does.
 function Strategy.Level(id, faction)
-  if id == "LEVELING" then return nil end
+  if id == "LEVELING" or id == "FOLLOW" then return nil end
   if id == "HUNT" then return E.Quests.Level(faction) end
   return id == "ROUNDS" and E.Rounds.Level(faction) or Strategy.MAX_LEVEL
 end
 
--- `rules` is the sharing between capitals, left out when it must not count.
+-- `rules` is the sharing between cities, left out when it must not count.
 function Strategy.Build(id, faction, c, target, rules)
   local result = { id = id, steps = {}, points = c.standing(faction.id), target = target, rules = rules }
   if result.points < target then BUILD[id](result, faction, c) end
