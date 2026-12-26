@@ -1,5 +1,6 @@
 -- The data files: every faction is whole, and points at things that exist.
 local Stub = require("helpers.wow_stub")
+local People = require("helpers.people")
 
 local E = Stub.Pure("Domain/Standing.lua", "Domain/Factions.lua", "Domain/Quests.lua", "Data/Themes.lua")
 for path in io.popen("ls Emissary/Data/Factions/*.lua"):lines() do dofile(path) end
@@ -40,4 +41,31 @@ describe("The data of", function()
       end
     end)
   end
+end)
+
+describe("A level 60 who does everything", function()
+  -- Every class of every people of the Alliance: nothing may stay shut for good.
+  local PEOPLES = { [1] = "WARRIOR PALADIN ROGUE PRIEST MAGE WARLOCK", [3] = "WARRIOR PALADIN HUNTER ROGUE PRIEST",
+    [4] = "WARRIOR HUNTER ROGUE PRIEST DRUID", [7] = "WARRIOR ROGUE MAGE WARLOCK" }
+  local faction = E.Factions.Get(69)
+
+  it("opens every quest of Darnassus made for them", function()
+    for race, classes in pairs(PEOPLES) do
+      for class in classes:gmatch("%u+") do
+        local done, moved = {}, true
+        local c = People.Character({ level = 60, race = race, class = class, skills = { [171] = 300, [185] = 300 } })
+        c.side = "Alliance"
+        c.done = function(id) return done[id] or false end
+        while moved do
+          moved = false
+          for id, quest in pairs(faction.quests) do
+            if E.Quests.Status(faction, quest, c) == "OPEN" and not done[id] then done[id], moved = true, true end
+          end
+        end
+        for id, quest in pairs(faction.quests) do
+          assert.are_not.equal("LOCKED", E.Quests.Status(faction, quest, c), race .. " " .. class .. " " .. id .. " " .. quest.name)
+        end
+      end
+    end
+  end)
 end)

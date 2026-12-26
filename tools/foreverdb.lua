@@ -1,0 +1,230 @@
+-- Writes the quest list of a faction from the add-on of ForeverDB.net
+-- (GPL-3.0, credit required: docs/DATA.md).
+--
+--   lua5.1 tools/foreverdb.lua <ForeverDB/Data> Darnassus Emissary/Data/Factions/Darnassus.lua > Emissary/Data/Factions/DarnassusQuests.lua
+--
+-- The third argument is our own file of the faction: its quests are left alone.
+-- Their files are run without any access to Lua's functions: they only fill a table.
+local folder, NAME = arg[1], arg[2]
+
+local ours
+Emissary = { Factions = { Add = function(faction) ours = faction end } }
+dofile(arg[3])
+
+local db = {}
+for _, file in ipairs({ "QuestGuide", "QuestForever", "QuestClassic", "QuestQuestie" }) do
+  local run = assert(loadfile(folder .. "/" .. file .. ".lua"))
+  setfenv(run, {})
+  run("ForeverDB", db)
+end
+local build = assert(io.open(folder .. "/QuestGuide.lua")):read("*l"):match("build (%d[%d%.]*%d)")
+
+-- ForeverDB keeps the points of Classic. The game stores a tier, and table
+-- QuestFactionReward of the client 1.60.1 gives its points in Forever. 50 and
+-- 100 are no tier of Classic: they are already right.
+local TIERS = { [10] = 10, [25] = 25, [75] = 50, [150] = 75, [250] = 100, [350] = 150, [500] = 200, [50] = 50, [100] = 100 }
+
+-- Quests of a holiday (Hallow's End, Harvest Festival): not something to plan.
+local HOLIDAY = { [1658] = true, [8149] = true }
+
+local function split(text)
+  local out = {}
+  for part in ((text or "") .. "|"):gmatch("([^|]*)|") do out[#out + 1] = part end
+  return out
+end
+local function filled(...)
+  for i = 1, select("#", ...) do
+    local value = select(i, ...)
+    if value and value ~= "" then return value end
+  end
+  return nil
+end
+local function ids(text)
+  local out = {}
+  for id in (text or ""):gmatch("%d+") do out[#out + 1] = tonumber(id) end
+  return #out > 0 and out or nil
+end
+local function bits(mask)
+  local out = {}
+  for i = 1, 11 do
+    if math.floor(mask / 2 ^ (i - 1)) % 2 == 1 then out[#out + 1] = i end
+  end
+  return out
+end
+
+-- The first spot of a list: base 36, map * 1e6 + x * 10 * 1e3 + y * 10.
+local function spot(text)
+  local value = text and tonumber(text:match("%S+") or "", 36)
+  if not value then return nil end
+  local map = math.floor(value / 1e6)
+  local rest = value - map * 1e6
+  return { map = map, x = math.floor(rest / 1000) / 10, y = rest % 1000 / 10 }
+end
+
+-- Who gives or takes, and where: what players saw in Forever comes first.
+local function person(id, side, who)
+  local kind, number = (who or ""):match("^(%a)(%d+)")
+  if not kind then return nil end
+  number = tonumber(number)
+  local seen, map = db.qfSeen[id], db.qfPoi[id]
+  local place = spot(filled(seen and seen[side], map and map[side])) or {}
+  local name
+  if kind == "n" then
+    local classic, questie = split(db.qcNpc[number]), split(db.qqNpc[number])
+    name = filled(db.qfNpcNames[number], classic[1], questie[1])
+    if not place.map then place = spot(filled(db.qfNpcSpots[number], questie[2], classic[2])) or {} end
+  elseif kind == "o" then
+    local classic, questie = split(db.qcObj[number]), split(db.qqObj[number])
+    name = filled(classic[1], questie[1])
+    if not place.map then place = spot(filled(questie[2], classic[2])) or {} end
+  else
+    name = db.qfItems[number]
+    place = {} -- an item drops here and there: no place to send anyone
+  end
+  place.name = name
+  return name and place or nil
+end
+
+local CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", [7] = "SHAMAN", [8] = "MAGE", [9] = "WARLOCK", [11] = "DRUID" }
+local ALLIANCE, RACES = { [1] = true, [3] = true, [4] = true, [7] = true }, { [77] = true, [178] = true, [255] = true, [0] = true }
+local KINDS = { d = "DUNGEON", g = "GROUP", r = "RAID" }
+
+local items, dropped = {}, {}
+
+local function read(id, points)
+  local forever, classic, questie = split(db.qfQuests[id]), split(db.qcQuests[id]), split(db.qqQuests[id])
+  local name = filled(forever[1], classic[1], questie[1])
+  if not name then return nil end
+  local flags = classic[14] or ""
+  if points > 0 and (db.qcGone[id] or db.qfRemoved[id] or HOLIDAY[id] or flags:find("p")) then
+    dropped[#dropped + 1] = id .. " " .. name
+    return nil
+  end
+  local quest = {
+    name = name, rep = points,
+    level = tonumber(filled(forever[2], questie[2], classic[2])) or 1,
+    min = math.max(1, tonumber(filled(forever[3], questie[3], classic[3])) or 1),
+    start = person(id, "s", filled(forever[5], questie[5], classic[10])),
+    finish = person(id, "e", filled(forever[6], questie[6], classic[11])),
+    after = ids(classic[7]), any = ids(classic[8]), kind = KINDS[flags:match("[rdg]") or ""],
+  }
+  quest.zone = quest.start and quest.start.map or quest.finish and quest.finish.map
+  if quest.any and #quest.any == 1 then quest.after, quest.any = quest.after or quest.any, nil end
+  local side = filled(classic[4], forever[11])
+  if side then quest.side = side == "a" and "Alliance" or side == "h" and "Horde" or nil end
+  local races = tonumber(classic[6]) or 0
+  if not RACES[races] then
+    quest.races = {}
+    for _, race in ipairs(bits(races)) do if ALLIANCE[race] or quest.side ~= "Alliance" then table.insert(quest.races, race) end end
+  end
+  local classes = tonumber(filled(classic[5])) or 0
+  if classes > 0 then
+    quest.classes = {}
+    for _, class in ipairs(bits(classes)) do table.insert(quest.classes, CLASSES[class]) end
+  end
+  local group = classic[9] ~= "0" and db.qcExcl[tonumber(classic[9]) or 0]
+  for _, other in ipairs(ids(type(group) == "string" and group or nil) or {}) do
+    if other ~= id then
+      quest.excludes = quest.excludes or {}
+      table.insert(quest.excludes, other)
+    end
+  end
+  for item, count in (";" .. (classic[12] or "")):gmatch(";i(%d+):(%d+)") do
+    item = tonumber(item)
+    if db.qfItems[item] then
+      quest.items = quest.items or {}
+      table.insert(quest.items, { item, tonumber(count) })
+      items[item] = db.qfItems[item]
+    end
+  end
+  local skill, rank = (classic[13] or ""):match("^(%d+):(%d+)")
+  if skill then quest.skill = { tonumber(skill), tonumber(rank) } end
+  return quest
+end
+
+-- The quests that pay, then every step that leads to them.
+local quests, order, queue = {}, {}, {}
+local function add(id, points)
+  if quests[id] or ours.quests[id] then return end
+  local quest = read(id, points)
+  if not quest then return end
+  quests[id] = quest
+  order[#order + 1], queue[#queue + 1] = id, id
+end
+local pays = {}
+for id, text in pairs(db.qgQuests) do
+  for faction, points in (split(text)[11] or ""):gmatch("(%d+):(%-?%d+)") do
+    if db.qgS[tonumber(faction)] == NAME and tonumber(points) > 0 then
+      pays[id] = assert(TIERS[tonumber(points)], "no tier for " .. points)
+    end
+  end
+end
+for id, points in pairs(pays) do add(id, points) end
+while #queue > 0 do
+  local quest = quests[table.remove(queue)]
+  for _, list in ipairs({ quest.after or {}, quest.any or {} }) do
+    for _, id in ipairs(list) do add(id, pays[id] or 0) end
+  end
+end
+table.sort(order)
+
+-- A step of the other side leads us nowhere.
+for i = #order, 1, -1 do
+  local quest = quests[order[i]]
+  if ours.side and quest.side and quest.side ~= ours.side then
+    quests[order[i]] = nil
+    table.remove(order, i)
+  end
+end
+for _, id in ipairs(order) do
+  for _, key in ipairs({ "after", "any" }) do
+    local kept = {}
+    for _, other in ipairs(quests[id][key] or {}) do
+      if quests[other] or ours.quests[other] then kept[#kept + 1] = other end
+    end
+    quests[id][key] = #kept > 0 and kept or nil
+  end
+end
+
+-- Writing it down.
+local FIELDS = { "name", "level", "min", "zone", "rep", "side", "races", "classes", "kind", "start", "finish", "after", "any", "excludes", "skill", "items" }
+local function write(value)
+  if type(value) == "string" then return ("%q"):format(value) end
+  if type(value) ~= "table" then return tostring(value) end
+  local out = {}
+  for _, item in ipairs(value) do out[#out + 1] = write(item) end
+  for _, key in ipairs({ "map", "x", "y" }) do
+    if value[key] then out[#out + 1] = key .. " = " .. write(value[key]) end
+  end
+  if value.name then table.insert(out, 1, "name = " .. write(value.name)) end
+  return "{ " .. table.concat(out, ", ") .. " }"
+end
+
+print("-- Data: ForeverDB.net (https://foreverdb.net), build " .. build .. ". Reuse requires this credit: see NOTICE.txt (GPL-3.0 section 7(b)).")
+print("-- Derived from their Data/QuestForever.lua, QuestClassic.lua (CMaNGOS classic-db, GPL-3.0), QuestQuestie.lua")
+print("-- (QuestieDB, GPL-3.0) and QuestGuide.lua. Written by tools/foreverdb.lua: do not edit by hand.")
+print("-- Points: the tier of Classic, at the rate of table QuestFactionReward of the client. Expected, not yet seen.")
+print("-- luacheck: max line length 999")
+print(("Emissary.Factions.AddQuests(%s, {"):format(ours.id))
+local list = {}
+for item in pairs(items) do list[#list + 1] = item end
+table.sort(list)
+for _, item in ipairs(list) do print(("  [%d] = %q,"):format(item, items[item])) end
+print("}, {")
+local total, paying = 0, 0
+for _, id in ipairs(order) do
+  local quest, parts = quests[id], {}
+  for _, key in ipairs(FIELDS) do
+    if quest[key] ~= nil then parts[#parts + 1] = key .. " = " .. write(quest[key]) end
+  end
+  print(("  [%d] = { %s },"):format(id, table.concat(parts, ", ")))
+  if quest.rep > 0 then total, paying = total + quest.rep, paying + 1 end
+end
+print("})")
+table.sort(dropped)
+local noStart, noMap = {}, {}
+for _, id in ipairs(order) do
+  if not quests[id].start then noStart[#noStart + 1] = id elseif not quests[id].start.map then noMap[#noMap + 1] = id end
+end
+io.stderr:write(("%d quests pay %d points, %d steps pay nothing\nleft out: %s\nno giver: %s\nno place: %s\n"):format(
+  paying, total, #order - paying, table.concat(dropped, "; "), table.concat(noStart, " "), table.concat(noMap, " ")))

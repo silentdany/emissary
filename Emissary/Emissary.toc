@@ -7,6 +7,8 @@
 ## Category-frFR: Quêtes
 ## Author: silentdany
 ## Version: 0.1.0
+## X-License: GPL-3.0
+## X-Credits: Data from ForeverDB.net (https://foreverdb.net)
 ## SavedVariables: EmissaryDB
 ## SavedVariablesPerCharacter: EmissaryCharDB
 
@@ -30,8 +32,10 @@ Domain/Mount.lua
 
 Data/Themes.lua
 Data/Factions/Darnassus.lua
+Data/Factions/DarnassusQuests.lua
 
 Core/Character.lua
+Core/Learn.lua
 Core/Names.lua
 
 Map/Points.lua

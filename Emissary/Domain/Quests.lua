@@ -26,6 +26,19 @@ local function allowed(quest, c)
   return true
 end
 
+-- Do we have the profession it asks for?
+function Quests.Skilled(quest, c)
+  return not quest.skill or c.skill(quest.skill[1]) >= quest.skill[2]
+end
+
+-- The quests right before this one, whether all or one of them is needed.
+function Quests.Before(quest)
+  local out = {}
+  for _, id in ipairs(quest.after or {}) do out[#out + 1] = id end
+  for _, id in ipairs(quest.any or {}) do out[#out + 1] = id end
+  return out
+end
+
 -- The status of a quest for this character:
 --   DONE    READY (to hand in)    ACTIVE (in the log)    OPEN (go and take it)
 --   LATER   (level too low)       LOCKED (another quest first)
@@ -49,8 +62,22 @@ function Quests.Status(faction, quest, c, seen)
       end
     end
   end
+  -- One of these is enough.
+  if quest.any then
+    local one, possible = false, false
+    for _, id in ipairs(quest.any) do
+      local before = faction.quests[id]
+      if c.done(id) then one = true end
+      possible = possible or not before or Quests.Status(faction, before, c, seen) ~= "NEVER"
+    end
+    if not one and not possible then
+      seen[quest.id] = nil
+      return "NEVER"
+    end
+    locked = locked or not one
+  end
   seen[quest.id] = nil
-  if locked then return "LOCKED" end
+  if locked or not Quests.Skilled(quest, c) then return "LOCKED" end
   if c.level < quest.min then return "LATER" end
   return "OPEN"
 end
@@ -142,7 +169,7 @@ function Quests.Chain(faction, id)
   local found, queue = { [id] = true }, { id }
   local after = {}
   for _, quest in pairs(faction.quests) do
-    for _, previous in ipairs(quest.after or {}) do
+    for _, previous in ipairs(Quests.Before(quest)) do
       after[previous] = after[previous] or {}
       table.insert(after[previous], quest.id)
     end
@@ -150,7 +177,7 @@ function Quests.Chain(faction, id)
   while #queue > 0 do
     local current = table.remove(queue)
     local quest = faction.quests[current]
-    for _, list in ipairs({ quest and quest.after or {}, after[current] or {} }) do
+    for _, list in ipairs({ quest and Quests.Before(quest) or {}, after[current] or {} }) do
       for _, next in ipairs(list) do
         if not found[next] and faction.quests[next] then
           found[next] = true
@@ -165,7 +192,7 @@ function Quests.Chain(faction, id)
     if seen[quest.id] then return 0 end
     seen[quest.id] = true
     local deepest = 0
-    for _, previous in ipairs(quest.after or {}) do
+    for _, previous in ipairs(Quests.Before(quest)) do
       if found[previous] then deepest = math.max(deepest, 1 + depthOf(faction.quests[previous], seen)) end
     end
     depth[quest.id] = deepest

@@ -1,0 +1,30 @@
+Emissary, Reputation Planner
+Copyright (C) 2026 silentdany
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, version 3. It comes WITHOUT ANY WARRANTY. The full text is in
+LICENSE.txt.
+
+Quest lists (Data/Factions/*Quests.lua)
+---------------------------------------
+
+    Data from ForeverDB.net (https://foreverdb.net)
+
+Copyright (C) 2026 ForeverDB.net, GPL-3.0 with an attribution term (section
+7(b)): whoever takes this data further must keep the line that starts
+"-- Data: ForeverDB.net" in the files, and show the credit above, with its
+link, where the work lists its sources.
+
+Changes made by Emissary: only the quests of one faction and the steps that
+lead to them, another layout, and points at the rate of WoW: Forever.
+
+ForeverDB's data build on:
+- CMaNGOS classic-db (https://github.com/cmangos/classic-db), Copyright (C) the
+  CMaNGOS project and its contributors, GPL-3.0.
+- QuestieDB (https://github.com/Questie/QuestieDB), Copyright (C) the Questie
+  and QuestieDB contributors, GPL-3.0.
+Thank you to them all.
+
+World of Warcraft is a trademark of Blizzard Entertainment, Inc. Emissary is not
+affiliated with or endorsed by Blizzard Entertainment.

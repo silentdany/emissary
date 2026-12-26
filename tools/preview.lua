@@ -18,9 +18,21 @@ local ICONS = {
   [18766] = "Interface\\Icons\\Ability_Mount_WhiteTiger", [8629] = "Interface\\Icons\\Ability_Mount_BlackPanther",
 }
 local MAPS = {
-  frFR = { "Teldrassil", "Berceau-de-l'Hiver", [1457] = "Darnassus" },
-  enUS = { "Teldrassil", "Winterspring", [1457] = "Darnassus" },
+  frFR = { "Teldrassil", "Berceau-de-l'Hiver", [1457] = "Darnassus",
+    [1413] = "Les Tarides", [1422] = "Maleterres de l’ouest", [1423] = "Maleterres de l'est", [1425] = "Les Hinterlands", [1427] = "Gorge des Vents brûlants",
+    [1428] = "Steppes ardentes", [1431] = "Bois de la Pénombre", [1432] = "Loch Modan", [1433] = "Les Carmines", [1434] = "Vallée de Strangleronce",
+    [1437] = "Les Paluns", [1438] = "Teldrassil", [1439] = "Sombrivage", [1440] = "Orneval", [1441] = "Mille pointes",
+    [1442] = "Les Serres-Rocheuses", [1443] = "Désolace", [1444] = "Féralas", [1446] = "Tanaris", [1448] = "Gangrebois",
+    [1452] = "Berceau-de-l’Hiver", [1453] = "Hurlevent", [1455] = "Forgefer" },
+  enUS = { "Teldrassil", "Winterspring", [1457] = "Darnassus",
+    [1413] = "The Barrens", [1422] = "Western Plaguelands", [1423] = "Eastern Plaguelands", [1425] = "The Hinterlands", [1427] = "Searing Gorge",
+    [1428] = "Burning Steppes", [1431] = "Duskwood", [1432] = "Loch Modan", [1433] = "Redridge Mountains", [1434] = "Stranglethorn Vale",
+    [1437] = "Wetlands", [1438] = "Teldrassil", [1439] = "Darkshore", [1440] = "Ashenvale", [1441] = "Thousand Needles",
+    [1442] = "Stonetalon Mountains", [1443] = "Desolace", [1444] = "Feralas", [1446] = "Tanaris", [1448] = "Felwood",
+    [1452] = "Winterspring", [1453] = "Stormwind City", [1455] = "Ironforge" },
 }
+local ITEMS = { frFR = { [2592] = "Etoffe de laine", [4306] = "Etoffe de soie", [4338] = "Etoffe de tisse-mage", [14047] = "Etoffe runique",
+  [11040] = "Fibre d'aurore" } }
 
 local out = {}
 local function css(c, a) return ("rgba(%d,%d,%d,%s)"):format(c[1] * 255, c[2] * 255, c[3] * 255, a or c[4] or 1) end
@@ -133,7 +145,7 @@ local function crowd()
 end
 
 local function open(locale, options)
-  options.locale, options.maps, options.icons = locale, MAPS[locale], ICONS
+  options.locale, options.maps, options.icons, options.items = locale, MAPS[locale], ICONS, ITEMS[locale]
   local stub = Stub.New(options)
   local E = stub:Load(function(addon) addon.Factions.Add(crowd()) end)
   E.Window.Open()

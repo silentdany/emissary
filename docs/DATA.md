@@ -1,6 +1,6 @@
 # Data
 
-One file per faction in `Emissary/Data/Factions`, listed in `Emissary.toc`. Nothing else is needed: the engine and the window know no faction by name.
+One file per faction, and one more for its quest list, in `Emissary/Data/Factions`, listed in `Emissary.toc`. Nothing else is needed: the engine and the window know no faction by name.
 
 ## Fields
 
@@ -27,6 +27,9 @@ A quest:
 | `rep` | points, before any talent. 0 for a step that only opens the next one |
 | `start`, `finish` | `{ name, map, x, y }`, from 0 to 100 |
 | `after` | quests that must all be done first |
+| `any` | quests of which one is enough |
+| `kind` | `DUNGEON`, `GROUP`, `RAID` |
+| `skill` | `{ profession, rank }` |
 | `excludes` | quests that close this one |
 | `races`, `classes`, `side` | who may do it, everyone when left out |
 | `items` | `{ { id, count } }` to bring |
@@ -48,4 +51,24 @@ Only the live game can confirm: the price of Tiger Riding, and the real spillove
 
 ## The quest list
 
-Not in yet. Wowhead was the planned source, but it refuses automated readers: its robots.txt names AI tools, Claude included, and its pages answer "Request blocked". We do not go around that.
+`Emissary/Data/Factions/DarnassusQuests.lua` is written by a tool, never by hand:
+
+```
+lua5.1 tools/foreverdb.lua <ForeverDB/Data> Darnassus Emissary/Data/Factions/Darnassus.lua > Emissary/Data/Factions/DarnassusQuests.lua
+```
+
+**Source.** The add-on of [ForeverDB.net](https://foreverdb.net), under GPL-3.0 with a credit to show. That is why Emissary is under GPL-3.0 too, and why the first line of the file and `Emissary/NOTICE.txt` must stay. Wowhead refuses automated readers (robots.txt, "Request blocked"): we do not go around that.
+
+**What is in it.** 243 quests that pay reputation, 20,950 points in all, and 56 steps that pay nothing but open the next one. A human rogue may do 230 of them, for 20,250 points. The donations are not in that count: they are in `Darnassus.lua`, by hand.
+
+**What is not.** Repeatable quests, those of a holiday, those ForeverDB marks as gone. Quests that are new in Forever: ForeverDB knows them but not what they pay.
+
+**Points.** ForeverDB keeps those of Classic. The game stores a tier, and table QuestFactionReward of the client gives its points in Forever:
+
+| Classic | 10 | 25 | 75 | 150 | 250 | 350 | 500 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Forever | 10 | 25 | 50 | 75 | 100 | 150 | 200 |
+
+Compared on 26 December 2026 with what Questie's players measured (nothing copied from there): 231 of the 235 quests that can be compared, donations aside, give the same points.
+
+**Expected, then seen.** The window says "expected" until the quest is handed in. `Core/Learn.lua` then reads what the game really gave and keeps it in `EmissaryDB.seen`.

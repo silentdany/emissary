@@ -376,6 +376,14 @@ return {
         [1] = "cbObject",
       },
     },
+    ["C_TradeSkillUI.GetTradeSkillDisplayName"] = {
+      ["args"] = {
+        [1] = "skillLineID",
+      },
+      ["returns"] = {
+        [1] = "professionDisplayName",
+      },
+    },
     ["C_Traits.GetConfigIDBySystemID"] = {
       ["args"] = {
         [1] = "systemID",
@@ -456,6 +464,8 @@ return {
         [1] = "result?",
       },
     },
+    ["GetProfessionInfo"] = "undocumented",
+    ["GetProfessions"] = "undocumented",
     ["InCombatLockdown"] = "undocumented",
     ["Minimap"] = "undocumented",
     ["PlaySound"] = "undocumented",

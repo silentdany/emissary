@@ -10,3 +10,4 @@ ignore:
   - tools
   - CLAUDE.md
   - README.md
+  - LICENSE

@@ -193,3 +193,66 @@ describe("The settings", function()
     for _, page in ipairs({ "PLAN", "GIFTS", "MOUNT" }) do E.Window.Open(page) end
   end)
 end)
+
+describe("The points seen in the game", function()
+  -- Quests 1 and 2 of People.Faction pay what the tables say until seen.
+  local function handIn(...)
+    for _, id in ipairs({ ... }) do
+      stub.done[id] = true
+      stub:Fire("QUEST_TURNED_IN", id)
+    end
+  end
+  local function gain(points)
+    stub.standings[People.ID] = stub.standings[People.ID] + points
+    stub:Fire("UPDATE_FACTION")
+  end
+  local function begin(options)
+    options = options or {}
+    options.map, options.standings = 1, { [People.ID] = 1000 }
+    start(options)
+    stub:Advance(5)
+    return E.Factions.Get(People.ID).quests
+  end
+
+  it("replace the expected ones", function()
+    local quests = begin()
+    handIn(1)
+    gain(75)
+    stub:Advance(5)
+    assert.are.equal(75, quests[1].rep)
+    assert.is_true(quests[1].seen)
+    assert.are.equal(75, _G.EmissaryDB.seen[1][People.ID])
+  end)
+
+  it("forget the talent", function()
+    local quests = begin({ legacy = { [1225485] = 5 } })
+    assert.are.equal(5, E.Character.Read().diplomat)
+    handIn(1)
+    gain(82) -- 75 and ten percent
+    stub:Advance(5)
+    assert.are.equal(75, quests[1].rep)
+  end)
+
+  it("teach nothing when two quests are handed in together, or when the sum is odd", function()
+    begin()
+    handIn(1, 2)
+    gain(150)
+    stub:Advance(5)
+    assert.are.same({}, _G.EmissaryDB.seen)
+    handIn(3)
+    gain(37)
+    stub:Advance(5)
+    assert.are.same({}, _G.EmissaryDB.seen)
+  end)
+
+  it("wait for points that come late", function()
+    begin()
+    stub:Fire("UPDATE_FACTION")
+    stub:Advance(1.4)
+    handIn(1)
+    stub:Advance(1)
+    gain(75)
+    stub:Advance(5)
+    assert.are.equal(75, _G.EmissaryDB.seen[1][People.ID])
+  end)
+end)

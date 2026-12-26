@@ -31,6 +31,7 @@ end
 local function where(entry)
   local place = entry.place and entry.place.map or entry.quest.zone
   local text = L.LEVEL_IN:format(entry.quest.level, E.Names.Map(place))
+  if entry.quest.kind then text = text .. L["KIND_" .. entry.quest.kind] end
   if entry.distance then text = text .. L.YARDS:format(E.Names.Number(entry.distance)) end
   return text
 end
@@ -105,7 +106,10 @@ end
 local function reason(faction, quest, status, c)
   if status == "LATER" then return L.STATUS_LATER:format(quest.min) end
   if status == "LOCKED" then
-    for _, id in ipairs(quest.after) do
+    if not E.Quests.Skilled(quest, c) then
+      return L.STATUS_SKILL:format(E.Safe.SkillName(quest.skill[1]) or L["SKILL_" .. quest.skill[1]], quest.skill[2])
+    end
+    for _, id in ipairs(E.Quests.Before(quest)) do
       local before = faction.quests[id]
       if before and not c.done(id) then return L.STATUS_LOCKED:format(E.Names.Quest(before)) end
     end
@@ -134,6 +138,7 @@ function QuestPage.Detail()
   Put(QuestPage.title, E.Names.Quest(quest))
   Put(QuestPage.state, reason(faction, quest, status, c), 3)
   local reward = quest.rep > 0 and L.REWARD:format(E.Names.Number(points), E.Names.Faction(faction)) or L.REWARD_NONE
+  if quest.rep > 0 and not quest.seen and not quest.donation then reward = reward .. L.EXPECTED end
   Put(QuestPage.reward, reward .. "\n" .. L.LEVELS:format(quest.level, quest.min), 5)
   local same = quest.start and quest.finish and quest.start.name == quest.finish.name
   Put(QuestPage.fromLabel, same and L.GIVER_AND_TAKER or L.GIVER, 7)

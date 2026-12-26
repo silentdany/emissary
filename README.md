@@ -4,7 +4,7 @@ An add-on for **World of Warcraft: Forever** (client 1.60.1). It tells you what 
 
 Darnassus comes first. The engine knows no faction by name: each one is a data file.
 
-> **In development.** The Darnassus file holds the donations and the mount. Its quest list is not in yet, and the window says so.
+> **In development.** Darnassus is in: 243 quests, the donations and the mount. The points of a quest are marked "expected" until you hand it in: Emissary then keeps what the game really gave.
 
 ## What it does
 
@@ -42,8 +42,13 @@ busted
 ```
 
 - `docs/DATA.md`: the fields of a faction file, and where each number comes from.
+- `tools/foreverdb.lua`: writes the quest list of a faction.
 - `tools/client_api.lua`: checks every game function and image we use against Blizzard's description of the client.
 - `tools/preview.lua`: draws every page as a web page, without the game.
+
+## Licence and credits
+
+GPL-3.0 (`LICENSE`). Quest lists: **Data from ForeverDB.net (https://foreverdb.net)**, built on CMaNGOS classic-db and QuestieDB. Details in `Emissary/NOTICE.txt`: keep it with the add-on.
 
 English and French. No library, no image shipped: everything you see comes from the game client.
 

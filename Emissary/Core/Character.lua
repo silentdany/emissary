@@ -31,7 +31,8 @@ local function build()
     level = Safe.Level(), race = Safe.Race(), class = Safe.Class(), side = Safe.Side(),
     diplomat = talents.diplomat, bartering = talents.bartering,
     map = map, x = width and x or nil, y = y, width = width, height = height,
-    standing = standing, knows = Safe.Knows, count = Safe.Count, onQuest = Safe.OnQuest, ready = Safe.QuestReady,
+    standing = standing, knows = Safe.Knows, count = Safe.Count,
+    onQuest = Safe.OnQuest, ready = Safe.QuestReady, skill = Safe.Skill,
     -- The same quest is asked for many times while a page is drawn.
     done = function(id)
       if done[id] == nil then done[id] = Safe.QuestDone(id) end

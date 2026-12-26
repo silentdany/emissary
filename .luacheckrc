@@ -16,6 +16,7 @@ read_globals = {
   "GetLocale", "UnitLevel", "UnitClass", "UnitRace", "UnitFactionGroup", "GetPlayerFacing", "GetMoney", "InCombatLockdown",
   -- namespaces
   "C_Timer", "C_CVar", "C_Item", "C_Map", "C_Minimap", "C_QuestLog", "C_Reputation", "C_SpellBook", "C_SuperTrack", "C_Traits",
+  "C_TradeSkillUI", "GetProfessions", "GetProfessionInfo",
 }
 
 files["Emissary/Locales"] = { max_line_length = false }

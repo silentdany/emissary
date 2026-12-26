@@ -89,6 +89,26 @@ function Safe.QuestReady(id)
   return read(C_QuestLog and C_QuestLog.ReadyForTurnIn, id) == true
 end
 
+-- Our rank in a profession, by its number. 0 when we do not have it.
+function Safe.Skill(line)
+  if not GetProfessions then return 0 end
+  local ok, first, second, archaeology, fishing, cooking, aid = pcall(GetProfessions)
+  if not ok then return 0 end
+  local all = { first or 0, second or 0, archaeology or 0, fishing or 0, cooking or 0, aid or 0 }
+  for _, index in ipairs(all) do
+    if index ~= 0 then
+      local fine, _, _, rank, _, _, _, number = pcall(GetProfessionInfo, index)
+      if fine and Safe.Value(number) == line then return Safe.Value(rank) or 0 end
+    end
+  end
+  return 0
+end
+
+-- The name of a profession, in the language of the client.
+function Safe.SkillName(line)
+  return (Safe.Read(C_TradeSkillUI and C_TradeSkillUI.GetTradeSkillDisplayName, line))
+end
+
 -- Points since Neutral. Nil when the game does not know the faction yet.
 function Safe.Standing(faction)
   local data = read(C_Reputation and C_Reputation.GetFactionDataByID, faction)

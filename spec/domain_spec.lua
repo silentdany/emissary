@@ -33,6 +33,15 @@ describe("Standing", function()
   end)
 end)
 
+describe("The reward behind the points", function()
+  it("is found with or without the talent", function()
+    for _, points in ipairs(E.Standing.TIERS) do
+      for rank = 0, 5 do assert.are.equal(points, E.Standing.Reward(E.Standing.Gain(points, rank), rank)) end
+    end
+    assert.is_nil(E.Standing.Reward(37, 0))
+  end)
+end)
+
 describe("A quest", function()
   local function status(id, options) return E.Quests.Status(faction, faction.quests[id], People.Character(options)) end
 
@@ -51,6 +60,15 @@ describe("A quest", function()
     assert.are.equal("NEVER", status(5))
     assert.are.equal("OPEN", status(4, { class = "DRUID" }))
     assert.are.equal("LOCKED", status(5, { class = "DRUID" }))
+  end)
+
+  it("opens after any one of several quests, or with the right profession", function()
+    faction.quests[3].after, faction.quests[3].any = nil, { 1, 2 }
+    assert.are.equal("LOCKED", status(3))
+    assert.are.equal("OPEN", status(3, { done = { 2 } }))
+    faction.quests[1].skill = { 171, 20 }
+    assert.are.equal("LOCKED", status(1, { skills = { [171] = 19 } }))
+    assert.are.equal("OPEN", status(1, { skills = { [171] = 20 } }))
   end)
 
   it("closes when the other road was taken", function()

@@ -11,6 +11,19 @@ function Factions.Add(faction)
   Factions.byId[faction.id] = faction
 end
 
+-- The quest list of a faction, in its own file. What Factions.Add said of a
+-- quest wins.
+function Factions.AddQuests(id, items, quests)
+  local faction = Factions.byId[id]
+  for item, name in pairs(items) do faction.items[item] = faction.items[item] or name end
+  for number, quest in pairs(quests) do
+    if not faction.quests[number] then
+      quest.id = number
+      faction.quests[number] = quest
+    end
+  end
+end
+
 function Factions.Get(id)
   return Factions.byId[id]
 end

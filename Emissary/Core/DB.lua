@@ -14,6 +14,7 @@ local function accountDefaults()
       spillover = { rate = 0.25, cap = 42000 }, -- see Domain/Spillover.lua
       minimap = { hide = false, angle = 225 },
     },
+    seen = {},   -- quest -> faction -> points before any talent, seen when handed in (Core/Learn.lua)
     prices = {}, -- item -> copper for one, typed by the player
   }
 end

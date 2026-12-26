@@ -58,6 +58,7 @@ function People.Character(o)
     count = function(id) return (o.bags or {})[id] or 0 end,
     onQuest = function(id) return log[id] or false end,
     ready = function(id) return ready[id] or false end,
+    skill = function(line) return (o.skills or {})[line] or 0 end,
     done = function(id) return done[id] or false end,
   }
 end
