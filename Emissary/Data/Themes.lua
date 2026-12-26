@@ -95,6 +95,16 @@ E.Themes = {
     bar = { 0.60, 0.50, 0.20 },
     glow = { 1.00, 0.92, 0.60 },
   },
+  WINTERSABER = { -- the forest of Hyjal, next to Winterspring: a loading screen, stored as a square
+    painting = { file = "Interface\\Glues\\LoadingScreens\\LoadScreenHyjal", tile = 2048,
+      view = { 0, 620, 2048, 1179 } },
+    crest = { icon = "Interface\\Icons\\Ability_Mount_WhiteTiger" },
+    backdrop = "Artifacts-Druid-BG",
+    flag = "Interface\\WorldStateFrame\\AllianceFlag",
+    icon = "Interface\\Icons\\Ability_Mount_WhiteTiger",
+    bar = { 0.30, 0.50, 0.66 },
+    glow = { 0.75, 0.92, 1.00 },
+  },
 }
 
 -- An icon for each zone: those of the exploration achievements.

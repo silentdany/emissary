@@ -115,7 +115,10 @@ local function reason(faction, quest, status, c)
     end
     if not E.Quests.Welcome(quest, c) then
       local id, points = quest.standing[1], quest.standing[2]
-      return L.STATUS_STANDING:format(E.Names.Level((E.Standing.Of(points))), E.Safe.FactionName(id) or E.Reputations[id])
+      local level, into = E.Standing.Of(points)
+      local name = E.Names.Level(level)
+      if into > 0 then name = L.LEVEL_AND:format(name, E.Names.Number(into)) end
+      return L.STATUS_STANDING:format(name, E.Safe.FactionName(id) or E.Reputations[id])
     end
     return L.STATUS_LOCKED_SOON
   end
@@ -127,6 +130,7 @@ local function bring(quest, faction, c)
   for i, item in ipairs(quest.items or {}) do
     lines[i] = L.BRING:format(E.Names.Number(math.min(c.count(item[1]), item[2])), item[2], E.Names.Item(item[1], faction))
   end
+  for _, kill in ipairs(quest.kills or {}) do lines[#lines + 1] = L.KILL:format(kill[2], L["CREATURE_" .. kill[1]]) end
   return table.concat(lines, "\n")
 end
 
@@ -188,7 +192,8 @@ function QuestPage.Refresh(faction, c, top)
   local progress, points = E.Quests.Progress(faction, c), 0
   for _, entry in ipairs(QuestPage.entries) do points = points + entry.points end
   QuestPage.count:SetText(progress.total > 0
-    and L.COUNT:format(#QuestPage.entries, E.Names.Number(points), progress.done, progress.total) or "")
+    and L.COUNT:format(#QuestPage.entries, E.Names.Number(points), progress.done, progress.total)
+    or faction.rounds and L.COUNT_ROUNDS or "")
   QuestPage.Detail()
 end
 

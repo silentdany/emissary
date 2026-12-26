@@ -24,13 +24,17 @@ local function makeRow(view, i)
   return row
 end
 
-function MountPage.Build(view)
+function MountPage.Build(view, faction)
   MountPage.kinds = {}
-  for i, id in ipairs(E.Mount.LIST) do
-    MountPage.kinds[id] = Theme.Button(view, (i - 1) * 378, 0, 370, "", function()
-      EmissaryCharDB.mount = id
-      MountPage.Refresh(MountPage.faction, E.Character.Read())
-    end)
+  local x = 0
+  for _, id in ipairs(E.Mount.LIST) do
+    if faction.mount.level[id] then
+      MountPage.kinds[id] = Theme.Button(view, x, 0, 370, "", function()
+        EmissaryCharDB.mount = id
+        MountPage.Refresh(MountPage.faction, E.Character.Read())
+      end)
+      x = x + 378
+    end
   end
   for i = 1, ROWS do MountPage.rows[i] = makeRow(view, i) end
   local paper = Theme.Parchment(view, 12, TOP + ROWS * ROW + 14, 724, 116)
@@ -78,7 +82,8 @@ local function needs(faction, c, cost)
 end
 
 function MountPage.Refresh(faction, c)
-  local kind = EmissaryCharDB.mount
+  -- A faction may sell only one of the two.
+  local kind = MountPage.kinds[EmissaryCharDB.mount] and EmissaryCharDB.mount or "FAST"
   MountPage.faction = faction
   local cost = E.Mount.Cost(faction, c, kind)
   MountPage.paper:SetShown(cost ~= nil)

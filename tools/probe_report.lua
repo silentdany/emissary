@@ -134,6 +134,8 @@ local QUESTIONS = {
   { "E05", "Part of the other capitals as expected", rate(function(d)
     if not alone(d) then return nil end
     return compare(d, false) end, shownPoints) },
+  { "E05", "Quest marked done at once", rate(function(d)
+    return d.flagged end, quest) },
   { "E05", "Points kept by Emissary", rate(function(d)
     if not alone(d) or not next(d.moved) then return nil end
     return type(d.kept) == "table" or d.found == true end, shownPoints) },
@@ -224,7 +226,7 @@ function Report.Answers(db)
     total = total + 1
     if db.gifts[id].ok == true then yes = yes + 1 else wrong[#wrong + 1] = tostring(id) end
   end
-  out[#out + 1] = { "E09", "Repeated gifts known by the game", verdict(yes, total),
+  out[#out + 1] = { "E09", "Repeated quests known by the game", verdict(yes, total),
     total == 0 and "" or ("%d of %d%s"):format(yes, total, #wrong > 0 and ". Not: " .. table.concat(wrong, " ") or "") }
   local new = sorted(db.quests)
   out[#out + 1] = { "E07", "Quests met that our lists do not hold", #new > 0 and tostring(#new) or "NOT SEEN", "" }

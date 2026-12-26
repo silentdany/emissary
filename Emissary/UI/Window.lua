@@ -1,4 +1,4 @@
--- The window: the painting and the crest of a people, our reputation, and four pages.
+-- The window: the painting and the crest of a people, our reputation, and the pages.
 local E = Emissary
 local L = E.L
 local Theme = E.Theme
@@ -12,9 +12,10 @@ local Window = {
 E.Window = Window
 
 local TABS = {
+  { "FACTIONS", "Interface\\Icons\\Achievement_Reputation_01" }, -- when there is a choice
   { "QUESTS", "Interface\\Icons\\INV_Misc_Book_08" },
   { "PLAN", "Interface\\Icons\\INV_Misc_Map_01" },
-  { "GIFTS", "Interface\\Icons\\INV_Fabric_PurpleFire_01" },
+  { "GIFTS", "Interface\\Icons\\INV_Fabric_PurpleFire_01" }, -- when it takes some
   { "MOUNT" }, -- the animal of the faction, when it has one
 }
 
@@ -22,25 +23,6 @@ local function pickTarget(level)
   EmissaryCharDB.target = level.from
   Theme.Sound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
   E:Fire("EMISSARY_CHANGED")
-end
-
--- The faction after this one, among those open to us.
-local function turn(step)
-  local list, at = E.Factions.For(E.Character.Read().side), 1
-  for i, faction in ipairs(list) do
-    if faction.id == EmissaryCharDB.faction then at = i end
-  end
-  EmissaryCharDB.faction = list[(at - 1 + step) % #list + 1].id
-  Window.Rebuild()
-end
-
-local function arrow(frame, x, file, step)
-  local button = CreateFrame("Button", nil, frame)
-  button:SetPoint("TOPLEFT", frame, "TOPLEFT", x, -26)
-  button:SetSize(28, 28)
-  Theme.Image(button, 0, 0, 28, 28, { file = file })
-  button:SetScript("OnClick", function() turn(step) end)
-  return button
 end
 
 local function header(frame, theme)
@@ -65,22 +47,21 @@ local function build(faction)
   frame:SetFrameStrata("HIGH")
   header(frame, theme)
   Theme.Close(frame, Window.WIDTH - 41, 15)
-  if #E.Factions.For(E.Character.Read().side) > 1 then
-    arrow(frame, Window.WIDTH - 110, "Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Up", -1)
-    arrow(frame, Window.WIDTH - 78, "Interface\\Buttons\\UI-SpellbookIcon-NextPage-Up", 1)
-  end
   frame.tabs, frame.views = {}, {}
-  for i, tab in ipairs(TABS) do
+  local x = 26
+  for _, tab in ipairs(TABS) do
     local id, icon = tab[1], tab[2]
+    if id == "FACTIONS" and #E.Factions.For(E.Character.Read().side) < 2 then icon = nil end
     if id == "MOUNT" then icon = faction.mount and faction.mount.icon end
-    if id == "GIFTS" and faction.donations and faction.donations.icon then icon = faction.donations.icon end
+    if id == "GIFTS" then icon = faction.donations and (faction.donations.icon or icon) end
     if icon then
-      frame.tabs[id] = Theme.Tab(frame, 26 + (i - 1) * 150, Window.HEIGHT - 2, 146, icon, L["TAB_" .. id], function() Window.Open(id) end)
+      frame.tabs[id] = Theme.Tab(frame, x, Window.HEIGHT - 2, 146, icon, L["TAB_" .. id], function() Window.Open(id) end)
       local view = CreateFrame("Frame", nil, frame)
       view:SetPoint("TOPLEFT", frame, "TOPLEFT", Window.LEFT, -Window.TOP)
       view:SetSize(Window.INNER, Window.ROOM)
       view:Hide()
       frame.views[id] = view
+      x = x + 150
     end
   end
   frame:SetScript("OnHide", function() Theme.Sound(SOUNDKIT.IG_QUEST_LOG_CLOSE) end)
@@ -119,6 +100,7 @@ function Window.Refresh()
 end
 
 function Window.Open(page)
+  if page == "FACTIONS" and Window.page ~= page then Window.back = Window.page end
   if page then Window.page = page end
   if not Window.frame then Window.frame = build(E.Points.Faction()) end
   if not Window.frame:IsShown() then
@@ -138,6 +120,12 @@ function Window.Rebuild()
   Window.frame = nil
   Window.Open()
   E:Fire("EMISSARY_CHANGED")
+end
+
+-- Another reputation, on the page we came from.
+function Window.Follow(id)
+  EmissaryCharDB.faction, Window.page = id, Window.back or "QUESTS"
+  Window.Rebuild()
 end
 
 E:On("EMISSARY_CHANGED", Window.Refresh)

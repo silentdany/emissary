@@ -13,6 +13,7 @@ Emissary.Factions.Add({
   theme = "NIGHT_ELF",    -- its look (Data/Themes.lua)
   items = { [2592] = "Wool Cloth" },                 -- English names, until the game answers
   donations = { once = { ids }, again = { ids } },   -- the first of `again` is the one we plan with
+  rounds = { ids },       -- instead of donations: quests done again and again, all of them each time
   mount = { animal, icon, standing, natives = { races }, level = { SLOW, FAST }, costs = { ... } },
   quests = { [id] = { ... } },
 })
@@ -35,10 +36,11 @@ A quest:
 | `races`, `classes`, `side` | who may do it, everyone when left out |
 | `items` | `{ { id, count } }` to bring |
 | `donation`, `repeatable` | true or left out |
+| `kills` | `{ { creature, count } }` to kill, `CREATURE_<number>` in the locales |
 | `bonus` | `{ item, points }`: an item given each time, and what using it is worth |
 | `noSpill` | true when the quest passes nothing on to the other capitals |
 
-`donations` may also say `bound = true`: its items are bound to the one who finds them. The window then asks no price, shows every line of `again` as a choice, and drops the plan "60: fastest". `icon` is the image of the tab. Without `mount`, the window has no mount page.
+`donations` may also say `bound = true`: its items are bound to the one who finds them. The window then asks no price, shows every line of `again` as a choice, and drops the plan "60: fastest". `icon` is the image of the tab. Without `mount`, the window has no mount page, and without `donations`, no page for them. `level` of the mount may hold one kind only.
 
 The capitals of both sides take the same cloth and teach the same lessons: `Data/Capitals.lua` writes their donations and their mount. `animal` picks the words (`MOUNT_SLOW_<animal>`, `COST_<animal>`, ...).
 
@@ -54,13 +56,30 @@ A cost of the mount: `key` (COST_<key> in the locales), `spell` or `item`, `pric
 | Diplomat 2% by rank, Bartering 5% by rank | client, spells 1225485 and 1225459 |
 | Spillover 25%, up to Exalted | client, table Faction |
 | Donations (60 for 150 points, 20 for 50, 10 Morrowgrain for 50), the three people of Darnassus | Dany's notes |
-| Donations, trainers and sellers of the seven other capitals | ForeverDB.net. It does not list the runecloth given again to Stormwind (7796), Gnomeregan (7812), Orgrimmar (7832), Thunder Bluff (7825) and Undercity (7819): numbers of Classic |
+| Donations, trainers and sellers of the seven other capitals | ForeverDB.net. It does not list the runecloth given again to Stormwind (7796), Gnomeregan (7812), Orgrimmar (7832), Thunder Bluff (7825) and Undercity (7819): numbers of Classic. The game knows them all (docs/PROBE_RESULTS.md, E09) |
 
 | Scourgestones: 20, 10 or 1 for 25 points and a valor token | ForeverDB.net, quests 5508, 5509, 5510 |
 | Scourgestones bound when picked up; a valor token used gives 25 points | client, table ItemSparse, and spell 17047 of item 12844 |
 | No Naxxramas, no Ahn'Qiraj: the raids are Barrow Deeps, Hyjal Summit and Onyxia's Lair | ForeverDB.net, `Data/Raids.lua` |
 
-Only the live game can confirm: the price of the animal lessons, those five quests, and whether Diplomat counts on a valor token (we say it does not).
+Only the live game can confirm: the price of the animal lessons, what the third quest of the Wintersaber Trainers pays, and whether Diplomat counts on a valor token (we say it does not).
+
+## Wintersaber Trainers
+
+One person, three quests that never end, and a saber. No donation, no other quest: the plan counts rounds.
+
+| Number | Source |
+| --- | --- |
+| Quests 4970, 5201, 5981: what they ask, level 58, the standing that opens the last two (1,500 and 9,000) | CMaNGOS classic-db (GPL-3.0). QuestieDB says the same |
+| 50 points for each of the first two | CMaNGOS; seen in Forever by players of Questie |
+| 50 points for the third | CMaNGOS says 75: the tier that Forever pays 50, as everywhere else. Nobody has seen it yet: Emissary corrects itself |
+| Where Rivern Frostwind stands, and sells | ForeverDB.net, `Data/NPCs.lua` |
+| The saber: 200g, level 60, no animal lesson | client, table ItemSparse, item 13086 |
+| 10% less from Honored | client, table FactionTemplate: Rivern belongs to faction 589 |
+| It asks for Exalted | the item of Classic. The tables of the client do not say it |
+| The two lessons of riding | supposed, as for the other mounts of level 60 |
+
+From 0 to Exalted: 30 rounds of one quest, 75 of two, 220 of three. 840 quests in all.
 
 ## Scourgestones
 
@@ -102,7 +121,7 @@ lua5.1 tools/foreverdb.lua <ForeverDB/Data> "Argent Dawn" ArgentDawn > Emissary/
 
 **Source.** The add-on of [ForeverDB.net](https://foreverdb.net), under GPL-3.0 with a credit to show. That is why Emissary is under GPL-3.0 too, and why the first line of the file and `Emissary/NOTICE.txt` must stay. Wowhead refuses automated readers (robots.txt, "Request blocked"): we do not go around that.
 
-**What is in it.** 1,445 different quests. 1,397 pay the capitals, 777 for the Alliance and 620 for the Horde, some of them several. The donations are not in this count. The last columns are for a rogue of level 60, human or orc, who still has the points of the first day (4,000 at home, 3,100 elsewhere, 500 for an orc in Undercity): runecloth left with the quests of the faction alone, then with those of the other capitals too.
+**What is in it.** 1,448 different quests. 3 are those of the Wintersaber Trainers. 1,397 pay the capitals, 777 for the Alliance and 620 for the Horde, some of them several. The donations are not in this count. The last columns are for a rogue of level 60, human or orc, who still has the points of the first day (4,000 at home, 3,100 elsewhere, 500 for an orc in Undercity): runecloth left with the quests of the faction alone, then with those of the other capitals too.
 
 | Faction | Quests | Points | Steps that pay nothing | This rogue | Runecloth | With the others |
 | --- | --- | --- | --- | --- | --- | --- |

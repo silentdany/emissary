@@ -32,6 +32,13 @@ local function fillRow(row, step)
     row.icon:SetTexture(E.Themes[step.faction.theme].icon)
     row.name:SetText(L.SHARE:format(E.Names.Faction(step.faction)))
     row.what:SetText(L.SHARE_WHAT:format(E.Names.Number(#step.entries), EmissaryDB.config.spillover.rate * 100))
+  elseif step.kind == "ROUND" then
+    row.icon:SetTexture(E.Themes[PlanPage.faction.theme].icon)
+    row.name:SetText((step.times == 1 and L.ROUND_ONE or L.ROUNDS_MANY):format(E.Names.Number(step.times)))
+    local level, into = E.Standing.Of(step.to)
+    local goal = E.Names.Level(level)
+    if into > 0 then goal = L.LEVEL_AND:format(goal, E.Names.Number(into)) end
+    row.what:SetText((#step.entries == 1 and L.ROUND_QUEST or L.ROUND_QUESTS):format(#step.entries, goal))
   else
     local gift = step.gift
     row.icon:SetTexture(E.Names.ItemIcon(gift.item) or E.ZONE_ICON)
@@ -48,7 +55,8 @@ function PlanPage.Go(step)
     EmissaryCharDB.faction, E.Window.page = step.faction.id, "QUESTS"
     return E.Window.Rebuild()
   end
-  E.QuestPage.Open(step.entries[1].quest.id)
+  -- The last quest of a round is the one that just opened.
+  E.QuestPage.Open(step.entries[step.kind == "ROUND" and #step.entries or 1].quest.id)
 end
 
 -- The name of a plan. Gifts that cannot be bought ask for other words.
@@ -73,6 +81,26 @@ function PlanPage.Build(view, faction)
   PlanPage.numbers, PlanPage.result = text("GameFontNormal", Theme.INK), text("GameFontNormal", Theme.GREEN)
   PlanPage.note = text("GameFontNormalSmall", Theme.FADED)
   PlanPage.flow = Theme.Flow(paper, 16)
+end
+
+-- Rounds: how many quests in all, what to bring, what to kill.
+local function rounds(plan, c)
+  local needs, points = E.Rounds.Needs(plan.steps, c), 0
+  if needs.quests == 0 then return "" end
+  for _, step in ipairs(plan.steps) do points = points + step.points end
+  local lines = { L.PLAN_QUESTS:format(E.Names.Number(needs.quests), E.Names.Number(points)) }
+  local bring, kill = { L.PLAN_GATHER }, { L.PLAN_KILL }
+  for _, item in ipairs(needs.items) do
+    if item.missing > 0 then
+      bring[#bring + 1] = L.PLAN_ITEM:format(E.Names.Number(item.missing), E.Names.Item(item.id, PlanPage.faction))
+    end
+  end
+  for _, creature in ipairs(needs.kills) do
+    kill[#kill + 1] = L.PLAN_ITEM:format(E.Names.Number(creature.need), L["CREATURE_" .. creature.id])
+  end
+  if #bring > 1 then lines[#lines + 1] = table.concat(bring, "\n") end
+  if #kill > 1 then lines[#lines + 1] = table.concat(kill, "\n") end
+  return table.concat(lines, "\n\n")
 end
 
 local function numbers(plan)
@@ -102,7 +130,7 @@ local function numbers(plan)
 end
 
 function PlanPage.Refresh(faction, c)
-  local id = PlanPage.choices[EmissaryCharDB.strategy] and EmissaryCharDB.strategy or "CHEAP"
+  local id = PlanPage.choices[EmissaryCharDB.strategy] and EmissaryCharDB.strategy or PlanPage.choices.CHEAP and "CHEAP" or "ROUNDS"
   PlanPage.faction = faction
   local plan = E.Strategy.Build(id, faction, c, EmissaryCharDB.target, EmissaryDB.config.spillover)
   for i, step in ipairs(plan.steps) do step.number = i end
@@ -116,7 +144,7 @@ function PlanPage.Refresh(faction, c)
   flow.Start(14)
   Put(PlanPage.title, L["STRATEGY_" .. name(id, faction)])
   Put(PlanPage.intro, L["INTRO_" .. name(id, faction)], 6)
-  Put(PlanPage.numbers, numbers(plan), 10)
+  Put(PlanPage.numbers, id == "ROUNDS" and rounds(plan, c) or numbers(plan), 10)
   local result
   if plan.reached then
     result = L.PLAN_REACHED:format(goal)
@@ -127,7 +155,8 @@ function PlanPage.Refresh(faction, c)
   end
   Theme.Color(PlanPage.result, plan.reached and Theme.GREEN or Theme.RED)
   Put(PlanPage.result, result, 10)
-  local note = id ~= "LEVELING" and c.level < E.Strategy.MAX_LEVEL and L.PLAN_FOR_60 or nil
+  local level = E.Strategy.Level(id, faction)
+  local note = level and c.level < level and L.PLAN_FOR:format(level) or nil
   if id ~= "FAST" and not E.Quests.Known(faction) then note = L.NOT_YET end
   Put(PlanPage.note, note, 10)
 end

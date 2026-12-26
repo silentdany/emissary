@@ -34,6 +34,7 @@ describe("The data of", function()
           assert.is_truthy(E.Reputations[quest.standing[1]], where .. ": standing")
           assert.is_true(quest.standing[2] > 0 and quest.standing[2] < 43000, where .. ": standing")
         end
+        for _, kill in ipairs(quest.kills or {}) do assert.is_truthy(E.Locales.enUS["CREATURE_" .. kill[1]], where .. ": creature") end
         if quest.skill then assert.is_truthy(E.Locales.enUS["SKILL_" .. quest.skill[1]], where .. ": profession") end
         assert.is_true(#E.Quests.Chain(faction, id) >= 1, where)
       end
@@ -44,8 +45,12 @@ describe("The data of", function()
         for _, id in ipairs(list) do assert.is_true(faction.quests[id].donation, "donation " .. id) end
       end
       for _, id in ipairs(faction.donations and faction.donations.again or {}) do assert.is_true(faction.quests[id].repeatable) end
-      for _, key in ipairs(faction.mount and { "MOUNT_SLOW_", "MOUNT_FAST_", "MOUNT_READY_", "MOUNT_NATIVE_" } or {}) do
+      for _, key in ipairs(faction.mount and { faction.mount.level.SLOW and "MOUNT_SLOW_" or "MOUNT_FAST_", "MOUNT_FAST_", "MOUNT_READY_",
+        #faction.mount.natives > 0 and "MOUNT_NATIVE_" or nil } or {}) do
         assert.is_truthy(E.Locales.enUS[key .. faction.mount.animal], key)
+      end
+      for _, id in ipairs(faction.rounds or {}) do
+        assert.is_true(faction.quests[id].repeatable and faction.quests[id].rep > 0 and not faction.quests[id].donation, "round " .. id)
       end
       for _, cost in ipairs(faction.mount and faction.mount.costs or {}) do
         assert.is_truthy(E.Locales.enUS["COST_" .. cost.key], cost.key)

@@ -36,7 +36,7 @@ describe("The window", function()
   it("draws every page for every filter, plan and mount, in both languages", function()
     for _, locale in ipairs({ "enUS", "frFR" }) do
       for _, level in ipairs({ 1, 30, 60 }) do
-        for _, faction in ipairs({ 69, 72, 47, 54, 529, People.ID, 76, 81, 68, 530 }) do
+        for _, faction in ipairs({ 69, 72, 47, 54, 529, 589, People.ID, 76, 81, 68, 530 }) do
           local horde = E and faction ~= People.ID and E.Factions.Get(faction).side == "Horde"
           start({ side = horde and "Horde" or nil, race = horde and 2 or nil, locale = locale, level = level, map = 1, x = 0.5, y = 0.5,
             standings = { [69] = 3100, [72] = 9000 } })
@@ -46,6 +46,7 @@ describe("The window", function()
           E.Window.Open("PLAN")
           for _, choice in pairs(E.PlanPage.choices) do stub:Click(choice) end
           E.Window.Open("GIFTS")
+          E.Window.Open("FACTIONS")
           E.Window.Open("MOUNT")
           for _, kind in pairs(E.Window.frame.tabs.MOUNT and E.MountPage.kinds or {}) do stub:Click(kind) end
           assert.are.same({}, stub.errors)
@@ -117,24 +118,89 @@ describe("The window", function()
     assert.are.equal("Argent Dawn", E.Window.frame.title:GetText())
   end)
 
-  it("turns through a faction of both sides and comes back, without its mount page", function()
+  it("has no page for what a faction has not, and comes back to the one we were on", function()
     start({ real = true, standings = { [529] = 200 } })
     E.Window.Open("MOUNT")
-    -- The people of the tests stand between the two.
-    local function turn(arrow, title)
-      local arrows = {}
-      for _, child in ipairs({ E.Window.frame:GetChildren() }) do
-        if child.width == 28 and child.points[1][5] == -26 then arrows[#arrows + 1] = child end
+    E.Window.Follow(529)
+    assert.is_nil(E.Window.frame.tabs.MOUNT)
+    assert.is_true(E.Window.frame.views.QUESTS:IsShown())
+    E.Window.Follow(589)
+    assert.is_nil(E.Window.frame.tabs.GIFTS)
+  end)
+end)
+
+describe("The page of the reputations", function()
+  local function cards()
+    local out = {}
+    for _, row in ipairs(E.FactionPage.list.rows) do
+      for _, card in ipairs(row:IsShown() and row.cards or {}) do
+        if card:IsShown() then out[#out + 1] = card end
       end
-      stub:Click(arrows[arrow])
-      stub:Click(arrows[arrow])
-      assert.are.equal(title, E.Window.frame.title:GetText())
-      return E.Window.frame
     end
-    local frame = turn(1, "Faction529")
-    assert.is_nil(frame.tabs.MOUNT)
-    assert.is_true(frame.views.QUESTS:IsShown())
-    assert.is_true(turn(2, "Darnassus").views.MOUNT:IsShown())
+    return out
+  end
+
+  it("shows those of our side, the capitals first", function()
+    start({ side = "Horde", race = 2, real = true })
+    E.Window.Open("FACTIONS")
+    local ids = {}
+    for i, card in ipairs(cards()) do ids[i] = card.faction.id end
+    assert.are.same({ 76, 81, 68, 530, 529 }, ids)
+    assert.are.equal("The capitals", E.FactionPage.list.rows[1].title:GetText())
+  end)
+
+  it("follows the one we click, on the page we came from", function()
+    start({ real = true, standings = { [69] = 42000, [72] = 9000, [589] = 0 } })
+    E.Window.Open("MOUNT")
+    stub:Click(E.Window.frame.tabs.FACTIONS)
+    local found
+    for _, card in ipairs(cards()) do
+      if card.faction.id == 69 then assert.is_true(card.check:IsShown()) end
+      if card.faction.id == 72 then
+        assert.are.equal("33,000", card.left:GetText())
+        found = card
+      end
+    end
+    stub:Click(found)
+    assert.are.equal(72, _G.EmissaryCharDB.faction)
+    assert.is_true(E.Window.frame.views.MOUNT:IsShown())
+  end)
+end)
+
+describe("The rounds of the Wintersaber Trainers", function()
+  local function plan(options)
+    options.level, options.real = options.level or 60, true
+    start(options)
+    _G.EmissaryCharDB.faction = 589
+    E.Window.Open("PLAN")
+    return E.Strategy.Build("ROUNDS", E.Factions.Get(589), E.Character.Read(), _G.EmissaryCharDB.target)
+  end
+
+  it("grow with the standing", function()
+    local out = {}
+    for i, step in ipairs(plan({ standings = { [589] = 0 } }).steps) do out[i] = { step.times, #step.entries, step.points } end
+    assert.are.same({ { 30, 1, 1500 }, { 75, 2, 7500 }, { 220, 3, 33000 } }, out)
+    local needs = E.Rounds.Needs(plan({ standings = { [589] = 0 }, bags = { [12622] = 25 } }).steps, E.Character.Read())
+    assert.are.equal(840, needs.quests)
+    assert.are.same({ id = 12622, need = 1625, own = 25, missing = 1600 }, needs.items[1])
+    assert.are.same({ { id = 7439, need = 1475 }, { id = 7438, need = 1475 }, { id = 7428, need = 880 }, { id = 7429, need = 880 } }, needs.kills)
+  end)
+
+  it("open the newest quest, and stop once we are there", function()
+    local steps = plan({ standings = { [589] = 1600 } }).steps
+    E.PlanPage.Go(steps[2])
+    assert.are.equal("Rampaging Giants", E.QuestPage.title:GetText())
+    assert.are.equal("Asks for Honored (Faction589)", E.QuestPage.state:GetText())
+    assert.are.equal("Kill: 4 Frostmaul Giant\nKill: 4 Frostmaul Preserver", E.QuestPage.bring:GetText())
+    assert.are.equal(0, #plan({ standings = { [589] = 42000 } }).steps)
+  end)
+
+  it("sell one mount, never paid by birth", function()
+    plan({ race = 4, standings = { [589] = 42000 }, spells = { [33388] = true, [33391] = true } })
+    _G.EmissaryCharDB.mount = "SLOW"
+    E.Window.Open("MOUNT")
+    assert.are.equal("180g left to pay", E.MountPage.left:GetText())
+    assert.is_nil(E.MountPage.kinds.SLOW)
   end)
 end)
 

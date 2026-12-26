@@ -2,9 +2,10 @@
 --   LEVELING  the quests of our level, zone by zone, while we grow
 --   FAST      level 60, gold is no object: only donations
 --   CHEAP     level 60, time is no object: every quest left, then donations
+--   ROUNDS    the only way of a faction whose quests are always the same ones
 -- Each answers { steps, points, target, reached }. A step is
 --   { kind = "ZONE", map, entries, points },  { kind = "GIFT", gift, points }
---   or { kind = "SHARE", faction, entries, points }: the quests of another
+--   or { kind = "ROUND", ... } (Domain/Rounds.lua), or { kind = "SHARE", faction, entries, points }: the quests of another
 --   capital, for the part that comes to us (Domain/Spillover.lua)
 local E = Emissary
 
@@ -13,6 +14,7 @@ E.Strategy = Strategy
 
 -- Gifts bound to the one who finds them cannot be bought: nothing to hurry.
 function Strategy.For(faction)
+  if faction.rounds then return { "ROUNDS" } end
   return faction.donations and faction.donations.bound and { "LEVELING", "CHEAP" } or Strategy.LIST
 end
 
@@ -79,6 +81,10 @@ local BUILD = {
     addShares(result, faction, c, "LEVEL")
   end,
   FAST = addGifts,
+  ROUNDS = function(result, faction, c)
+    local plan = E.Rounds.Plan(faction, c, result.points, result.target)
+    result.steps, result.points = plan.steps, plan.points
+  end,
   -- The zones that pay the most first: the fewer trips the better.
   CHEAP = function(result, faction, c)
     local list = zones(E.Quests.List(faction, c, "TODO"))
@@ -91,6 +97,12 @@ local BUILD = {
     addGifts(result, faction, c)
   end,
 }
+
+-- The level a plan counts on, when it does.
+function Strategy.Level(id, faction)
+  if id == "LEVELING" then return nil end
+  return id == "ROUNDS" and E.Rounds.Level(faction) or Strategy.MAX_LEVEL
+end
 
 -- `rules` is the sharing between capitals, left out when it must not count.
 function Strategy.Build(id, faction, c, target, rules)

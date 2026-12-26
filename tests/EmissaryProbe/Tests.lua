@@ -102,6 +102,7 @@ local function finish()
   local id = #record.quests == 1 and record.quests[1]
   record.kept = id and P.Describe(EmissaryDB.seen[id]) or nil
   record.shared = id and EmissaryDB.shared[id]
+  record.flagged = id and P.Describe(E.Safe.QuestDone(id))
   record.found = id and EmissaryDB.found[id] ~= nil or nil
   if next(record.moved) or next(record.expected) then Log("E05", true, record) end
 end
@@ -235,7 +236,7 @@ P.Auto("E08", { each = true }, function()
 end)
 
 ---------------------------------------------------------------------------
--- E09: does the game know the gifts we may repeat? Their numbers are those of
+-- E09: does the game know the quests we may repeat? Their numbers are those of
 -- Classic, and the tables of the client do not list repeatable quests.
 ---------------------------------------------------------------------------
 
@@ -244,7 +245,7 @@ local asked = {}
 P.Auto("E09", {}, function()
   for _, data in ipairs(E.Factions.list) do
     for id, quest in pairs(data.quests) do
-      if quest.repeatable and quest.donation then
+      if quest.repeatable then
         asked[id] = true
         Read(C_QuestLog and C_QuestLog.RequestLoadQuestByID, id)
       end
@@ -327,7 +328,7 @@ end
 
 -- page -> the setting that changes it, and its values.
 local PAGES = {
-  { "QUESTS", "filter", E.Quests.FILTERS }, { "PLAN", "strategy", E.Strategy.LIST }, { "GIFTS" }, { "MOUNT", "mount", E.Mount.LIST },
+  { "FACTIONS" }, { "QUESTS", "filter", E.Quests.FILTERS }, { "PLAN", "strategy", E.Strategy.LIST }, { "GIFTS" }, { "MOUNT", "mount", E.Mount.LIST },
 }
 
 local function draw(page, setting, value)
@@ -341,7 +342,7 @@ local function draw(page, setting, value)
   return name, { ms = ms, cut = #texts > 0 and texts or nil }
 end
 
-P.Auto("E12", { times = 5, each = true }, function(done)
+P.Auto("E12", { times = #E.Factions.list, each = true }, function(done)
   local Window, saved, config = E.Window, EmissaryCharDB, EmissaryDB.config
   local faction = E.Factions.For(E.Safe.Side())[done + 1]
   if not faction or Window.frame and Window.frame:IsShown() then return false end

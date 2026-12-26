@@ -136,7 +136,7 @@ function Quests.List(faction, c, filter)
   local out = {}
   local keep = FILTERS[filter]
   for _, quest in pairs(faction.quests) do
-    if quest.rep > 0 and not quest.donation and not quest.repeatable then
+    if quest.rep > 0 and not quest.donation then
       local status = Quests.Status(faction, quest, c)
       local place = Quests.Place(quest, status)
       local entry = { quest = quest, status = status, place = place, points = E.Standing.Gain(quest.rep, c.diplomat) }
@@ -158,12 +158,15 @@ function Quests.Known(faction)
   return false
 end
 
--- { done, total, left }: how far we are in the quests of a faction.
+-- { done, total, left }: how far we are in the quests of a faction. Those that
+-- can be done again have no end.
 function Quests.Progress(faction, c)
   local p = { done = 0, total = 0, left = 0 }
   for _, entry in ipairs(Quests.List(faction, c, "ALL")) do
-    p.total = p.total + 1
-    if entry.status == "DONE" then p.done = p.done + 1 else p.left = p.left + entry.points end
+    if not entry.quest.repeatable then
+      p.total = p.total + 1
+      if entry.status == "DONE" then p.done = p.done + 1 else p.left = p.left + entry.points end
+    end
   end
   return p
 end
