@@ -72,6 +72,7 @@ local function newFrame(stub, kind, parent)
   function frame:CreateAnimationGroup() return newFrame(stub, "AnimationGroup", nil) end
   function frame:CreateAnimation(animation) return newFrame(stub, animation, nil) end
   function frame:SetSize(width, height) self.width, self.height = width, height end
+  function frame:SetWidth(width) self.width = width end
   function frame:SetHeight(height) self.height = height end
   function frame:GetFrameLevel() return 1 end
   function frame:GetHeight() return self.height or 0 end
