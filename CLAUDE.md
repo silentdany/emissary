@@ -2,7 +2,7 @@
 
 World of Warcraft: Forever add-on that plans a reputation, Darnassus first. The website is `silentdany/emissary-site`. The plan is Dany's Notion page "Emissary, Reputation Planner".
 
-- **Forever only.** Interface 16001, client 1.60.1. No other client, no library, no image of ours: the window wears the art of the game, never its red buttons.
+- **Forever only.** Interface 16001, client 1.60.1. No other client, no library, no image of ours but the logo (`Emissary/Art/Logo.tga`, drawn by `tools/logo.py`): the window wears the art of the game, never its red buttons.
 - **The engine knows no faction.** Everything about one is in its file in `Emissary/Data/Factions` (`docs/DATA.md`). A new faction is a new file, its quest list written by `tools/foreverdb.lua`, its rewards by `tools/rewards.lua`, up to three lines in the TOC, a `FACTION_<KEY>` in the locales, and a theme if it needs one. What the capitals share is in `Data/Capitals.lua`.
 - **No invented number.** Each one has its source in `docs/DATA.md`. Prices of cloth are typed by the player.
 - **Do not get around a site that refuses automated readers** (Wowhead does). Check the licence before shipping someone's data. Quest lists come from ForeverDB.net, points from Forever Quest Log (`tools/questlog.py`): GPL-3.0, credits in `Emissary/NOTICE.txt`, never removed.

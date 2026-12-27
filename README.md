@@ -52,12 +52,13 @@ busted
 - `tools/found.lua`: reads the notebook, to add new quests and factions.
 - `tests/EmissaryProbe`: a silent test add-on, to play with. `tools/probe_report.lua` reads its answers.
 - `tools/client_api.lua`: checks every game function and image we use against Blizzard's description of the client.
+- `tools/logo.py`: draws the logo, the icon of the add-on.
 - `tools/preview.lua`: draws every page as a web page, without the game.
 
 ## Licence and credits
 
 GPL-3.0 (`LICENSE`). Quest lists and rewards: **Data from ForeverDB.net (https://foreverdb.net)**, built on CMaNGOS classic-db and QuestieDB. Points of the quests: **Forever Quest Log (https://foreverquestlog.com)**, built on NorgannonDB, QuestieDB, pfQuest and CMaNGOS. Details in `Emissary/NOTICE.txt`: keep it with the add-on.
 
-English and French. No library, no image shipped: everything you see comes from the game client.
+English and French. No library. The logo is ours; everything else you see comes from the game client.
 
 *World of Warcraft is a trademark of Blizzard Entertainment, Inc. Emissary is not affiliated with Blizzard Entertainment.*

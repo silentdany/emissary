@@ -19,13 +19,23 @@ describe("The client", function()
     end)
   end
 
-  it("lends us no red button, no version of an image, and we ship no image", function()
+  it("lends us no red button, no version of an image, and we ship no image but our logo", function()
     local used = Used.Scan("Emissary")
     for name in pairs(used.art) do
       assert.is_nil(name:lower():find("redbutton") or name:find("^UIPanel") or name:find("Template$"), name)
       assert.is_nil(name:find("^atlas:") and (name:find("%-c60") or name:find("%-2x$")), name)
     end
-    assert.are.same({}, used.own)
+    local logo = "Interface\\AddOns\\Emissary\\Art\\Logo.tga"
+    assert.are.same({ [logo] = "Emissary/UI/MinimapButton.lua" }, used.own)
+    assert.is_truthy(Used.Read("Emissary/Emissary.toc"):find("## IconTexture: " .. logo, 1, true))
+    local shipped = {}
+    for path in io.popen("find Emissary -type f ! -name '*.lua' ! -name '*.txt' ! -name '*.toc'"):lines() do shipped[#shipped + 1] = path end
+    assert.are.same({ "Emissary/Art/Logo.tga" }, shipped)
+    -- What the game reads: not compressed, 64 by 64, 32 bits.
+    local file = assert(io.open("Emissary/Art/Logo.tga", "rb"))
+    local head = { file:read(18):byte(1, 18) }
+    file:close()
+    assert.are.same({ 2, 64, 0, 64, 0, 32 }, { head[3], unpack(head, 13, 17) })
   end)
 
   it("may hide some values: only Safe.lua reads them", function()

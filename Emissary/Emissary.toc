@@ -2,7 +2,7 @@
 ## Title: Emissary, Reputation Planner
 ## Notes: Every quest, chain and donation left to reach Exalted, at your level and in your zone.
 ## Notes-frFR: Toutes les quêtes, chaînes et dons qui vous séparent d'Exalté, à votre niveau et dans votre zone.
-## IconTexture: Interface\Icons\Achievement_Zone_Darnassus
+## IconTexture: Interface\AddOns\Emissary\Art\Logo.tga
 ## Category: Quests
 ## Category-frFR: Quêtes
 ## Author: silentdany
