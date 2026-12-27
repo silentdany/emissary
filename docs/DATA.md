@@ -352,7 +352,7 @@ A quest it does not have keeps the points of Classic, which ForeverDB gives. The
 
 **Expected, then seen.** The window says "expected" until the quest is handed in. `Core/Learn.lua` then reads what the game really gave and keeps it in `EmissaryDB.seen`.
 
-**Not in the game.** The probe asked the game for every quest we repeat (E09): it does not know 6642 (Dark Iron Ore, Thorium Brotherhood) nor 8319 (Encrypted Twilight Texts, Cenarion Circle), and knows the other forty-three. ForeverDB has neither. Forever Quest Log lists both, but it starts from Classic. They are out of the plans since 27 December 2026: we do not send anyone to gather 8,010 ore for a hand-in that may not exist. If a player sees one offered, it comes back.
+**Not in the game.** The probe asked the game for every quest we repeat (E09): it does not know 6642 (Dark Iron Ore, Thorium Brotherhood) nor 8319 (Encrypted Twilight Texts, Cenarion Circle), and knows the other forty-three. ForeverDB has neither. Forever Quest Log lists both, but it starts from Classic. They are out of the plans since 27 December 2026: we do not send anyone to gather 8,010 ore for a hand-in that may not exist. Likely reason, not proven: the Molten Core and Ahn'Qiraj are not out in Forever, and they may come with those raids. So look again at each new build (E09 no longer asks for them, E07 sees them when offered). If a player sees one offered, it comes back.
 
 ## The notebook
 
