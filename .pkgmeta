@@ -1,6 +1,11 @@
 # For the BigWigs packager.
 package-as: Emissary
 
+# Without it, the packager gives players every commit message.
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
 move-folders:
   Emissary/Emissary: Emissary
 

@@ -11,4 +11,5 @@ World of Warcraft: Forever add-on that plans a reputation, Darnassus first. The 
 - Texts go through the locales, `enUS` and `frFR` together. Code, commits and docs in English.
 - Nothing is printed in the chat, except the help when a command is unknown.
 - **No test session for Dany.** Check outside the game, and let `tests/EmissaryProbe` record what only the live game can tell (`docs/PROBE.md`). A new doubt about the game is a new question there.
+- Publishing: `docs/CURSEFORGE.md`. A tag `v*` goes live: never push one without Dany's yes.
 - Before pushing: `luacheck .`, `busted`, `python3 tools/check_toc.py Emissary tests/EmissaryProbe`. After using a new function or image: `lua5.1 tools/client_api.lua <wow-ui-source> <catalogue>`. After a change of a page or a text: `tools/preview.lua`.

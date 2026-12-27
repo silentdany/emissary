@@ -3,13 +3,18 @@
 
 The same drawing as src/app/icon.svg on the website, on a dark ground: the icon
 of the list of add-ons and of the button on the minimap, which cuts it round.
+
+    python3 tools/logo.py                          the logo of the add-on
+    python3 tools/logo.py docs/curseforge/logo.png the square one CurseForge asks for
 """
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-SIZE, FINE = 64, 16  # pixels of the image, and how much finer it is drawn
-SHARE = 0.74  # of the image taken by the banner: its corners stay inside the round button
+STORE = sys.argv[1] if len(sys.argv) > 1 else None
+SIZE, FINE = (400, 4) if STORE else (64, 16)  # pixels of the image, and how much finer it is drawn
+SHARE = 0.84 if STORE else 0.74  # of the image taken by the banner: its corners stay inside the round button
 GOLD = ((0, "#ffeaa6"), (0.5, "#f3ba3c"), (1, "#a9651b"))
 CLOTH = ((0, "#74439a"), (1, "#32184b"))
 GROUND = ((0, "#3a2415"), (1, "#140b07"))
@@ -58,5 +63,8 @@ paint(image, shade(CLOTH, *(place([(0, y)])[0][1] for y in (9, 60))), BANNER)
 paint(image, gold, BANNER, 3.5)
 paint(image, gold, ROD)
 paint(image, gold, LETTER)
-image = image.resize((SIZE, SIZE), Image.LANCZOS).convert("RGBA")
-image.save(Path(__file__).parent.parent / "Emissary/Art/Logo.tga")  # not compressed: what the game reads best
+image = image.resize((SIZE, SIZE), Image.LANCZOS)
+if STORE:
+    image.save(STORE, optimize=True)
+else:
+    image.convert("RGBA").save(Path(__file__).parent.parent / "Emissary/Art/Logo.tga")  # not compressed: what the game reads best
