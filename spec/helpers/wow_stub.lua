@@ -149,6 +149,7 @@ function Stub.New(options)
   G.EmissaryDB, G.EmissaryCharDB = options.account, options.character
   G.UIParent, G.Minimap, G.GameTooltip = newFrame(stub, "Frame"), newFrame(stub, "Frame"), newFrame(stub, "Frame")
   G.Minimap:SetSize(140, 140)
+  G.UISpecialFrames = { "ItemRefTooltip" }
   G.GameTooltip.SetText = function(_, text) stub.tooltip = { text } end
   G.GameTooltip.AddLine = function(_, text) table.insert(stub.tooltip, text) end
   G.GameTooltip.AddDoubleLine = function(_, left, right) table.insert(stub.tooltip, left .. " | " .. right) end
@@ -311,6 +312,19 @@ function Stub.New(options)
 end
 
 -- Loads only the named files: enough for the pure ones.
+-- The key, as Blizzard's CloseSpecialWindows does it. True when it closed something.
+function Stub.Escape()
+  local found
+  for _, name in pairs(_G.UISpecialFrames) do
+    local frame = _G[name]
+    if frame and frame:IsShown() then
+      frame:Hide()
+      found = true
+    end
+  end
+  return found or false
+end
+
 function Stub.Pure(...)
   _G.Emissary = nil
   dofile("Emissary/Init.lua")

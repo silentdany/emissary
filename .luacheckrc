@@ -5,7 +5,7 @@ exclude_files = { ".release", "spec/data", "Emissary/Data/Factions" }
 
 globals = {
   "Emissary", "EmissaryDB", "EmissaryCharDB",
-  "SlashCmdList", "SLASH_EMISSARY1", "SLASH_EMISSARY2",
+  "SlashCmdList", "SLASH_EMISSARY1", "SLASH_EMISSARY2", "UISpecialFrames",
 }
 
 read_globals = {

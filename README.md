@@ -24,7 +24,7 @@ Your level, race, class, zone, finished quests, reputation, riding skills, and t
 
 | Command | What it does |
 | --- | --- |
-| `/emissary` or `/emi` | opens the window |
+| `/emissary` or `/emi` | opens the window, and closes it, as Escape does |
 | `/emi mini` | shows or hides the little panel |
 | `/emi map` | shows or hides the marks on the world map |
 | `/emi minimap` | shows or hides the marks on the minimap |

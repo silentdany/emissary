@@ -136,6 +136,12 @@ function Window.Toggle()
   if Window.frame and Window.frame:IsShown() then Window.frame:Hide() else Window.Open() end
 end
 
+-- Escape: the game closes the windows whose global names are in this list. Ours has
+-- no name, so our only global answers for it. The little panel stays.
+function E:IsShown() return Window.frame ~= nil and Window.frame:IsShown() end
+function E:Hide() Window.frame:Hide() end
+table.insert(UISpecialFrames, "Emissary")
+
 -- Another people, another look: the window is made again, at the same place.
 function Window.Rebuild()
   if Window.frame then Window.frame:Hide() end

@@ -777,6 +777,7 @@ return {
     ["SOUNDKIT"] = "undocumented",
     ["SlashCmdList"] = "undocumented",
     ["UIParent"] = "undocumented",
+    ["UISpecialFrames"] = "undocumented",
     ["UiMapPoint"] = "undocumented",
     ["UnitClass"] = {
       ["args"] = {
