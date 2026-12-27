@@ -22,6 +22,10 @@ local folder, NAME = arg[1], arg[2]
 -- probe, E08): that one only shows the way.
 local FREE = { [8234] = true }
 
+-- Two druid quests of the same name: CMaNGOS gives each the side of the other. Who
+-- gives them, and the quests that follow, say otherwise.
+local SWAPPED = { [26] = 27, [27] = 26 }
+
 local ours
 Emissary = { Factions = { Add = function(faction) ours = faction end } }
 dofile("Emissary/Data/Capitals.lua")
@@ -30,7 +34,9 @@ dofile("Emissary/Data/Factions/" .. arg[3] .. ".lua")
 
 local db = {}
 for _, file in ipairs({ "QuestGuide", "QuestForever", "QuestClassic", "QuestQuestie" }) do
-  local run = assert(loadfile(folder .. "/" .. file .. ".lua"))
+  local text = assert(io.open(folder .. "/" .. file .. ".lua")):read("*a")
+  text = text:match("%[=====%[\n(.-)%]=====%]") or text -- since December 2026 their data wait inside a string
+  local run = assert(loadstring(text, "=" .. file))
   setfenv(run, {})
   run("ForeverDB", db)
 end
@@ -210,6 +216,37 @@ local function met(id)
   return (tonumber(split(db.qfQuests[id])[7]) or 0) > 0
 end
 
+-- The steps ForeverDB confirms before a new quest, `first` being the one the quest
+-- itself names. It does not say whether all of them are needed. Beside that one,
+-- not those nobody was ever given ("Swift as the Wind", level 60, before a quest of
+-- level 40 that the probe saw done at 52). Never one of the other side. And two of the same
+-- name are the same step, given by two people: one is enough.
+local function stepsBefore(id, first, side)
+  local after, any, byName = {}, nil, {}
+  local function add(step)
+    local quest = split(db.qfQuests[step])
+    local name = quest[1]
+    if byName[name] then
+      any = any or { byName[name] }
+      any[#any + 1] = step
+    else
+      after[#after + 1], byName[name] = step, step
+    end
+  end
+  if first > 0 then add(first) end
+  for step in (split(db.qgQuests[id])[12] or ""):gmatch("(%d+)f") do
+    step = tonumber(step)
+    local theirs = split(db.qfQuests[step])[11]
+    local other = side and theirs and theirs ~= "" and theirs ~= side
+    local asleep = first > 0 and split(db.qgQuests[step])[6] == "-"
+    if step ~= first and not asleep and not other then add(step) end
+  end
+  for i = #after, 1, -1 do
+    if any and after[i] == any[1] then table.remove(after, i) end
+  end
+  return #after > 0 and after or nil, any
+end
+
 -- What a quest pays our faction, and whether the other cities get their share:
 -- the best paid earns, the others get a part of it through the game.
 local function reward(id)
@@ -286,14 +323,8 @@ local function read(id, points, alone)
   if CLANS[NAME] and not db.qcQuests[id] then quest.after = ids(split(db.qgQuests[id])[12]) end
   if not CLANS[NAME] and not db.qcQuests[id] then
     -- New in Forever: only the steps ForeverDB confirms, not those it infers.
-    local before = tonumber(forever[9]) or 0
-    quest.after = before > 0 and { before } or BEFORE[id]
-    for step in (split(db.qgQuests[id])[12] or ""):gmatch("(%d+)f") do
-      if tonumber(step) ~= before then
-        quest.after = quest.after or {}
-        table.insert(quest.after, tonumber(step))
-      end
-    end
+    quest.after, quest.any = stepsBefore(id, tonumber(forever[9]) or 0, filled(forever[11]))
+    quest.after = quest.after or BEFORE[id]
   end
   -- A quest that only sends us to another one is never needed: we may have
   -- taken the other one at once.
@@ -313,11 +344,12 @@ local function read(id, points, alone)
   quest.zone = quest.start and quest.start.map or quest.finish and quest.finish.map
   if quest.any and #quest.any == 1 then quest.after, quest.any = quest.after or quest.any, nil end
   -- For the clans of centaurs, only what ForeverDB saw: the others guess the side.
-  local side = filled(classic[4], forever[11], not CLANS[NAME] and questie[11] or nil)
+  local people = split(db.qcQuests[SWAPPED[id] or id])
+  local side = filled(people[4], forever[11], not CLANS[NAME] and questie[11] or nil)
   if side then quest.side = side == "a" and "Alliance" or side == "h" and "Horde" or nil end
   if not side and not CLANS[NAME] and sides[id] ~= "Both" then quest.side = sides[id] end
   if TRADERS[NAME] and not quest.start then quest.side = nil end -- a writ serves both
-  local races = tonumber(classic[6]) or 0
+  local races = tonumber(people[6]) or 0
   if not RACES[races] then
     quest.races = {}
     for _, race in ipairs(bits(races)) do if not quest.side or PEOPLES[quest.side][race] then table.insert(quest.races, race) end end

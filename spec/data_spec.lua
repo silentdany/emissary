@@ -177,6 +177,44 @@ describe("A level 60 who does everything", function()
   end) end end
 end)
 
+-- A step of the other side, or a quest given to the wrong people, shuts all that follows.
+describe("Every quest of a side", function()
+  local PEOPLES = { Alliance = { 1, 3, 4, 7 }, Horde = { 2, 5, 6, 8 } }
+  local CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
+
+  local function open(faction, quest, side)
+    for _, race in ipairs(PEOPLES[side]) do
+      for _, class in ipairs(CLASSES) do
+        local c = People.Character({ level = quest.max or 60, race = race, class = class })
+        c.side = side
+        c.standing = function() return quest.below and quest.below - 1 or 0 end
+        if E.Quests.Status(faction, quest, c) ~= "NEVER" then return true end
+      end
+    end
+    return false
+  end
+
+  for _, side in ipairs({ "Alliance", "Horde" }) do
+    it("can be done by somebody, " .. side, function()
+      for _, faction in ipairs(E.Factions.For(side)) do
+        for id, quest in pairs(faction.quests) do
+          assert.is_true(quest.side ~= nil and quest.side ~= side or open(faction, quest, side), faction.key .. " " .. id .. " " .. quest.name)
+        end
+      end
+    end)
+  end
+
+  it("is for those its giver serves: the aquatic form", function()
+    local quests = E.Factions.Get(609).quests
+    assert.are.same({ "Alliance", 1457 }, { quests[26].side, quests[26].start.map })
+    assert.are.same({ "Horde", 1456 }, { quests[27].side, quests[27].start.map })
+  end)
+
+  it("waits only for what the game showed: a mount at level 40", function()
+    assert.are.same({ 97205 }, E.Factions.Get(2779).quests[96996].after)
+  end)
+end)
+
 describe("The capitals of a side", function()
   local list = {}
   for _, id in ipairs({ 69, 72, 47, 54, 76, 81, 68, 530 }) do list[id] = E.Factions.Get(id) end

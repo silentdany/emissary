@@ -296,7 +296,7 @@ The new factions the same way: "Kirin Tor" KirinTor, "High Order" HighOrder, "Br
 | Ratchet | 62 | 5,845 | 18 | 47 for 4,320 | 6,803 from the other cities, 7,296 Water Elemental Core |
 | Gadgetzan | 42 | 4,245 | 35 | 39 for 3,920 | 6,889 from the other cities, 7,368 Water Elemental Core |
 | Everlook | 23 | 2,100 | 4 | 22 for 2,050 | 7,823 from the other cities, 7,596 Water Elemental Core |
-| Powderfuse | 32 | 2,870 | 9 | 29 for 2,660 | 7,517 from the other cities, 7,518 Water Elemental Core |
+| Powderfuse | 32 | 2,870 | 7 | 29 for 2,660 | 7,517 from the other cities, 7,518 Water Elemental Core |
 | Cenarion Circle | 91 | 7,060 | 15 | 46 for 4,480 | 3,304 kills, 2,100 Encrypted Twilight Text |
 | Thorium Brotherhood | 16 | 1,950 | 0 | 16 for 1,950 | 8,010 Dark Iron Ore |
 | Shen'dralar | 14 | 2,800 | 2 | 5 for 1,000 | 205 Libram of Protection, 205 Pristine Black Diamond, 410 Large Brilliant Shard, 205 Frayed Abomination Stitching |
@@ -314,12 +314,12 @@ The new factions the same way: "Kirin Tor" KirinTor, "High Order" HighOrder, "Br
 | The League of Arathor | 11 | 1,230 | 0 | 5 for 660 | 1,242 Arathi Basin Mark of Honor |
 | The Defilers | 11 | 1,130 | 0 | 5 for 660 | 1,242 Arathi Basin Mark of Honor |
 | Kirin Tor | 20 | 3,370 | 4 | 20 for 3,370 | stops at 3,370 |
-| High Order | 55 | 2,890 | 12 | 48 for 2,540 | 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 15,620 Runecloth |
+| High Order | 55 | 2,890 | 11 | 48 for 2,540 | 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 15,620 Runecloth |
 | Brotherhood of the Horse | 75 | 6,925 | 5 | 75 for 6,925 | stops at 6,926 |
 | Azeroth Commerce Authority | 146 | 42,325 | 1 | 146 for 42,325 | done |
 | Theramore Expeditionary Force | 6 | 1,000 | 0 | 6 for 1,000 | 1,230 Darkspear Islands Mark of Honor |
-| Windshapers | 72 | 3,435 | 12 | 60 for 2,935 | 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 15,460 Runecloth |
-| Bolder'ok Clan | 24 | 3,960 | 5 | 24 for 3,960 | stops at 3,961 |
+| Windshapers | 72 | 3,435 | 11 | 60 for 2,935 | 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 15,460 Runecloth |
+| Bolder'ok Clan | 24 | 3,960 | 3 | 24 for 3,960 | stops at 3,961 |
 | Earthen Ring | 22 | 4,050 | 46 | 18 for 3,600 | 180 Mote of Unstable Magic, Honored |
 | Durotar Supply and Logistics | 154 | 43,925 | 2 | 154 for 43,925 | done |
 | Darkspear Raiders | 7 | 1,200 | 0 | 7 for 1,200 | 1,224 Darkspear Islands Mark of Honor |
@@ -335,9 +335,13 @@ The three Commissions of the Argent Dawn are in these numbers, 10 points each, a
 
 **Quests that only lead to another.** 124 quests of Classic send us to someone who gives a better one ("The Corruption Abroad" to "Researching the Corruption"). The game stops offering the first once we have the second, done or in the log: `excludes` holds it. From CMaNGOS classic-db (`quest_template.BreadcrumbForQuestId`), kept by ForeverDB. Nothing says it for the new quests of Forever.
 
+**What comes before a new quest.** ForeverDB confirms steps, without saying whether all are needed. We keep the one the quest itself names, and the others but three kinds: a step of the other side, a step that nobody was ever given when there is another, and of two steps of the same name, one is enough. The probe settled the second: "Your First Riding Galestrider" (96996) was done at level 52, and one of its steps asks for level 60. In `tools/foreverdb.lua`, `stepsBefore`.
+
+**The aquatic form.** CMaNGOS gives quests 26 and 27 each the side of the other. The people who give them, the quests that follow and QuestieDB agree against it (`SWAPPED`).
+
 **Points.** Those of [Forever Quest Log](https://foreverquestlog.com/data-sources/), whose quest data are GPL-3.0 and build on NorgannonDB, QuestieDB, pfQuest and CMaNGOS. Their robots.txt closes the JSON files to programs, not the pages: `tools/questlog.py` reads pages, saved one by one. Two things to know:
 
-- What Questie's players measured agrees almost everywhere, but it is no second source: both build on it. The probe and `Core/Learn.lua` are the real check.
+- What Questie's players measured agrees almost everywhere, but it is no second source: both build on it. The probe and `Core/Learn.lua` are the real check. First seen in the game, on 26 December 2026: five quests out of five pay what we say (8235, 88807, 88857, 89001, 95264), and the four of a capital give a quarter to each of the others.
 - For the capitals, three names or more on a quest, or two that differ, already hold the part of the others: `noSpill`.
 
 A quest it does not have keeps the points of Classic, which ForeverDB gives. The game stores a tier, and table QuestFactionReward of the client gives its points in Forever:
@@ -347,6 +351,8 @@ A quest it does not have keeps the points of Classic, which ForeverDB gives. The
 | Forever | 10 | 25 | 50 | 75 | 100 | 150 | 200 |
 
 **Expected, then seen.** The window says "expected" until the quest is handed in. `Core/Learn.lua` then reads what the game really gave and keeps it in `EmissaryDB.seen`.
+
+**In doubt.** The game answers that it does not know two of the quests we repeat: 6642 (Dark Iron Ore, Thorium Brotherhood) and 8319 (Encrypted Twilight Texts, Cenarion Circle). It knows the other forty-three (E09). ForeverDB has neither; Forever Quest Log lists both, but it starts from Classic.
 
 ## The notebook
 

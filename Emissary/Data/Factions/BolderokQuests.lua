@@ -31,7 +31,5 @@ Emissary.Factions.AddQuests(2782, {
   [95433] = { name = "Death to the Executioner", level = 46, min = 36, zone = 2548, rep = 150, side = "Horde", start = { name = "Crag'rog", map = 2548, x = 27.4, y = 36.9 }, finish = { name = "Clugfist", map = 2548, x = 64.5, y = 14.8 }, after = { 95432 } },
   [95601] = { name = "The Purple Ones", level = 40, min = 36, zone = 2548, rep = 100, side = "Horde", start = { name = "Twilight Brute", map = 2548, x = 49.2, y = 46.9 }, finish = { name = "Clubtoe", map = 2548, x = 49.9, y = 47 }, after = { 95417 } },
   [95602] = { name = "Sickening Lights", level = 40, min = 36, zone = 2548, rep = 100, side = "Horde", start = { name = "Clubtoe", map = 2548, x = 49.9, y = 46.9 }, finish = { name = "Clubtoe", map = 2548, x = 49.9, y = 47 } },
-  [96026] = { name = "Step Two: More Rock", level = 41, min = 38, zone = 2548, rep = 100, side = "Horde", start = { name = "Hamur", map = 2548, x = 67.2, y = 21.7 }, finish = { name = "Hamur", map = 2548, x = 67.2, y = 21.7 }, after = { 95183, 96027, 96028 } },
-  [96027] = { name = "Might Over Magic", level = 41, min = 38, rep = 0 },
-  [96028] = { name = "Magic Over Might", level = 40, min = 38, rep = 0 },
+  [96026] = { name = "Step Two: More Rock", level = 41, min = 38, zone = 2548, rep = 100, side = "Horde", start = { name = "Hamur", map = 2548, x = 67.2, y = 21.7 }, finish = { name = "Hamur", map = 2548, x = 67.2, y = 21.7 }, after = { 95183 } },
 })
