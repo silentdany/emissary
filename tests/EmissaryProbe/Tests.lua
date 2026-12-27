@@ -194,6 +194,39 @@ P.On("GOSSIP_SHOW", "E07", function()
   end
 end)
 
+-- E16: what our lists call open, and the one who gives it does not offer. The game
+-- names people in the language of the player: a quest of theirs says who they are.
+P.On("GOSSIP_SHOW", "E16", function()
+  local offers, theirs = {}, {}
+  for _, info in ipairs(C_GossipInfo and First(C_GossipInfo.GetAvailableQuests) or {}) do
+    local plain = P.Describe(info)
+    local id = type(plain) == "table" and plain.questID
+    local quest = type(id) == "number" and find(id)
+    if quest then offers[id] = true end
+    if quest and quest.start and quest.start.name then theirs[quest.start.name .. (quest.start.map or "")] = true end
+  end
+  if not next(theirs) then return end
+  local c, missing = E.Character.Read(), {}
+  for _, data in ipairs(E.Factions.For(c.side)) do
+    for id, quest in pairs(data.quests) do
+      if quest.start and quest.start.name and theirs[quest.start.name .. (quest.start.map or "")] and not offers[id]
+        and not given[id] and not quest.repeatable and not quest.donation and E.Quests.Status(data, quest, c) == "OPEN" then
+        missing[id] = quest.name
+      end
+    end
+  end
+  local key = "E16"
+  for _, list in ipairs({ offers, missing }) do
+    local ids = {}
+    for id in pairs(list) do ids[#ids + 1] = id end
+    table.sort(ids)
+    key = key .. " " .. table.concat(ids, ",")
+  end
+  if met[key] then return end
+  met[key] = true
+  Log("E16", next(missing) == nil, { who = P.Who(), level = c.level, missing = missing })
+end)
+
 -- The person in front of us, and how far we stand from where our list puts them.
 local function person(event, id)
   local quest = find(id)

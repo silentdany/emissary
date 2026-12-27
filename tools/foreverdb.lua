@@ -156,7 +156,14 @@ local function spot(text)
   return { map = map, x = math.floor(rest / 1000) / 10, y = rest % 1000 / 10 }
 end
 
--- Who gives or takes, and where: what players saw in Forever comes first.
+-- Who gives or takes, "n251001" or "o527828": the first of our sources that knows.
+local function holder(id, side)
+  local forever, classic, questie = split(db.qfQuests[id]), split(db.qcQuests[id]), split(db.qqQuests[id])
+  if side == "s" then return filled(forever[5], questie[5], classic[10]) end
+  return filled(forever[6], questie[6], classic[11])
+end
+
+-- And where: what players saw in Forever comes first.
 local function person(id, side, who)
   local kind, number = (who or ""):match("^(%a)(%d+)")
   if not kind then return nil end
@@ -177,6 +184,7 @@ local function person(id, side, who)
     place = {} -- an item drops here and there: no place to send anyone
   end
   place.name = name
+  place.object = kind == "o" and true or nil -- a thing to click, not somebody
   return name and place or nil
 end
 
@@ -234,12 +242,16 @@ local function stepsBefore(id, first, side)
     end
   end
   if first > 0 then add(first) end
-  for step in (split(db.qgQuests[id])[12] or ""):gmatch("(%d+)f") do
+  local giver = holder(id, "s")
+  for step, sure in (split(db.qgQuests[id])[12] or ""):gmatch("(%d+)(f?)") do
     step = tonumber(step)
+    -- A step ForeverDB only infers counts when it ends on the very object that gives
+    -- ours: "Your Final Reward" leaves us in front of Saria's Knapsack, "Ill Tidings".
+    local opens = sure == "f" or giver and giver:find("^o") and holder(step, "e") == giver
     local theirs = split(db.qfQuests[step])[11]
     local other = side and theirs and theirs ~= "" and theirs ~= side
     local asleep = first > 0 and split(db.qgQuests[step])[6] == "-"
-    if step ~= first and not asleep and not other then add(step) end
+    if opens and step ~= first and not asleep and not other then add(step) end
   end
   for i = #after, 1, -1 do
     if any and after[i] == any[1] then table.remove(after, i) end
@@ -315,8 +327,8 @@ local function read(id, points, alone)
     name = name, rep = points, noSpill = points > 0 and alone or nil,
     level = tonumber(filled(forever[2], questie[2], classic[2])) or 1,
     min = math.max(1, tonumber(filled(forever[3], questie[3], classic[3])) or 1), max = MAX[id],
-    start = person(id, "s", filled(forever[5], questie[5], classic[10])),
-    finish = person(id, "e", filled(forever[6], questie[6], classic[11])),
+    start = person(id, "s", holder(id, "s")),
+    finish = person(id, "e", holder(id, "e")),
     after = ids(classic[7]), any = ids(classic[8]), kind = KINDS[flags:match("[rdg]") or ""],
     standing = standing > 0 and { whom, standing } or NEUTRAL[id] and { NEUTRAL[id], 0 } or nil,
   }
@@ -339,7 +351,7 @@ local function read(id, points, alone)
     quest.min = math.max(quest.min, 10)
     quest.level = quest.min
   end
-  quest.byItem = not quest.start and (filled(forever[5], questie[5], classic[10]) or ""):find("^i") and true or nil
+  quest.byItem = not quest.start and (holder(id, "s") or ""):find("^i") and true or nil
   if HONORED[id] then quest.standing = { HONORED[id], 9000 } end
   quest.zone = quest.start and quest.start.map or quest.finish and quest.finish.map
   if quest.any and #quest.any == 1 then quest.after, quest.any = quest.after or quest.any, nil end
@@ -439,7 +451,7 @@ local function write(value)
   if type(value) ~= "table" then return tostring(value) end
   local out = {}
   for _, item in ipairs(value) do out[#out + 1] = write(item) end
-  for _, key in ipairs({ "map", "x", "y" }) do
+  for _, key in ipairs({ "map", "x", "y", "object" }) do
     if value[key] then out[#out + 1] = key .. " = " .. write(value[key]) end
   end
   if value.name then table.insert(out, 1, "name = " .. write(value.name)) end

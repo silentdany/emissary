@@ -115,7 +115,8 @@ end
 function Names.Place(place)
   if not place then return L.UNKNOWN_PLACE end
   local where = place.map and L.PLACE:format(Names.Map(place.map), decimal(place.x), decimal(place.y)) or L.UNKNOWN_PLACE
-  return place.name and place.name .. "\n" .. where or where
+  local name = place.object and L.OBJECT_NAME:format(place.name) or place.name
+  return name and name .. "\n" .. where or where
 end
 
 -- 12345 -> "12 345", or "12,345" in English.

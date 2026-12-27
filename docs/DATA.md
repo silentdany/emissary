@@ -30,7 +30,7 @@ A quest:
 | `name`, `level`, `min` | English name, level, level required |
 | `zone` | uiMapID of its zone |
 | `rep` | points, before any talent. 0 for a step that only opens the next one |
-| `start`, `finish` | `{ name, map, x, y }`, from 0 to 100 |
+| `start`, `finish` | `{ name, map, x, y }`, from 0 to 100, and `object = true` when it is a thing to click |
 | `byItem` | true when an item gives it, and no name is known for it |
 | `after` | quests that must all be done first |
 | `any` | quests of which one is enough |
@@ -281,7 +281,7 @@ The new factions the same way: "Kirin Tor" KirinTor, "High Order" HighOrder, "Br
 
 | Faction | Quests | Points | Steps that pay nothing | This rogue | Then |
 | --- | --- | --- | --- | --- | --- |
-| Darnassus | 277 | 24,070 | 60 | 266 for 23,510 | 10,840 from the other cities, 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 1,640 Runecloth |
+| Darnassus | 277 | 24,070 | 66 | 266 for 23,510 | 10,840 from the other cities, 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 1,640 Runecloth |
 | Stormwind | 402 | 32,494 | 132 | 387 for 31,442 | 8,090 from the other cities |
 | Ironforge | 264 | 23,870 | 93 | 251 for 22,970 | 10,804 from the other cities, 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 1,880 Runecloth |
 | Gnomeregan Exiles | 122 | 10,615 | 49 | 112 for 10,015 | 14,036 from the other cities, 60 Wool Cloth, 60 Silk Cloth, 60 Mageweave Cloth, 5,760 Runecloth |
@@ -336,6 +336,10 @@ The three Commissions of the Argent Dawn are in these numbers, 10 points each, a
 **Quests that only lead to another.** 124 quests of Classic send us to someone who gives a better one ("The Corruption Abroad" to "Researching the Corruption"). The game stops offering the first once we have the second, done or in the log: `excludes` holds it. From CMaNGOS classic-db (`quest_template.BreadcrumbForQuestId`), kept by ForeverDB. Nothing says it for the new quests of Forever.
 
 **What comes before a new quest.** ForeverDB confirms steps, without saying whether all are needed. We keep the one the quest itself names, and the others but three kinds: a step of the other side, a step that nobody was ever given when there is another, and of two steps of the same name, one is enough. The probe settled the second: "Your First Riding Galestrider" (96996) was done at level 52, and one of its steps asks for level 60. In `tools/foreverdb.lua`, `stepsBefore`.
+
+ForeverDB also infers steps, from what its players had done before. We leave them out: "everybody had done it" is not "it is needed". One exception, because the place itself proves it: a step that ends on the very object that gives the next quest. "Your Final Reward" (89053) leaves us in front of Saria's Knapsack, and the bag then gives "Ill Tidings" (89470): seen in the game, the bag is nothing to click before that. It is the only case among our quests. 87 other new quests, all but one given by people, have an inferred step that we do not ask for: the probe says which are needed (E16).
+
+**Objects.** 149 quests start on a thing to click (a poster, a book, a bag) and 94 end on one: `object = true` in `start` and `finish`, from the kind ForeverDB gives (`o527828`, against `n239822` for somebody). The map shows them with the cog of the game's own cursor, `Interface\CURSOR\Interact`, and the tooltip says "Object to click".
 
 **The aquatic form.** CMaNGOS gives quests 26 and 27 each the side of the other. The people who give them, the quests that follow and QuestieDB agree against it (`SWAPPED`).
 

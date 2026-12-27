@@ -221,6 +221,18 @@ describe("The probe", function()
     assert.are.equal("YES", (answer("Giver readable when offered")))
   end)
 
+  it("finds a quest we call open that its giver does not offer", function()
+    start({ race = 4, level = 55, map = 1447, x = 0.118, y = 0.783 })
+    stub.gossip = { { questID = 88807, title = "Slay the Spitelash", questLevel = 48, repeatable = false } }
+    stub:Fire("GOSSIP_SHOW")
+    stub:Fire("GOSSIP_SHOW")
+    noProbeError()
+    local said, detail = answer("Quests we call open, offered by who gives them")
+    assert.are.equal("NO", said)
+    assert.is_truthy(detail:find("0 of 1", 1, true) and detail:find("88812 Reclaiming Ravencrest", 1, true))
+    assert.is_nil(detail:find("88813", 1, true)) -- it waits for another
+  end)
+
   it("finds the done quests that our lists forbid", function()
     start({ before = function()
       E.Factions.AddQuests(69, {}, { [95002] = { name = "Druids", level = 1, min = 1, rep = 10, classes = { "DRUID" } } })

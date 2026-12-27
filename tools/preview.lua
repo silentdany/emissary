@@ -379,6 +379,10 @@ for _, locale in ipairs(arg[3] and { arg[3] } or { "frFR", "enUS" }) do
     stub:Click(E.QuestPage.filters.HERE)
     show(stub, E.Window.frame, ("%s here %d"):format(locale, map))
   end
+  -- An object to click, at the end of a chain.
+  stub, E = open(locale, { real = true, race = 4, class = "DRUID", level = 55, map = 1447, x = 0.2, y = 0.7, factions = names, standings = { [69] = 9500 } })
+  E.QuestPage.Open(89470)
+  show(stub, E.Window.frame, locale .. " object")
   for _, message in ipairs(stub.errors) do io.stderr:write(message, "\n") end
 end
 

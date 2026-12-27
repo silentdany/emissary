@@ -6,6 +6,8 @@ local Points = {
   ICONS = {
     TAKE = "Interface\\GossipFrame\\AvailableQuestIcon",
     GIVE = "Interface\\GossipFrame\\ActiveQuestIcon",
+    -- The cog the game shows over a thing to click: a poster, a book, a bag.
+    CLICK = "Interface\\CURSOR\\Interact",
   },
 }
 E.Points = Points
@@ -30,7 +32,8 @@ function Points.On(map)
       local key = place.x .. ":" .. place.y
       local point = byPlace[key]
       if not point then
-        point = { x = place.x / 100, y = place.y / 100, name = place.name, kind = "TAKE", entries = {} }
+        point = { x = place.x / 100, y = place.y / 100, name = place.name, object = place.object,
+          kind = place.object and "CLICK" or "TAKE", entries = {} }
         byPlace[key] = point
         out[#out + 1] = point
       end
@@ -45,6 +48,7 @@ function Points.Tooltip(owner, point)
   local L = E.L
   GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
   GameTooltip:SetText(point.name or L.ADDON_NAME)
+  if point.object then GameTooltip:AddLine(L.OBJECT, 0.6, 0.6, 0.6) end
   for _, entry in ipairs(point.entries) do
     GameTooltip:AddDoubleLine(E.Names.Quest(entry.quest), L.POINTS:format(E.Names.Number(entry.points)), 1, 1, 1, 0.78, 0.66, 1)
   end
@@ -71,6 +75,9 @@ function Points.Marker(parent, size)
   function marker.Set(point)
     marker.point = point
     marker.icon:SetTexture(Points.ICONS[point.kind])
+    -- The corner of a cursor holds its arrow: only the cog.
+    local edge = point.kind == "CLICK" and 0.14 or 0
+    marker.icon:SetTexCoord(edge, 1 - edge, edge, 1 - edge)
     local theme = E.Look(Points.Faction())
     glow:SetVertexColor(theme.glow[1], theme.glow[2], theme.glow[3])
   end

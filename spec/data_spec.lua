@@ -284,6 +284,26 @@ describe("What is new in Forever", function()
     assert.are.same({ "Preserving Eldarath", "Reclaiming Ravencrest", "Slay the Spitelash" }, names)
   end)
 
+  it("waits for the end of the chain before the object it leaves behind", function()
+    local faction, done = E.Factions.Get(69), {}
+    local chain = { 88821, 88917, 88884, 89037, 89038, 89053 }
+    for _, id in ipairs(chain) do
+      local c = People.Character({ race = 4, level = 55, map = 1447, done = done })
+      assert.are.equal("LOCKED", E.Quests.Status(faction, faction.quests[89470], c), id)
+      assert.are.equal("OPEN", E.Quests.Status(faction, faction.quests[id], c), id)
+      done[#done + 1] = id
+    end
+    local c = People.Character({ race = 4, level = 55, map = 1447, done = done })
+    assert.are.equal("OPEN", E.Quests.Status(faction, faction.quests[89470], c))
+  end)
+
+  it("knows an object from somebody", function()
+    local quests = E.Factions.Get(69).quests
+    assert.is_true(quests[89470].start.object)
+    assert.is_nil(quests[89470].finish.object)
+    assert.is_true(quests[89053].finish.object)
+  end)
+
   it("leaves no faction without a quest or a hunt", function()
     for _, faction in ipairs(E.Factions.list) do
       assert.is_truthy(faction.hunt or faction.rounds or E.Quests.Known(faction), faction.key)

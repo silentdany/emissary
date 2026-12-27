@@ -255,6 +255,10 @@ local QUESTIONS = {
     end
     return #out == 0 and "NOT SEEN" or tostring(#out), table.concat(out, "; ")
   end },
+  { "E16", "Quests we call open, offered by who gives them", rate(function(_, row) return row.ok end, function(d)
+    local out = {}
+    for _, id in ipairs(sorted(d.missing)) do out[#out + 1] = id .. " " .. d.missing[id] end
+    return ("%s, level %s: %s"):format(tostring(d.who), tostring(d.level), table.concat(out, ", ")) end) },
   { "E15", "Rewards sold where our lists say", rate(function(d)
     if not d.faction then return nil end
     return #d.missing == 0 end, function(d) return ("seller %d lacks %s"):format(d.npc, table.concat(d.missing, " ")) end) },

@@ -7,6 +7,7 @@ return {
     ["Interface\\Buttons\\UI-CheckBox-Check"] = "image",
     ["Interface\\Buttons\\UI-GroupLoot-Pass-Up"] = "image",
     ["Interface\\Buttons\\UI-StopButton"] = "image",
+    ["Interface\\CURSOR\\Interact"] = "image",
     ["Interface\\Glues\\Credits\\Acrest1"] = "image",
     ["Interface\\Glues\\Credits\\Acrest2"] = "image",
     ["Interface\\Glues\\Credits\\Acrest3"] = "image",

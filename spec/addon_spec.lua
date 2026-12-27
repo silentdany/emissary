@@ -122,6 +122,22 @@ describe("The window", function()
     assert.are.equal(E.Names.Faction(E.Factions.Get(76)), E.Window.frame.title:GetText())
   end)
 
+  it("shows an object as a thing to click, once its chain is done", function()
+    local function bag(done)
+      start({ real = true, race = 4, level = 55, map = 1447, done = done })
+      _G.EmissaryCharDB.faction = 69
+      for _, point in ipairs(E.Points.On(1447)) do
+        if point.name == "Saria's Knapsack" then return point end
+      end
+    end
+    assert.is_nil(bag({}))
+    local point = bag({ [88821] = true, [88917] = true, [88884] = true, [89037] = true, [89038] = true, [89053] = true })
+    assert.are.equal("CLICK", point.kind)
+    E.Points.Tooltip(_G.UIParent, point)
+    assert.are.equal("Object to click", stub.tooltip[2])
+    assert.are.equal("Saria's Knapsack (object to click)", (E.Names.Place(E.Factions.Get(69).quests[89470].start):match("^[^\n]+")))
+  end)
+
   it("gives a character of no side the faction that takes everybody", function()
     start({ side = "Neutral", real = true })
     E.Window.Open()
