@@ -68,7 +68,8 @@ end
 
 local function build(faction)
   local theme = E.Look(faction)
-  local frame = Theme.Window(Window.WIDTH, Window.HEIGHT, theme.backdrop)
+  local frame = Theme.Window(Window.WIDTH, Window.HEIGHT, theme.backdrop, function(place) EmissaryCharDB.place = place end)
+  Theme.Place(frame, EmissaryCharDB.place)
   frame:SetFrameStrata("HIGH")
   header(frame, theme)
   Theme.Close(frame, Window.WIDTH - 41, 15)
@@ -135,7 +136,7 @@ function Window.Toggle()
   if Window.frame and Window.frame:IsShown() then Window.frame:Hide() else Window.Open() end
 end
 
--- Another people, another look: the window is made again.
+-- Another people, another look: the window is made again, at the same place.
 function Window.Rebuild()
   if Window.frame then Window.frame:Hide() end
   Window.frame = nil

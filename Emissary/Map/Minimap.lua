@@ -6,11 +6,13 @@ local Safe = E.Safe
 local MiniMap = { SIZE = 14, EVERY = 0.1, markers = {}, points = {} }
 E.MiniMap = MiniMap
 
--- Turns yards into pixels. Nil when the marker is out of the circle.
+-- Turns yards, to the east and to the north, into pixels. Nil when the marker is
+-- out of the circle. `facing` is given when the minimap turns with us: it grows
+-- to the left from the north, and what is ahead of us goes to the top.
 function MiniMap.Offset(dx, dy, facing, sight, radius)
   if facing then
     local sin, cos = math.sin(facing), math.cos(facing)
-    dx, dy = dx * cos - dy * sin, dx * sin + dy * cos
+    dx, dy = dx * cos + dy * sin, dy * cos - dx * sin
   end
   local x, y = dx / sight * radius, dy / sight * radius
   if x * x + y * y > (radius * 0.95) ^ 2 then return nil end

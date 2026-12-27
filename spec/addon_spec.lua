@@ -573,6 +573,40 @@ describe("The maps", function()
   end)
 end)
 
+describe("A minimap that turns with us", function()
+  local function at(dx, dy, facing)
+    local x, y = E.MiniMap.Offset(dx, dy, facing, 100, 70)
+    return ("%.0f %.0f"):format(x + 0.001, y + 0.001)
+  end
+
+  it("puts at the top what is ahead of us", function()
+    start()
+    local west, south, east = math.pi / 2, math.pi, 3 * math.pi / 2
+    assert.are.equal("0 35", at(0, 50, nil))
+    assert.are.equal("0 35", at(0, 50, 0))
+    assert.are.equal("0 35", at(-50, 0, west))
+    assert.are.equal("0 35", at(0, -50, south))
+    assert.are.equal("0 35", at(50, 0, east))
+    assert.are.equal("35 0", at(0, 50, west)) -- the north, on our right
+  end)
+end)
+
+describe("A window we moved", function()
+  it("stays there when we follow another faction, and the next time", function()
+    start()
+    E.Window.Open()
+    local frame = E.Window.frame
+    frame:ClearAllPoints()
+    frame:SetPoint("TOPLEFT", _G.UIParent, "TOPLEFT", 30, -40)
+    frame.scripts.OnDragStop()
+    E.Window.Follow(72)
+    assert.are_not.equal(frame, E.Window.frame)
+    assert.are.same({ "TOPLEFT", "TOPLEFT", 30, -40 }, _G.EmissaryCharDB.place)
+    local point, _, relative, x, y = E.Window.frame:GetPoint(1)
+    assert.are.same({ "TOPLEFT", "TOPLEFT", 30, -40 }, { point, relative, x, y })
+  end)
+end)
+
 describe("The mini-panel", function()
   it("shows the nearest quest, and opens it", function()
     start({ map = 1, x = 0.5, y = 0.6 })

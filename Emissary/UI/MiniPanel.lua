@@ -7,21 +7,12 @@ local Theme = E.Theme
 local MiniPanel = { WIDTH = 268, HEIGHT = 104, EVERY = 2 }
 E.MiniPanel = MiniPanel
 
-local function moved(frame)
-  local point, _, relative, x, y = frame:GetPoint(1)
-  EmissaryCharDB.mini.place = { point, relative, x, y }
-end
+local function moved(place) EmissaryCharDB.mini.place = place end
 
 local function build(faction)
   local theme = E.Look(faction)
   local frame = Theme.Window(MiniPanel.WIDTH, MiniPanel.HEIGHT, theme.backdrop, moved)
-  local place = EmissaryCharDB.mini.place
-  frame:ClearAllPoints()
-  if type(place) == "table" then
-    frame:SetPoint(place[1], UIParent, place[2], place[3], place[4])
-  else
-    frame:SetPoint("RIGHT", UIParent, "RIGHT", -60, 60)
-  end
+  Theme.Place(frame, EmissaryCharDB.mini.place or { "RIGHT", "RIGHT", -60, 60 })
   Theme.Crest(frame, 14, 12, 46, theme.crest, { layer = "ARTWORK", level = 3 })
   frame.title = Theme.Text(frame, "GameFontNormal", 64, 16, 168, 14, { color = Theme.GOLD, line = true })
   frame.state = Theme.Text(frame, "GameFontNormalSmall", 64, 32, 184, 12, { color = Theme.WHITE, line = true })

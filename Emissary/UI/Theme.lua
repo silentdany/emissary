@@ -231,6 +231,13 @@ function Theme.Close(frame, x, y)
   return button
 end
 
+-- Puts a window back where it was left: { point, point of the screen, x, y }.
+function Theme.Place(frame, place)
+  if type(place) ~= "table" then return end
+  frame:ClearAllPoints()
+  frame:SetPoint(place[1], UIParent, place[2], place[3], place[4])
+end
+
 -- A movable window, hidden at first. `moved` hears where it was left.
 function Theme.Window(width, height, backdrop, moved)
   local frame = CreateFrame("Frame", nil, UIParent)
@@ -248,7 +255,8 @@ function Theme.Window(width, height, backdrop, moved)
   frame:SetScript("OnDragStart", frame.StartMoving)
   frame:SetScript("OnDragStop", function()
     frame:StopMovingOrSizing()
-    if moved then moved(frame) end
+    local point, _, relative, left, top = frame:GetPoint(1)
+    moved({ point, relative, left, top })
   end)
   frame:Hide()
   return frame
