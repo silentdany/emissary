@@ -1,38 +1,40 @@
 # Probe results
 
-Client 1.60.1.71619 (frFR), 7 sessions, 66 results. Written by `tools/probe_report.lua`.
+Client 1.60.1.71619 (frFR), 16 sessions, 172 results. Written by `tools/probe_report.lua`.
 
 NOT SEEN means that the situation did not come up while playing. Nothing to do: it will.
 
 | ID | Question | Answer | Detail |
 | --- | --- | --- | --- |
 | E01 | No Lua error | YES |  |
-| E02 | File read back | YES | 7 sessions |
-| E03 | Character read | YES | 4 of 4 |
-| E03 | Place on the map read | YES | 4 of 4 |
+| E02 | File read back | YES | 16 sessions |
+| E03 | Character read | YES | 5 of 5 |
+| E03 | Place on the map read | YES | 5 of 5 |
 | E03 | Talents of the Legacy tree found | YES | Diplomat 0, Bartering 0, tree 675966 |
 | E04 | Reputations given before we meet them | MIXED | 42 known, unknown: 46 67 68 76 81 83 86 270 289 471 530 549 550 551 569 570 571 574 630 749 889 892 910 2587 2641 2778 2782 2787 |
-| E05 | Points of a quest as expected | NOT SEEN |  |
+| E05 | Points of a quest as expected | YES | 1 of 1 |
 | E05 | Part of the other capitals as expected | NOT SEEN |  |
-| E05 | Quest marked done at once | NOT SEEN |  |
-| E05 | Points kept by Emissary | NOT SEEN |  |
-| E05 | Points come within the wait of Emissary | NOT SEEN |  |
-| E05 | Quests of no list that pay | NOT SEEN |  |
-| E06 | Giver readable when offered | NOT SEEN |  |
-| E06 | Giver readable when accepted | NOT SEEN |  |
-| E06 | Taker readable at the reward | NOT SEEN |  |
-| E06 | Taker readable once handed in | NOT SEEN |  |
-| E06 | People where our lists put them | NOT SEEN |  |
-| E07 | A quest offered is one we call open | NOT SEEN |  |
-| E07 | Names of the quests | NOT SEEN |  |
-| E07 | Quests met that our lists do not hold | NOT SEEN |  |
-| E08 | Quests already done, all allowed by our lists | MIXED | 2 of 4. Not: Alliance-1-ROGUE: 7064 NEVER, 7863 NEVER, 7864 NEVER, 7865 NEVER, 8234 LOCKED, 8372 NEVER, 8374 NEVER, 8393 NEVER, 8394 NEVER, 8399 NEVER, 8400 NEVER, 8401 NEVER; Alliance-1-ROGUE: 7064 NEVER, 7863 NEVER, 7864 NEVER, 7865 NEVER, 8234 LOCKED, 8372 NEVER, 8374 NEVER, 8393 NEVER, 8394 NEVER, 8399 NEVER, 8400 NEVER, 8401 NEVER |
-| E09 | Repeated quests known by the game | MIXED | 33 of 35. Not: 6642 8319 |
+| E05 | What a gift takes from another faction, as expected | NOT SEEN |  |
+| E05 | Quest marked done at once | YES | 3 of 3 |
+| E05 | Points kept by Emissary | YES | 1 of 1 |
+| E05 | Points come within the wait of Emissary | YES | 4 of 4 |
+| E05 | Quests of no list that pay | 2 | 89001: 47=100 54=25 69=25 72=25 469=25; 95264: 47=25 54=25 69=25 72=100 469=25 |
+| E06 | Giver readable when offered | MIXED | 7 of 8. Not: quest 3373 |
+| E06 | Giver readable when accepted | NO | 0 of 1. Not: quest 8236 |
+| E06 | Taker readable at the reward | MIXED | 9 of 10. Not: quest 3373 |
+| E06 | Taker readable once handed in | YES | 1 of 1 |
+| E06 | People where our lists put them | YES | 3 of 3 |
+| E07 | A quest offered is one we call open | MIXED | 2 of 3. Not: quest 8236 is LOCKED at level 52 (Alliance-1-ROGUE) |
+| E07 | Names of the quests | YES | 3 of 3 |
+| E07 | Quests met that our lists do not hold | 8 |  |
+| E08 | Quests already done, all allowed by our lists | NO | 0 of 1. Not: Alliance-1-ROGUE: 7064 NEVER, 93225 NEVER, 94895 NEVER, 95288 NEVER, 96996 LOCKED |
+| E08 | Quests of the other side marked done with ours | NOT SEEN |  |
+| E09 | Repeated quests known by the game | MIXED | 43 of 45. Not: 6642 8319 |
 | E10 | Price of the lessons | NOT SEEN |  |
 | E11 | Price of the animals | NOT SEEN |  |
-| E12 | Pages drawn without an error | YES | 47 of 47 |
-| E12 | Every text fits | MIXED | 35 of 47. Not: 589 frFR: MOUNT FAST (-10 % dès Honoré (Éleveurs de sabres-d'hiver)); MOUNT SLOW (-10 % dès Honoré (Éleveurs de sabres-d'hiver)); 589 frFR: MOUNT FAST (-10 % dès Honoré (Éleveurs de sabres-d'hiver)); MOUNT SLOW (-10 % dès Honoré (Éleveurs de sabres-d'hiver)); 21 frFR: QUESTS HERE ([53] L'équipement "manquant" de Kim'jael); 890 frFR: PLAN CHEAP (Donner 2 178 Marque d'honneur du goulet des Chanteguerres); PLAN FAST (Donner 2 178 Marque d'honneur du goulet des Chanteguerres); QUESTS DONE ([19] La lutte pour le goulet des Chanteguerres, [49] La lutte pour le goulet des Chanteguerres); 2740 frFR: GIFTS (Groupuscule d’élite rassemblant les sorciers et sorcière...); MOUNT FAST (Groupuscule d’élite rassemblant les sorciers et sorcière...); MOUNT SLOW (Groupuscule d’élite rassemblant les sorciers et sorcière...); PLAN CHEAP (Groupuscule d’élite rassemblant les sorciers et sorcière...); PLAN FAST (Groupuscule d’élite rassemblant les sorciers et sorcière...); PLAN LEVELING (Groupuscule d’élite rassemblant les sorciers et sorcière...); QUESTS ALL (Groupuscule d’élite rassemblant les sorciers et sorcière...); QUESTS DONE (Groupuscule d’élite rassemblant les sorciers et sorcière...); QUESTS HERE (Groupuscule d’élite rassemblant les sorciers et sorcière...); QUESTS LEVEL (Groupuscule d’élite rassemblant les sorciers et sorcière...); QUESTS TODO (Groupuscule d’élite rassemblant les sorciers et sorcière...); 2779 frFR: GIFTS (L’Ordre suprême est constitué des descendants éolides d...); MOUNT FAST (L’Ordre suprême est constitué des descendants éolides d...); MOUNT SLOW (L’Ordre suprême est constitué des descendants éolides d...); PLAN CHEAP (L’Ordre suprême est constitué des descendants éolides d...); PLAN FAST (L’Ordre suprême est constitué des descendants éolides d...); PLAN LEVELING (L’Ordre suprême est constitué des descendants éolides d...); QUESTS ALL (L’Ordre suprême est constitué des descendants éolides d...); QUESTS DONE (L’Ordre suprême est constitué des descendants éolides d...); QUESTS HERE (L’Ordre suprême est constitué des descendants éolides d...); QUESTS LEVEL (L’Ordre suprême est constitué des descendants éolides d...); QUESTS TODO (L’Ordre suprême est constitué des descendants éolides d...); 2826 frFR: GIFTS (Après leur exclusion de la cavalerie de Hurlevent, ces cava...); MOUNT FAST (Après leur exclusion de la cavalerie de Hurlevent, ces cava...); MOUNT SLOW (Après leur exclusion de la cavalerie de Hurlevent, ces cava...); PLAN CHEAP (Après leur exclusion de la cavalerie de Hurlevent, ces cava...); PLAN FAST (Après leur exclusion de la cavalerie de Hurlevent, ces cava...); PLAN LEVELING (Après leur exclusion de la cavalerie de Hurlevent, ces cava...); QUESTS ALL (Après leur exclusion de la cavalerie de Hurlevent, ces cava...); QUESTS DONE (Après leur exclusion de la cavalerie de Hurlevent, ces cava...); QUESTS HERE (Après leur exclusion de la cavalerie de Hurlevent, ces cava...); QUESTS LEVEL (Après leur exclusion de la cavalerie de Hurlevent, ces cava...); QUESTS TODO (Après leur exclusion de la cavalerie de Hurlevent, ces cava...); 2586 frFR: GIFTS (Chargée à sa fondation de faciliter le commerce dans les r...); MOUNT FAST (Chargée à sa fondation de faciliter le commerce dans les r...); MOUNT SLOW (Chargée à sa fondation de faciliter le commerce dans les r...); PLAN CHEAP (Chargée à sa fondation de faciliter le commerce dans les r...); PLAN FAST (Chargée à sa fondation de faciliter le commerce dans les r...); PLAN LEVELING (Chargée à sa fondation de faciliter le commerce dans les r...); QUESTS ALL (Chargée à sa fondation de faciliter le commerce dans les r...); QUESTS DONE (Chargée à sa fondation de faciliter le commerce dans les r...); QUESTS HERE (Chargée à sa fondation de faciliter le commerce dans les r...); QUESTS LEVEL (Chargée à sa fondation de faciliter le commerce dans les r...); QUESTS TODO (Chargée à sa fondation de faciliter le commerce dans les r...); 2799 frFR: GIFTS (Fidèle partisane de sa cité, la troupe d’intervention de...); MOUNT FAST (Fidèle partisane de sa cité, la troupe d’intervention de...); MOUNT SLOW (Fidèle partisane de sa cité, la troupe d’intervention de...); PLAN CHEAP (Fidèle partisane de sa cité, la troupe d’intervention de...); PLAN FAST (Fidèle partisane de sa cité, la troupe d’intervention de...); PLAN LEVELING (Fidèle partisane de sa cité, la troupe d’intervention de...); QUESTS ALL (Fidèle partisane de sa cité, la troupe d’intervention de...); QUESTS DONE (Fidèle partisane de sa cité, la troupe d’intervention de...); QUESTS HERE (Fidèle partisane de sa cité, la troupe d’intervention de...); QUESTS LEVEL (Fidèle partisane de sa cité, la troupe d’intervention de...); QUESTS TODO (Fidèle partisane de sa cité, la troupe d’intervention de...); 2747 frFR: GIFTS (Les Peau-d’écorce comptent parmi les rares tribus furbolg...); MOUNT FAST (Les Peau-d’écorce comptent parmi les rares tribus furbolg...); MOUNT SLOW (Les Peau-d’écorce comptent parmi les rares tribus furbolg...); PLAN CHEAP (Les Peau-d’écorce comptent parmi les rares tribus furbolg...); PLAN FAST (Les Peau-d’écorce comptent parmi les rares tribus furbolg...); PLAN LEVELING (Les Peau-d’écorce comptent parmi les rares tribus furbolg...); QUESTS ALL (Les Peau-d’écorce comptent parmi les rares tribus furbolg...); QUESTS DONE (Les Peau-d’écorce comptent parmi les rares tribus furbolg...); QUESTS HERE (Les Peau-d’écorce comptent parmi les rares tribus furbolg...); QUESTS LEVEL (Les Peau-d’écorce comptent parmi les rares tribus furbolg...); QUESTS TODO (Les Peau-d’écorce comptent parmi les rares tribus furbolg...); 2765 frFR: GIFTS (Chargée de la protection et préservation du mont Hyjal, ce...); MOUNT FAST (Chargée de la protection et préservation du mont Hyjal, ce...); MOUNT SLOW (Chargée de la protection et préservation du mont Hyjal, ce...); PLAN CHEAP (Chargée de la protection et préservation du mont Hyjal, ce...); PLAN FAST (Chargée de la protection et préservation du mont Hyjal, ce...); PLAN LEVELING (Chargée de la protection et préservation du mont Hyjal, ce...); QUESTS ALL (Chargée de la protection et préservation du mont Hyjal, ce...); QUESTS DONE (Chargée de la protection et préservation du mont Hyjal, ce...); QUESTS HERE (Chargée de la protection et préservation du mont Hyjal, ce...); QUESTS LEVEL (Chargée de la protection et préservation du mont Hyjal, ce...); QUESTS TODO (Chargée de la protection et préservation du mont Hyjal, ce...); 2819 frFR: GIFTS (Un puissant ordre de geôliers et de maréchaux elfes de la ...); MOUNT FAST (Un puissant ordre de geôliers et de maréchaux elfes de la ...); MOUNT SLOW (Un puissant ordre de geôliers et de maréchaux elfes de la ...); PLAN CHEAP (Un puissant ordre de geôliers et de maréchaux elfes de la ...); PLAN FAST (Un puissant ordre de geôliers et de maréchaux elfes de la ...); PLAN LEVELING (Un puissant ordre de geôliers et de maréchaux elfes de la ...); QUESTS ALL (Un puissant ordre de geôliers et de maréchaux elfes de la ...); QUESTS DONE (Un puissant ordre de geôliers et de maréchaux elfes de la ...); QUESTS HERE (Un puissant ordre de geôliers et de maréchaux elfes de la ...); QUESTS LEVEL (Un puissant ordre de geôliers et de maréchaux elfes de la ...); QUESTS TODO (Un puissant ordre de geôliers et de maréchaux elfes de la ...) |
-| E12 | Slowest page | 24 ms | PLAN LEVELING of 47 |
+| E12 | Pages drawn without an error | YES | 34 of 34 |
+| E12 | Every text fits | MIXED | 31 of 34. Not: 93 frFR: REWARDS ALL (Schéma : dispositif de déploiement de bannière centaure); REWARDS MINE (Schéma : dispositif de déploiement de bannière centaure); 890 frFR: PLAN CHEAP (Donner 1 086 Marque d'honneur du goulet des Chanteguerres); PLAN FAST (Donner 1 086 Marque d'honneur du goulet des Chanteguerres); QUESTS DONE ([19] La lutte pour le goulet des Chanteguerres, [29] La lutte pour le goulet des Chanteguerres, [39] La lutte pour le goulet des Chanteguerres, [49] La lutte pour le goulet des Chanteguerres); 2799 frFR: PLAN CHEAP (Donner 1 233 Marque d’honneur des îles des Sombrelances); PLAN FAST (Donner 1 233 Marque d’honneur des îles des Sombrelances); QUESTS DONE ([39] Affrontement sur les îles des Sombrelances, [49] Affrontement sur les îles des Sombrelances, [59] Affrontement sur les îles des Sombrelances, [60] Affrontement sur les îles des Sombrelances) |
+| E12 | Slowest page | 29 ms | PLAN LEVELING of 47 |
 | E13 | Points of a token used | NOT SEEN |  |
 | E14 | Points of a creature we hunt | NOT SEEN |  |
 | E14 | Other creatures that pay | NOT SEEN |  |

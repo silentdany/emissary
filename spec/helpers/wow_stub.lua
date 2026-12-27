@@ -92,7 +92,7 @@ local function newFrame(stub, kind, parent)
   function frame:GetCenter() return 0, 0 end
   -- What tools/preview.lua draws.
   for _, name in ipairs({ "AllPoints", "WordWrap", "Atlas", "Texture", "ColorTexture", "TextColor", "JustifyH", "JustifyV", "ShadowOffset", "StatusBarColor",
-    "MinMaxValues", "Value", "Backdrop", "TexCoord", "VertexColor", "Desaturated", "BlendMode", "Alpha", "NormalFontObject" }) do
+    "MinMaxValues", "Value", "Backdrop", "TexCoord", "VertexColor", "Desaturated", "BlendMode", "Alpha", "NormalFontObject", "TextScale" }) do
     frame["Set" .. name] = function(self, ...) self.look[name] = { ... } end
   end
   function frame:SetText(value) self.text = value end
@@ -106,6 +106,7 @@ local function newFrame(stub, kind, parent)
     return width * Stub.Size(frame.font) / 12
   end
   function frame:GetStringWidth() return measure(self.text or "") end
+  function frame:GetUnboundedStringWidth() return measure(self.text or "") end
   -- Lines are cut between words, as the game does.
   function frame:GetStringHeight()
     local count = 0

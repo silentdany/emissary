@@ -221,7 +221,8 @@ local function draw(stub, frame, width, height)
   local text, class = "", frame.kind
   if frame.kind == "FontString" then
     local size = FONTS[frame.font] or error("unknown font " .. tostring(frame.font))
-    style = style .. ("font-size:%dpx;color:%s;text-align:%s;"):format(size, css(frame.look.TextColor), (frame.look.JustifyH[1]):lower())
+    size = size * (frame.look.TextScale or { 1 })[1]
+    style = style .. ("font-size:%gpx;color:%s;text-align:%s;"):format(size, css(frame.look.TextColor), (frame.look.JustifyH[1]):lower())
     if frame.font == "QuestTitleFont" then style = style .. "font-family:Morpheus,serif;" end
     if frame.look.ShadowOffset then style = style .. "text-shadow:none;" end
     if (frame.look.JustifyV or {})[1] == "MIDDLE" then style = style .. "display:grid;align-content:center;" end

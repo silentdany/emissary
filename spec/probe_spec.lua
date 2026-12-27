@@ -233,6 +233,44 @@ describe("The probe", function()
     assert.is_truthy(detail:find("95002 NEVER", 1, true))
   end)
 
+  it("tells apart the quest of the other side, marked done with ours", function()
+    start({ before = function()
+      E.Factions.AddQuests(609, {}, {
+        [95003] = { name = "Same words", level = 1, min = 1, rep = 10, side = "Alliance" },
+        [95004] = { name = "Same words", level = 1, min = 1, rep = 10, side = "Horde" },
+      })
+      stub.done[95003], stub.done[95004] = true, true
+      E.Character.Changed()
+    end })
+    stub:Advance(100)
+    assert.are.equal("YES", (answer("Quests already done, all allowed by our lists")))
+    local said, detail = answer("Quests of the other side marked done with ours")
+    assert.are.equal("1", said)
+    assert.is_truthy(detail:find("95004 with 95003", 1, true))
+  end)
+
+  it("calls open the quest that follows the one just handed in", function()
+    start({ before = function()
+      E.Factions.AddQuests(69, {}, {
+        [95005] = { name = "First", level = 1, min = 1, rep = 10 },
+        [95006] = { name = "Second", level = 1, min = 1, rep = 10, after = { 95005 } },
+      })
+    end })
+    stub:Fire("QUEST_TURNED_IN", 95005, 0, 0) -- the game does not call it done yet
+    stub.shown = { id = 95006, guid = "Creature-0-1461-0-52-31146-000136DF91", name = "Mira" }
+    stub:Fire("QUEST_DETAIL")
+    noProbeError()
+    assert.are.equal("YES", (answer("A quest offered is one we call open")))
+  end)
+
+  it("forgets what an older version drew", function()
+    local cut = { { test = "E12", ok = true, addon = "0.1.0", data = { faction = 69, locale = "frFR", pages = { ["PLAN FAST"] = { cut = { "long" } } } } },
+      { test = "E12", ok = true, addon = "0.2.0", data = { faction = 69, locale = "frFR", pages = { ["PLAN FAST"] = {} } } } }
+    for _, row in ipairs(Report.Answers({ sessions = 1, results = cut })) do
+      if row[2] == "Every text fits" then assert.are.equal("YES", row[3]) end
+    end
+  end)
+
   it("reads the prices, with the discount", function()
     start({ standings = { [69] = 9000, [72] = 3100, [47] = 3100, [54] = 3100 } })
     local costs, lesson, animal = E.Factions.Get(69).mount.costs, nil, nil
@@ -378,7 +416,10 @@ describe("The probe", function()
     local handler = _G.geterrorhandler()
     handler("Interface/AddOns/Emissary/UI/Window.lua:1: boom")
     handler("Interface/AddOns/Emissary/UI/Window.lua:1: boom")
+    local stack = _G.debugstack
+    _G.debugstack = function() return "[Interface/AddOns/EmissaryProbe/Probe.lua]:89: in function <Interface/AddOns/EmissaryProbe/Probe.lua:87>" end
     handler("Interface/AddOns/Other/File.lua:1: not ours")
+    _G.debugstack = stack
     assert.are.equal(3, #stub.handled)
     local said, detail = answer("No Lua error")
     assert.are.equal("NO", said)

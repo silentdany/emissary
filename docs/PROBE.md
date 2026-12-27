@@ -23,7 +23,8 @@ The report holds no name of a player. The other files name characters and realms
 - No window, no command, nothing in the chat, no sound.
 - The tests that need a quiet moment run by themselves, one every 10 seconds at most, out of combat and out of instances. Once per client build and version of Emissary, some once per people and class.
 - E12 draws the pages of our side and hides them before the next image. It waits while the window is open, and puts back the choices of the player.
-- E01 listens to every Lua error, keeps those that go through Emissary, and hands them all on to the game.
+- E01 listens to every Lua error, keeps those that go through the folder of Emissary, and hands them all on to the game.
+- E08 and E12: the report reads the answers of the last version only.
 
 ## Questions
 
@@ -35,9 +36,9 @@ The report holds no name of a player. The other files name characters and realms
 | E04 | Which reputations does the game give before we meet the faction? |
 | E05 | Points of a quest, part of the other capitals, delay: as we expect? Is the quest marked done at once? `IsRepeatableQuest` says no for all the gifts, so that mark is what could tell a quest to repeat. The totems of the centaurs too: 750 points a hand-in, 3,000 for "Buying Friendship", 3,750 lost with the other clan? |
 | E06 | Who gives a quest: readable, and where our lists say? |
-| E07 | Is a quest offered one we call open? Which quests do our lists not hold? |
-| E08 | Do our lists forbid a quest the character has done? The quests made for a range of levels, or that exclude one another, are read as they were then. |
-| E09 | Does the game know the thirty-seven repeated quests? For the thirteen gifts of the capitals: yes. The table QuestV2 of the client holds every other quest of ours, but none of those. |
+| E07 | Is a quest offered one we call open? Which quests do our lists not hold? The game marks a quest done a moment after it is handed in: what we just handed in counts as done. |
+| E08 | Do our lists forbid a quest the character has done? The quests made for a range of levels, or that exclude one another, are read as they were then. When each side has its own quest of the same name, does the game mark both done (7064 with 7065, 93225 with 93224, 94895 with 94841)? |
+| E09 | Does the game know the thirty-seven repeated quests? For the thirteen gifts of the capitals: yes. The table QuestV2 of the client holds every other quest of ours, but none of those. It does not know 6642 and 8319: does Lokhtos Darkbargainer still take ore, and Bor Wildmane texts? |
 | E10 | Price of the riding lessons (100g by analogy for seven of the eight peoples) |
 | E11 | Price of the animals |
 | E12 | Is every page drawn, in how long, and does every text fit? |

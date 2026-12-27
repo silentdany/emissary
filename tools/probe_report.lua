@@ -172,6 +172,7 @@ local QUESTIONS = {
       if value < 0 then return math.abs((d.moved[id] or 0) - value) < 1 end
     end end, shownPoints) },
   { "E05", "Quest marked done at once", rate(function(d)
+    if #(d.quests or {}) ~= 1 then return nil end -- only asked of a quest handed in alone
     return d.flagged end, quest) },
   { "E05", "Points kept by Emissary", rate(function(d)
     if not alone(d) or not next(d.moved) then return nil end
@@ -206,6 +207,13 @@ local QUESTIONS = {
     local out = {}
     for _, id in ipairs(sorted(d.wrong)) do out[#out + 1] = id .. " " .. d.wrong[id] end
     return ("%s: %s"):format(d.who, table.concat(out, ", ")) end) },
+  { "E08", "Quests of the other side marked done with ours", function(rows)
+    local out = {}
+    for _, row in ipairs(rows) do
+      for _, id in ipairs(sorted(row.data.twins)) do out[#out + 1] = ("%s: %d with %d"):format(row.data.who, id, row.data.twins[id]) end
+    end
+    return #out == 0 and "NOT SEEN" or tostring(#out), table.concat(out, "; ")
+  end },
   { "E10", "Price of the lessons", rate(price, shownPrice) },
   { "E11", "Price of the animals", rate(price, shownPrice) },
   { "E12", "Pages drawn without an error", rate(function(_, row) return row.ok end, function(d)
@@ -285,6 +293,25 @@ local QUESTIONS = {
   end },
 }
 
+-- What was drawn or listed by an older version says nothing of this one.
+local NEWEST = { E08 = true, E12 = true }
+
+local function newest(rows)
+  local out, version = {}, rows[#rows] and rows[#rows].addon
+  for _, row in ipairs(rows) do if row.addon == version then out[#out + 1] = row end end
+  return out
+end
+
+-- Our errors only: the first probes kept those of every add-on, for they were
+-- themselves in the stack.
+local function ours(db)
+  local out = {}
+  for _, text in ipairs(sorted(db.errors)) do
+    if text:find("Emissary", 1, true) or tostring(db.errors[text].stack):find("AddOns/Emissary/", 1, true) then out[#out + 1] = text end
+  end
+  return out
+end
+
 -- List of { id, question, answer, detail }.
 function Report.Answers(db)
   local rows, out = {}, {}
@@ -293,7 +320,8 @@ function Report.Answers(db)
     table.insert(rows[row.test], row)
   end
   local lines, times = {}, 0
-  for _, text in ipairs(sorted(db.errors)) do
+  for test in pairs(NEWEST) do rows[test] = newest(rows[test] or {}) end
+  for _, text in ipairs(ours(db)) do
     lines[#lines + 1], times = text, times + db.errors[text].times
   end
   out[1] = { "E01", "No Lua error", (db.sessions or 0) == 0 and "NOT SEEN" or #lines == 0 and "YES" or "NO",
@@ -324,7 +352,7 @@ end
 
 function Report.Errors(db)
   local out, seen = {}, {}
-  for _, text in ipairs(sorted(db.errors)) do out[#out + 1] = ("%s (%d times)"):format(text, db.errors[text].times) end
+  for _, text in ipairs(ours(db)) do out[#out + 1] = ("%s (%d times)"):format(text, db.errors[text].times) end
   for _, row in ipairs(db.results or {}) do
     local line = row.err and ("probe %s: %s"):format(row.test, row.err)
     if line and not seen[line] then seen[line], out[#out + 1] = true, line end

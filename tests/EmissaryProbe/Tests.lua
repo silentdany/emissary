@@ -146,6 +146,7 @@ end)
 ---------------------------------------------------------------------------
 
 local met = {} -- once a session
+local given = {} -- handed in this session: the game says it a moment later
 
 -- Our own answer, as if we did not have the quest yet.
 local function status(data, quest, past)
@@ -153,7 +154,7 @@ local function status(data, quest, past)
   -- Done long ago: it may be too late for it now, and it was not then.
   if past then quest = setmetatable({ max = false, below = false, excludes = false }, { __index = quest }) end
   local free = setmetatable({
-    done = function(id) return id ~= quest.id and c.done(id) end,
+    done = function(id) return id ~= quest.id and (c.done(id) or given[id] == true) end,
     onQuest = function(id) return id ~= quest.id and c.onQuest(id) end,
   }, { __index = c })
   return E.Quests.Status(data, quest, free)
@@ -216,7 +217,9 @@ for _, event in ipairs({ "QUEST_DETAIL", "QUEST_COMPLETE" }) do
 end
 for _, event in ipairs({ "QUEST_ACCEPTED", "QUEST_TURNED_IN" }) do
   P.On(event, "E06", function(id)
-    if P.CanUse(id) and find(id) then person(event, id) end
+    if not P.CanUse(id) then return end
+    if event == "QUEST_TURNED_IN" then given[id] = true end
+    if find(id) then person(event, id) end
   end)
 end
 
@@ -224,18 +227,27 @@ end
 -- E08: the quests already done, which our lists would forbid
 ---------------------------------------------------------------------------
 
+-- Each side has its own quest of the same name: does the game mark both when one is done?
+local function twin(data, quest, c)
+  if not quest.side or quest.side == c.side then return nil end
+  for id, other in pairs(data.quests) do
+    if other.name == quest.name and other.side == c.side and c.done(id) then return id end
+  end
+end
+
 P.Auto("E08", { each = true }, function()
-  local c, wrong, done = E.Character.Read(), {}, 0
+  local c, wrong, twins, done = E.Character.Read(), {}, {}, 0
   for _, data in ipairs(E.Factions.For(c.side)) do
     for id, quest in pairs(data.quests) do
       if c.done(id) and not quest.repeatable then
         done = done + 1
         local answer = status(data, quest, true)
-        if answer == "NEVER" or answer == "LOCKED" then wrong[id] = answer end
+        twins[id] = twin(data, quest, c)
+        if not twins[id] and (answer == "NEVER" or answer == "LOCKED") then wrong[id] = answer end
       end
     end
   end
-  Log("E08", next(wrong) == nil, { who = P.Who(), level = c.level, done = done, wrong = wrong })
+  Log("E08", next(wrong) == nil, { who = P.Who(), level = c.level, done = done, wrong = wrong, twins = twins })
 end)
 
 ---------------------------------------------------------------------------

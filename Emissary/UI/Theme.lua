@@ -24,6 +24,15 @@ function Theme.Color(text, color)
   if ON_PAPER[color] then text:SetShadowOffset(0, 0) end -- no shadow on paper
 end
 
+-- A text of one line too long for its place is written smaller, down to this.
+local SMALLEST = 0.8
+
+local function fit(text)
+  text:SetTextScale(1)
+  local width, whole = text:GetWidth(), text:GetUnboundedStringWidth() or 0
+  if width > 0 and whole > width then text:SetTextScale(math.max(SMALLEST, width / (whole + 1))) end
+end
+
 function Theme.Text(parent, font, x, y, width, height, options)
   options = options or {}
   local text = parent:CreateFontString(nil, "OVERLAY", font)
@@ -32,7 +41,10 @@ function Theme.Text(parent, font, x, y, width, height, options)
   text:SetJustifyH(options.align or "LEFT")
   text:SetJustifyV("TOP")
   Theme.Color(text, options.color or Theme.PALE)
-  if options.line then text:SetWordWrap(false) end
+  if options.line then
+    text:SetWordWrap(false)
+    hooksecurefunc(text, "SetText", fit)
+  end
   if options.text then text:SetText(options.text) end
   return text
 end

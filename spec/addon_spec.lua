@@ -788,6 +788,31 @@ describe("The notebook", function()
     assert.are.same({}, _G.EmissaryCharDB.taken)
   end)
 
+  it("remembers who offered it, when the window closes before the quest is ours", function()
+    begin()
+    stub.shown = { id = NEW, guid = "Creature-0-1461-0-52-31146-000136DF91", name = "Mira" }
+    stub:Fire("QUEST_DETAIL")
+    stub.shown, stub.x = nil, 0.9
+    stub:Fire("QUEST_ACCEPTED", NEW)
+    assert.are.same({ name = "Mira", kind = "Creature", id = 31146, map = 1, x = 25, y = 50 }, _G.EmissaryCharDB.taken[NEW].start)
+    stub:Fire("QUEST_ACCEPTED", NEW + 1) -- another one, given without a window
+    assert.are.same({ map = 1, x = 90, y = 50 }, _G.EmissaryCharDB.taken[NEW + 1].start)
+  end)
+
+  it("keeps what it saw when our lists learn the quest", function()
+    local id
+    for number, quest in pairs(E.Factions.Get(69).quests) do
+      if quest.rep == 100 and not quest.donation and not quest.noSpill then id = number end
+    end
+    begin({ account = { found = { [id] = { name = "Known now", level = 48, min = 52, side = "Alliance", diplomat = 0, locale = "enUS",
+      points = { [69] = 100, [72] = 25, [47] = 25, [54] = 25 } } } } })
+    local quest = E.Factions.Get(69).quests[id]
+    assert.is_true(quest.seen)
+    assert.are.equal(100, quest.rep)
+    assert.are_not.equal("Known now", quest.name)
+    assert.is_nil((E.Factions.Get(72).quests[id] or {}).seen)
+  end)
+
   it("adds it to the list of the capital it pays, and knows who shares", function()
     begin()
     play({ [69] = 100, [72] = 25, [47] = 25, [54] = 25 })

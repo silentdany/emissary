@@ -26,6 +26,11 @@ local function person()
   return { name = name, kind = kind, id = id, map = x and map or nil, x = percent(x), y = percent(y) }
 end
 
+-- The window of the offer: once the quest is accepted it is closed, and nobody is
+-- in front of us any more (the probe, E06).
+local offer = {}
+E:On("QUEST_DETAIL", function() offer = { id = Safe.QuestShown(), start = person() } end)
+
 -- Met when the quest is taken, often long before the points: kept with the
 -- character while the quest is in the log.
 E:On("QUEST_ACCEPTED", function(_, id)
@@ -35,7 +40,7 @@ E:On("QUEST_ACCEPTED", function(_, id)
   for quest in pairs(taken) do
     if quest ~= id and not Safe.OnQuest(quest) then taken[quest] = nil end
   end
-  taken[id] = { start = person(), level = Safe.Level() }
+  taken[id] = { start = offer.id == id and offer.start or person(), level = Safe.Level() }
 end)
 
 -- The window of the reward: it may be closed once the quest is handed in.
@@ -113,7 +118,7 @@ function Notebook.Apply()
       local gained, best = found.points[data.id] or 0, 0
       for _, faction in ipairs(together(data)) do best = math.max(best, found.points[faction] or 0) end
       local rep = gained > 0 and gained == best and E.Standing.Reward(gained, found.diplomat)
-      if rep and not (data.quests[id] and data.quests[id].rep > 0) then
+      if rep then -- in our lists since then, or not: the game has the last word
         if not data.quests[id] then add(data, id, found) end
         data.quests[id].rep, data.quests[id].seen = rep, true
       end

@@ -80,14 +80,15 @@ function P.Log(test, ok, data, err)
   }
 end
 
--- The errors of Emissary, wherever they come from. The handler of the game
--- still gets them all, ours or not.
+-- The errors of Emissary, wherever they come from. This file is in every stack,
+-- since it listens: only the folder of Emissary counts there. The handler of the
+-- game still gets them all, ours or not.
 local errors, count = {}, 0
 local handler = geterrorhandler()
 seterrorhandler(function(err, ...)
   local text = P.CanUse(err) and tostring(err) or "<secret>"
   local stack = P.First(debugstack, 3) or ""
-  if (text .. stack):find("Emissary", 1, true) then
+  if text:find("Emissary", 1, true) or stack:find("AddOns/Emissary/", 1, true) then
     if errors[text] then
       errors[text].times = errors[text].times + 1
     elseif count < MAX_ERRORS then
