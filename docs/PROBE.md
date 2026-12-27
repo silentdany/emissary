@@ -38,7 +38,7 @@ The report holds no name of a player. The other files name characters and realms
 | E06 | Who gives a quest: readable, and where our lists say? |
 | E07 | Is a quest offered one we call open? Which quests do our lists not hold? The game marks a quest done a moment after it is handed in: what we just handed in counts as done. |
 | E08 | Do our lists forbid a quest the character has done? The quests made for a range of levels, or that exclude one another, are read as they were then. When each side has its own quest of the same name, does the game mark both done (7064 with 7065, 93225 with 93224, 94895 with 94841)? |
-| E09 | Does the game know the thirty-seven repeated quests? For the thirteen gifts of the capitals: yes. The table QuestV2 of the client holds every other quest of ours, but none of those. It does not know 6642 and 8319: does Lokhtos Darkbargainer still take ore, and Bor Wildmane texts? |
+| E09 | Does the game know the repeated quests? For the thirteen gifts of the capitals: yes. The table QuestV2 of the client holds every other quest of ours, but none of those. It did not know 6642 and 8319, left out since then: E07 tells if Lokhtos Darkbargainer or Bor Wildmane still offers one. |
 | E10 | Price of the riding lessons (100g by analogy for seven of the eight peoples) |
 | E11 | Price of the animals |
 | E12 | Is every page drawn, in how long, and does every text fit? |

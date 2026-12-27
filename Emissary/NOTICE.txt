@@ -39,8 +39,8 @@ The three quests of the Wintersaber Trainers
 (Data/Factions/WintersaberTrainers.lua) are not in ForeverDB.net, but for one:
 they come straight from CMaNGOS classic-db, same licence. So do the camps of
 the creatures we hunt and the points they pay (Timbermaw, CenarionCircle,
-Gelkis, Magram, Hydraxian, Wildhammer and Bloodsail.lua), the repeated quests
-6642, 7942 and 8319, the highest level of the quests of the battlegrounds, the
+Gelkis, Magram, Hydraxian, Wildhammer and Bloodsail.lua), the repeated quest
+7942, the highest level of the quests of the battlegrounds, the
 standings of the rewards of Alterac Valley and of the mantles of the Argent
 Dawn, what Lokhtos Darkbargainer sells, and the rewards given by a quest.
 

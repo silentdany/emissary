@@ -146,8 +146,8 @@ Quests come from ForeverDB.net, at the rate of the tiers below. The creatures, t
 
 | Faction | What repeats | Source, and what is left out |
 | --- | --- | --- |
-| Cenarion Circle | 5 points for each follower of the Twilight's Hammer in Silithus, until Revered. 10 Encrypted Twilight Texts for 100, to the end (8319, after 8318) | CMaNGOS; 250 points in Classic. Left out: what needs Ahn'Qiraj, Zul'Gurub or Blackwing Lair, the Lunar Festival, and the "Armaments of War" (8316, 8376 to 8382), marked for a raid without saying what they ask |
-| Thorium Brotherhood | 10 Dark Iron Ore for 50 points (6642), level 60, to Lokhtos in Blackrock Depths | CMaNGOS. Left out: what drops in the Molten Core, the flux of the first levels (7736, 7737, 8241, 8242: 25 points each), and 7604 |
+| Cenarion Circle | 5 points for each follower of the Twilight's Hammer in Silithus, until Revered | CMaNGOS. Left out: the Encrypted Twilight Texts given again (8319), see "Not in the game"; what needs Ahn'Qiraj, Zul'Gurub or Blackwing Lair, the Lunar Festival, and the "Armaments of War" (8316, 8376 to 8382), marked for a raid without saying what they ask |
+| Thorium Brotherhood | Nothing | Left out: the Dark Iron Ore of Lokhtos (6642), see "Not in the game"; what drops in the Molten Core, the flux of the first levels (7736, 7737, 8241, 8242: 25 points each), and 7604 |
 | Shen'dralar | One libram, one Pristine Black Diamond, shards and one more thing, for 200 points (7483 to 7485) | ForeverDB.net for the items. Part of them are bound |
 | Darkmoon Faire | 10 Evil Bat Eyes for 100 points up to 5,500, then 6 Thorium Widgets for 100 (7903, 7942) | CMaNGOS for the limits. Left out: the decks, and what is taken only at the first levels |
 | Ravenholdt | 5 Heavy Junkboxes for 50 points (8249), rogues only | ForeverDB.net; 75 in Classic. Left out: the Syndicate Emblems (6701), taken until 2,999 |
@@ -297,8 +297,8 @@ The new factions the same way: "Kirin Tor" KirinTor, "High Order" HighOrder, "Br
 | Gadgetzan | 42 | 4,245 | 35 | 39 for 3,920 | 6,889 from the other cities, 7,368 Water Elemental Core |
 | Everlook | 23 | 2,100 | 4 | 22 for 2,050 | 7,823 from the other cities, 7,596 Water Elemental Core |
 | Powderfuse | 32 | 2,870 | 7 | 29 for 2,660 | 7,517 from the other cities, 7,518 Water Elemental Core |
-| Cenarion Circle | 91 | 7,060 | 15 | 46 for 4,480 | 3,304 kills, 2,100 Encrypted Twilight Text |
-| Thorium Brotherhood | 16 | 1,950 | 0 | 16 for 1,950 | 8,010 Dark Iron Ore |
+| Cenarion Circle | 91 | 7,060 | 15 | 46 for 4,480 | 3,304 kills, stops at 21,000 |
+| Thorium Brotherhood | 16 | 1,950 | 0 | 16 for 1,950 | stops at 1,950 |
 | Shen'dralar | 14 | 2,800 | 2 | 5 for 1,000 | 205 Libram of Protection, 205 Pristine Black Diamond, 410 Large Brilliant Shard, 205 Frayed Abomination Stitching |
 | Darkmoon Faire | 5 | 250 | 0 | 4 for 200 | 530 Evil Bat Eye, 2,190 Thorium Widget |
 | Ravenholdt | 9 | 1,060 | 3 | 9 for 1,060 | 4,095 Heavy Junkbox |
@@ -352,7 +352,7 @@ A quest it does not have keeps the points of Classic, which ForeverDB gives. The
 
 **Expected, then seen.** The window says "expected" until the quest is handed in. `Core/Learn.lua` then reads what the game really gave and keeps it in `EmissaryDB.seen`.
 
-**In doubt.** The game answers that it does not know two of the quests we repeat: 6642 (Dark Iron Ore, Thorium Brotherhood) and 8319 (Encrypted Twilight Texts, Cenarion Circle). It knows the other forty-three (E09). ForeverDB has neither; Forever Quest Log lists both, but it starts from Classic.
+**Not in the game.** The probe asked the game for every quest we repeat (E09): it does not know 6642 (Dark Iron Ore, Thorium Brotherhood) nor 8319 (Encrypted Twilight Texts, Cenarion Circle), and knows the other forty-three. ForeverDB has neither. Forever Quest Log lists both, but it starts from Classic. They are out of the plans since 27 December 2026: we do not send anyone to gather 8,010 ore for a hand-in that may not exist. If a player sees one offered, it comes back.
 
 ## The notebook
 
