@@ -25,7 +25,7 @@ The pictures of the gallery are those of the add-on page of the website (`public
 
 `.github/workflows/package.yml` builds the same zip at each change, without publishing.
 
-The first one also needs the number of the project (`## X-Curse-Project-ID` in the TOC) and its key (the secret `CF_API_KEY` of the repository). Without them, nothing goes out. Once the page is public, `CURSEFORGE` in `src/lib/site.ts` of the website takes its address.
+The first one also needs the number of the project (`## X-Curse-Project-ID` in the TOC) and its key (the secret `CF_API_KEY` of the repository). Without them, nothing goes out. Until then the website gives the zip, to install by hand: after each version, `python3 scripts/make-zip.py ../emissary` there. Once the page is public, `CURSEFORGE` in `src/lib/site.ts` of the website takes its address.
 
 ## The description
 
