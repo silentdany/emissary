@@ -126,6 +126,9 @@ local function learn()
       wanted[reward.item] = true
       if reward.cost then wanted[reward.cost[1]] = true end
     end
+    for _, id in ipairs(faction.battle and faction.battle.quests or {}) do
+      for _, item in ipairs(faction.quests[id].items or {}) do wanted[item[1]] = true end
+    end
   end
   rows("Item", wanted, function(id, line)
     local class, sub, slot, icon = line:match("^%d+,(%d+),(%d+),%-?%d+,(%d+),%d+,%d+,%-?%d+,(%d+)")
@@ -322,8 +325,9 @@ for _, locale in ipairs(arg[3] and { arg[3] } or { "frFR", "enUS" }) do
     for _, id in ipairs(list) do
       EmissaryCharDB.faction = id
       local faction = E.Factions.Get(id)
-      for _, page in ipairs({ "FACTIONS", "QUESTS", "PLAN", "REWARDS", "GIFTS", "MOUNT" }) do
-        if page ~= "GIFTS" and page ~= "MOUNT" or page == "GIFTS" and faction.donations or page == "MOUNT" and faction.mount then
+      for _, page in ipairs({ "FACTIONS", "QUESTS", "PLAN", "REWARDS", "GIFTS", "BATTLE", "MOUNT" }) do
+        local missing = page == "BATTLE" and not E.Battle.Source(faction) or page == "GIFTS" and not faction.donations or page == "MOUNT" and not faction.mount
+        if not missing then
           E.Window.page = page
           E.Window.Rebuild()
           show(stub, E.Window.frame, locale .. " " .. faction.key .. " " .. page)

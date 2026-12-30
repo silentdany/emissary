@@ -73,6 +73,12 @@ describe("The data of", function()
       for _, id in ipairs(faction.rounds or {}) do
         assert.is_true(faction.quests[id].repeatable and faction.quests[id].rep > 0 and not faction.quests[id].donation, "round " .. id)
       end
+      for _, id in ipairs(faction.battle and faction.battle.quests or {}) do
+        local quest = faction.quests[id]
+        assert.is_true(quest.donation and quest.repeatable and quest.battle and quest.zone == faction.battle.map, "battle " .. id)
+        assert.is_truthy(quest.items or E.Locales.enUS["TASK_" .. quest.task], "battle " .. id .. ": what to do")
+        for _, before in ipairs(E.Quests.Before(quest)) do assert.is_truthy(faction.quests[before], "battle " .. id .. ": what opens it") end
+      end
       for _, cost in ipairs(faction.mount and faction.mount.costs or {}) do
         assert.is_truthy(E.Locales.enUS["COST_" .. cost.key], cost.key)
         assert.is_true(cost.price > 0 and (cost.spell or cost.item) ~= nil and (cost.item or cost.icon) ~= nil, cost.key)

@@ -28,9 +28,11 @@ function Spillover.Rate(faction, rules)
 end
 
 -- Points of a quest of `faction` for `target`, another faction of the group.
--- `standing` is ours with the target.
+-- `standing` is ours with the target. What a city takes at home is not shared;
+-- nothing says so of what it takes in a battle.
 function Spillover.Gain(faction, quest, target, standing, c, rules)
-  if quest.rep <= 0 or quest.noSpill or quest.donation or target == faction.id then return 0 end
+  local gift = quest.donation and not quest.battle
+  if quest.rep <= 0 or quest.noSpill or gift or target == faction.id then return 0 end
   if standing >= rules.cap then return 0 end
   for _, id in ipairs(Spillover.Group(faction)) do
     if id == target then

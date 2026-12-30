@@ -18,6 +18,7 @@ Emissary.Factions.Add({
   cap = 12500,            -- the game stops this reputation there: the goal is the level below
   rounds = { ids },       -- instead of donations: quests done again and again, all of them each time
   hunt = { points, cap, prey, camps = { { map, x, y, level, top } } }, -- creatures that pay when killed, up to `cap`
+  battle = { map, quests = { ids } }, -- what a battle takes again and again for this city (page of the donations)
   mount = { animal, icon, standing, natives = { races }, level = { SLOW, FAST }, costs = { ... } },
   quests = { [id] = { ... } },
 })
@@ -43,6 +44,8 @@ A quest:
 | `races`, `classes`, `side` | who may do it, everyone when left out |
 | `items` | `{ { id, count } }` to bring |
 | `donation`, `repeatable` | true or left out |
+| `battle` | true for a hand-in of a battle: with `donation` and `repeatable`, but shared with the other cities until a hand-in says no |
+| `task` | what to do when a hand-in takes no item, `TASK_<task>` in the locales |
 | `kills` | `{ { creature, count } }` to kill, `CREATURE_<number>` in the locales |
 | `bonus` | `{ item, points }`: an item given each time, and what using it is worth |
 | `loses` | `{ faction, points }`: what each hand-in takes from another faction |
@@ -174,6 +177,27 @@ Stormpike and Frostwolf (Alterac Valley), Silverwing and Warsong (Warsong Gulch)
 
 - Several quests are the same one for ranges of ten levels: `max` closes each above its range (CMaNGOS, `quest_template.MaxLevel`).
 - Left out: the same marks at lower levels, and the quests that take one mark of each kind again and again.
+
+## The hand-ins of Alterac Valley
+
+What a side hands in inside the battle, again and again, pays a capital: Ironforge or Orgrimmar (`Capital.Battle` in `Data/Capitals.lua`). They are a page behind the donations, and no plan counts them: how many a battle allows depends on the player.
+
+| Alliance | Horde | Brings | Points |
+| --- | --- | --- | --- |
+| 7386 | 7385 | 5 Storm Crystal, 5 Stormpike Soldier's Blood | 50 |
+| 5892, 6982 | 5893, 6985 | 10 Irondeep Supplies, 10 Coldtooth Supplies | 25 |
+| 6881 | 6801 | 1 Storm Crystal, 1 Stormpike Soldier's Blood | 10 |
+| 6942, 6941, 6943 | 6825, 6826, 6827 | 1 medal of a soldier, lieutenant or commander, or 1 flesh | 10 |
+| 7026 | 7002 | 1 Frostwolf Hide, 1 Alterac Ram Hide | 10 |
+| 7027 | 7001 | nothing: tame an Alterac Ram, a Frostwolf | 10 |
+| 6781, after 7223 | 6741, after 7224 | 20 Armor Scraps | 10 |
+
+- **Points, city, giver, place, levels:** Forever Quest Log, the page of each quest. Classic gave 75 for the crystals and the blood: Forever says 50. One place is not theirs: they put Wing Commander Mulverick in the base of the other side, CMaNGOS beside the two others of the Horde, and we follow it.
+- **Counts of items, what comes first, that they repeat:** CMaNGOS (classic-db); Forever Quest Log also says that they repeat.
+- **Items lost on leaving:** they are tied to the zone 2597 (table ItemSparse, `ZoneBound`).
+- **Seen in Forever:** ForeverDB.net counts players who did 5892, 6982, 6941, 7027, 5893, 6985 and 7001. Not yet the others: it lacks every quest without an entry in the client, like the Runecloth again and again of the capitals.
+- **The quarter of the other capitals is not known.** The client shares what a capital earns, and the cloth given to a capital is an exception nobody wrote down. The window says "should", counts it, and the first hand-in tells (`Core/Learn.lua`, `EmissaryDB.shared`). The probe looks too (E05).
+- **Left out:** the trophies worth 500 points (7361 to 7366, 7401, 7402), Korrak (7181, 7202, 7381, 7382), and their twins from level 55 (7421 to 7428); the assault orders (6846). ForeverDB.net saw nobody do one in Forever.
 
 ## The factions of Forever
 

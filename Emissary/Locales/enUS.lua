@@ -241,6 +241,7 @@ Emissary.Locales.enUS = {
   PLAN_FOR = "This plan counts on level %d: some of it is still closed to you.",
   PLAN_ARRIVED = "You have the level you were aiming for.",
   PLAN_EMPTY = "Nothing at your level right now.",
+  PLAN_BATTLE = "Not counted: what you can hand in during a battle, %s. See the donations.",
 
   GIFTS_TITLE = "What is left to give",
   GIFTS_TITLE_BOUND = "One of these lines is enough",
@@ -266,6 +267,18 @@ Emissary.Locales.enUS = {
   COLUMN_PRICE = "Silver each",
   PRICE = "Price of one",
   PRICE_HINT = "In silver, as you see it at the auction house. 7.5 is 7 silver and 50 copper.",
+
+  BATTLE_TITLE = "%s: as often as you like",
+  BATTLE_HOW = "From level %d, inside the battle, as often as you like. What you pick up there is lost when you leave: hand it in before the end.",
+  BATTLE_HOME = "All of it pays %s (expected). A quarter should go to the other cities of your side: your first hand-in will tell.",
+  BATTLE_SHARE = "These quests pay %s. A quarter should come here, and it is what you read above: your first hand-in will tell.",
+  BATTLE_ALONE = "These quests pay %s, and the game gives nothing of it to the other cities: you saw it yourself.",
+  COLUMN_GAIN = "Points",
+  COLUMN_UP_TO = "Up to %s",
+  TIMES = "%s times",
+  TASK_RAM = "Tame an Alterac Ram",
+  TASK_WOLF = "Tame a Frostwolf",
+  BACK = "Back",
 
   MOUNT_SLOW_SABER = "The saber of level 40",
   MOUNT_FAST_SABER = "The swift saber of level 60",

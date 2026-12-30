@@ -6,7 +6,7 @@
 ## Category: Quests
 ## Category-frFR: Quêtes
 ## Author: silentdany
-## Version: 0.6.2
+## Version: 0.7.0
 ## X-License: GPL-3.0
 ## X-Credits: Data from ForeverDB.net (https://foreverdb.net)
 ## SavedVariables: EmissaryDB
@@ -27,6 +27,7 @@ Domain/Factions.lua
 Domain/Quests.lua
 Domain/Spillover.lua
 Domain/Donations.lua
+Domain/Battle.lua
 Domain/Rounds.lua
 Domain/Hunt.lua
 Domain/Strategy.lua
@@ -180,6 +181,7 @@ UI/FactionPage.lua
 UI/QuestPage.lua
 UI/RewardPage.lua
 UI/PlanPage.lua
+UI/BattlePage.lua
 UI/DonationPage.lua
 UI/MountPage.lua
 UI/MiniPanel.lua

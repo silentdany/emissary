@@ -7,7 +7,7 @@ local Window = {
   WIDTH = 800, HEIGHT = 612, HEADER = 172, page = "QUESTS",
   -- The room of a page, below the header.
   LEFT = 26, TOP = 196, INNER = 748, ROOM = 392,
-  pages = {}, -- id -> { Build = function(frame, faction), Refresh = function(faction, c) }
+  pages = {}, -- id -> { Build = function(frame, faction), Refresh = function(faction, c), under = the tab of a page without one }
 }
 E.Window = Window
 
@@ -66,6 +66,14 @@ local function header(frame, theme)
   Theme.Rail(frame, Window.HEADER, width)
 end
 
+local function addView(frame, id)
+  local view = CreateFrame("Frame", nil, frame)
+  view:SetPoint("TOPLEFT", frame, "TOPLEFT", Window.LEFT, -Window.TOP)
+  view:SetSize(Window.INNER, Window.ROOM)
+  view:Hide()
+  frame.views[id] = view
+end
+
 local function build(faction)
   local theme = E.Look(faction)
   local frame = Theme.Window(Window.WIDTH, Window.HEIGHT, theme.backdrop, function(place) EmissaryCharDB.place = place end)
@@ -79,12 +87,9 @@ local function build(faction)
     local id = tab.id
     frame.tabs[id] = Theme.Tab(frame, x, Window.HEIGHT - 2, tab.width, tab.icon, L["TAB_" .. id], function() Window.Open(id) end)
     x = x + tab.width + GAP
-    local view = CreateFrame("Frame", nil, frame)
-    view:SetPoint("TOPLEFT", frame, "TOPLEFT", Window.LEFT, -Window.TOP)
-    view:SetSize(Window.INNER, Window.ROOM)
-    view:Hide()
-    frame.views[id] = view
+    addView(frame, id)
   end
+  if E.Battle.Source(faction) then addView(frame, "BATTLE") end -- behind the donations, without a tab
   frame:SetScript("OnHide", function() Theme.Sound(SOUNDKIT.IG_QUEST_LOG_CLOSE) end)
   return frame
 end
@@ -109,9 +114,10 @@ function Window.Refresh()
   frame.strip.text:SetText(length and L.STANDING:format(E.Names.Level(level), E.Names.Number(into), E.Names.Number(length)) or E.Names.Level(level))
   -- The page we were on, unless this faction has none like it.
   local page = frame.views[Window.page] and Window.page or "QUESTS"
+  local lit = Window.pages[page].under or page
+  for id, tab in pairs(frame.tabs) do tab.Select(id == lit) end
   for id, view in pairs(frame.views) do
     local shown = id == page
-    frame.tabs[id].Select(id == page)
     if shown and not view.built then
       view.built = true
       Window.pages[id].Build(view, faction)

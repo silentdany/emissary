@@ -454,7 +454,8 @@ end
 
 -- page -> the setting that changes it, and its values.
 local PAGES = {
-  { "FACTIONS" }, { "QUESTS", "filter", E.Quests.FILTERS }, { "PLAN", "strategy", E.Strategy.LIST }, { "GIFTS" }, { "MOUNT", "mount", E.Mount.LIST },
+  { "FACTIONS" }, { "QUESTS", "filter", E.Quests.FILTERS }, { "PLAN", "strategy", E.Strategy.LIST },
+  { "GIFTS" }, { "BATTLE" }, { "MOUNT", "mount", E.Mount.LIST },
   { "REWARDS", "rewards", E.Rewards.FILTERS },
 }
 

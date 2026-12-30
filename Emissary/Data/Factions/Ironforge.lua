@@ -4,7 +4,7 @@ local Capital = Emissary.Capital
 local items = {}
 for id, name in pairs(Capital.CLOTH) do items[id] = name end
 
-Emissary.Factions.Add({
+Emissary.Factions.Add(Capital.Battle({
   id = 47, key = "IRONFORGE", side = "Alliance", group = "ALLIANCE", theme = "DWARF",
   items = items,
   donations = { once = { 7802, 7803, 7804, 7805 }, again = { 7806 } },
@@ -14,4 +14,4 @@ Emissary.Factions.Add({
     seller = { name = "Veron Amberstill", map = 1426, x = 63.5, y = 50.6 }, slow = 5872, fast = 18786,
   }),
   quests = Capital.Donations({ name = "Mistina Steelshield", map = 1455, x = 43.2, y = 31.6 }, { 7802, 7803, 7804, 7805, 7806 }),
-})
+}))

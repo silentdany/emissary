@@ -519,6 +519,65 @@ describe("The donations page", function()
   end)
 end)
 
+describe("The hand-ins of Alterac Valley", function()
+  local function open(id, options)
+    options.real, options.level = true, 60
+    start(options)
+    _G.EmissaryCharDB.faction = id
+    E.Window.Open("GIFTS")
+  end
+
+  it("open from the donations of a capital, and lead back", function()
+    open(47, { standings = { [47] = 2000 } })
+    stub:Click(E.DonationPage.battle)
+    assert.are.equal("BATTLE", E.Window.page)
+    local rows = E.BattlePage.rows
+    assert.are.equal("5 Storm Crystal", rows[1].what:GetText())
+    assert.are.equal("Arch Druid Renferal", rows[1].who:GetText())
+    assert.are.equal("+50", rows[1].gain:GetText())
+    assert.are.equal("800 times", rows[1].times:GetText())
+    assert.are.equal("Tame an Alterac Ram", rows[9].what:GetText())
+    assert.are.equal("First: Armor Scraps", rows[10].who:GetText())
+    assert.is_true(E.Window.frame.views.BATTLE:IsShown())
+    assert.is_false(E.Window.frame.views.GIFTS:IsShown())
+    stub:Click(rows[2])
+    stub:Click(E.BattlePage.back)
+    assert.are.equal("GIFTS", E.Window.page)
+  end)
+
+  it("count a quarter for the others until a hand-in says no", function()
+    open(69, { standings = { [69] = 3000, [47] = 3000, [72] = 3000, [54] = 3000 } })
+    E.Window.Open("BATTLE")
+    assert.are.equal("+12", E.BattlePage.rows[1].gain:GetText())
+    for _, id in ipairs(E.Factions.Get(47).battle.quests) do _G.EmissaryDB.shared[id] = false end
+    E.Learn.Apply()
+    E.Window.Refresh()
+    assert.is_false(E.BattlePage.rows[1]:IsShown())
+    assert.is_truthy(E.BattlePage.pays:GetText():find("you saw it yourself", 1, true))
+  end)
+
+  it("teach the sharing when handed in", function()
+    open(69, { standings = { [69] = 3000, [47] = 3000, [72] = 3000, [54] = 3000 } })
+    stub:Advance(5)
+    stub:Fire("QUEST_TURNED_IN", 5892)
+    stub.standings[47] = 3025
+    for _, id in ipairs({ 69, 72, 54 }) do stub.standings[id] = 3006 end
+    stub:Fire("UPDATE_FACTION")
+    stub:Advance(5)
+    assert.is_true(_G.EmissaryDB.shared[5892])
+    assert.are.equal(25, _G.EmissaryDB.seen[5892][47])
+  end)
+
+  it("are said in the plan, and nowhere for the other factions", function()
+    open(47, { standings = { [47] = 2000 } })
+    E.Window.Open("PLAN")
+    assert.is_truthy(E.PlanPage.note:GetText():find("Not counted", 1, true))
+    open(529, { standings = { [529] = 2000 } })
+    assert.is_nil(E.Window.frame.views.BATTLE)
+    assert.is_nil(E.DonationPage.battle)
+  end)
+end)
+
 describe("The scourgestones", function()
   local function open(page, options)
     options.real, options.level = true, options.level or 60

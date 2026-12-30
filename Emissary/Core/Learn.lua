@@ -34,7 +34,8 @@ local function share(id, moved)
   local group, others, shared
   for _, data in ipairs(E.Factions.list) do
     local quest = data.quests[id]
-    if quest and quest.rep > 0 and not quest.donation and (moved[data.id] or 0) > 0 then group = group or data.group end
+    local counts = quest and quest.rep > 0 and (quest.battle or not quest.donation)
+    if counts and (moved[data.id] or 0) > 0 then group = group or data.group end
   end
   if not group then return end
   for _, data in ipairs(E.Factions.list) do

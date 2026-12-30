@@ -72,8 +72,12 @@ function DonationPage.Build(view, faction)
   end
   local paper = Theme.Parchment(view, 12, TOP + ROWS * ROW + 16, 724, 96)
   DonationPage.total = Theme.Text(paper, "GameFontNormal", 48, 16, 326, 64, { color = Theme.INK })
-  DonationPage.other = Theme.Text(paper, "GameFontNormal", 384, 16, 210, 64, { color = Theme.INK })
-  DonationPage.go = Theme.Button(paper, 602, 34, 92, L.MAP, function() E.Points.Go(DonationPage.place) end)
+  -- A city has another way, in a battle: a second button.
+  local battle = E.Battle.Source(faction)
+  DonationPage.other = Theme.Text(paper, "GameFontNormal", 384, 16, battle and 166 or 210, 64, { color = Theme.INK })
+  DonationPage.go = Theme.Button(paper, battle and 558 or 602, battle and 16 or 34, battle and 136 or 92, L.MAP,
+    function() E.Points.Go(DonationPage.place) end)
+  DonationPage.battle = battle and Theme.Button(paper, 558, 50, 136, E.Names.Map(battle.battle.map), function() E.Window.Open("BATTLE") end)
   DonationPage.empty = Theme.Text(view, "GameFontNormal", 160, 130, 428, 60, { align = "CENTER" })
 end
 

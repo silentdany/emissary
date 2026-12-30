@@ -11,7 +11,7 @@ end
 
 before_each(function()
   E = Stub.Pure("Domain/Standing.lua", "Domain/Factions.lua", "Domain/Quests.lua", "Domain/Spillover.lua",
-    "Domain/Donations.lua", "Domain/Strategy.lua", "Domain/Mount.lua", "Domain/Rewards.lua")
+    "Domain/Donations.lua", "Domain/Battle.lua", "Domain/Strategy.lua", "Domain/Mount.lua", "Domain/Rewards.lua")
   faction = People.Faction()
   E.Factions.Add(faction)
 end)
@@ -360,5 +360,54 @@ describe("The mount", function()
   it("asks nothing more of those of the race", function()
     local cost = E.Mount.Cost(faction, People.Character({ race = 4 }), "FAST")
     assert.are.same({ true, 0, 3 }, { cost.native, cost.missing, #cost.lines })
+  end)
+end)
+
+describe("The hand-ins of a battle", function()
+  local RULES = { rate = 0.25, cap = 42000 }
+  local home, other
+  before_each(function()
+    local who = { name = "Quartermaster", map = 5, x = 1, y = 1 }
+    local function gift(name, rep, more)
+      local quest = { name = name, level = 60, min = 51, zone = 5, rep = rep, donation = true, repeatable = true, battle = true, start = who, finish = who }
+      for key, value in pairs(more or {}) do quest[key] = value end
+      return quest
+    end
+    -- Two capitals of the Alliance: the battle pays the first one.
+    home = People.Faction({ id = 47, key = "HOME", battle = { map = 5, quests = { 201, 202, 203 } }, quests = {
+      [201] = gift("Supplies", 25), [202] = gift("Tame", 10), [203] = gift("Scraps", 10, { after = { 204 } }),
+      [204] = { name = "First scraps", level = 60, min = 51, zone = 5, rep = 100, start = who, finish = who } } })
+    other = People.Faction({ id = 69, key = "OTHER", quests = {} })
+    E.Factions.Add(home)
+    E.Factions.Add(other)
+  end)
+  local function lines(to, options, points)
+    local out = {}
+    for i, line in ipairs(E.Battle.Lines(to, People.Character(options), points or 0, 1000, RULES)) do
+      out[i] = { line.quest.name, line.status, line.gain, line.times }
+    end
+    return out
+  end
+
+  it("pay one city in full, and a quarter to the others", function()
+    assert.are.equal(home, E.Battle.Source(other))
+    assert.is_nil(E.Battle.Source(People.Faction({ group = "NOBODY" })))
+    assert.are.same({ { "Supplies", "OPEN", 25, 40 }, { "Tame", "OPEN", 10, 100 }, { "Scraps", "LOCKED", 10, 100 } }, lines(home))
+    assert.are.same({ { "Supplies", "OPEN", 6, 167 }, { "Tame", "OPEN", 2, 500 }, { "Scraps", "OPEN", 2, 500 } }, lines(other, { done = { 204 } }))
+  end)
+
+  it("wait for their level, count the talent, and stop at the goal", function()
+    assert.are.same({ "Supplies", "LATER", 27, 38 }, lines(home, { level = 50, diplomat = 5 })[1])
+    assert.are.equal(0, lines(home, nil, 1000)[1][4])
+  end)
+
+  it("give the others nothing once the game showed it", function()
+    for _, id in ipairs(home.battle.quests) do home.quests[id].noSpill = true end
+    assert.are.same({}, lines(other))
+    assert.are.equal(3, #lines(home))
+  end)
+
+  it("are in no plan and no list", function()
+    assert.are.equal("First scraps", names(E.Quests.List(home, People.Character(), "TODO")))
   end)
 end)

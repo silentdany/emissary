@@ -241,6 +241,7 @@ Emissary.Locales.frFR = {
   PLAN_FOR = "Ce plan compte sur le niveau %d : une partie vous est encore fermée.",
   PLAN_ARRIVED = "Vous avez le niveau que vous visiez.",
   PLAN_EMPTY = "Rien à votre niveau pour l'instant.",
+  PLAN_BATTLE = "Non compté : ce qui se remet pendant une bataille, %s. Voir les dons.",
 
   GIFTS_TITLE = "Ce qu'il reste à donner",
   GIFTS_TITLE_BOUND = "Une seule de ces lignes suffit",
@@ -266,6 +267,18 @@ Emissary.Locales.frFR = {
   COLUMN_PRICE = "Argent pièce",
   PRICE = "Prix d'une pièce",
   PRICE_HINT = "En pièces d'argent, comme à l'hôtel des ventes. 7,5 vaut 7 pièces d'argent et 50 de cuivre.",
+
+  BATTLE_TITLE = "%s : autant de fois que voulu",
+  BATTLE_HOW = "Dès le niveau %d, dans la bataille, autant de fois que voulu. Ce que vous y ramassez est perdu en sortant : remettez-le avant la fin.",
+  BATTLE_HOME = "Tout cela rapporte à %s (attendu). Un quart devrait aller aux autres villes de votre camp : votre première remise le dira.",
+  BATTLE_SHARE = "Ces quêtes rapportent à %s. Un quart devrait venir ici, et c'est lui que vous lisez plus haut : votre première remise le dira.",
+  BATTLE_ALONE = "Ces quêtes rapportent à %s, et le jeu n'en donne rien aux autres villes : vous l'avez vu vous-même.",
+  COLUMN_GAIN = "Points",
+  COLUMN_UP_TO = "Jusqu'à %s",
+  TIMES = "%s fois",
+  TASK_RAM = "Dresser un bélier d'Alterac",
+  TASK_WOLF = "Dresser un loup des glaces",
+  BACK = "Retour",
 
   MOUNT_SLOW_SABER = "Le tigre du niveau 40",
   MOUNT_FAST_SABER = "Le tigre rapide du niveau 60",

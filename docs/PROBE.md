@@ -34,7 +34,7 @@ The report holds no name of a player. The other files name characters and realms
 | E02 | Is the file read back? |
 | E03 | Are the character, the place, the Legacy tree and the professions read? |
 | E04 | Which reputations does the game give before we meet the faction? |
-| E05 | Points of a quest, part of the other capitals, delay: as we expect? Is the quest marked done at once? `IsRepeatableQuest` says no for all the gifts, so that mark is what could tell a quest to repeat. The totems of the centaurs too: 750 points a hand-in, 3,000 for "Buying Friendship", 3,750 lost with the other clan? |
+| E05 | Points of a quest, part of the other capitals, delay: as we expect? Is the quest marked done at once? `IsRepeatableQuest` says no for all the gifts, so that mark is what could tell a quest to repeat. The totems of the centaurs too: 750 points a hand-in, 3,000 for "Buying Friendship", 3,750 lost with the other clan? And the hand-ins of Alterac Valley (`docs/DATA.md`): 10, 25 or 50 for Ironforge or Orgrimmar, and a quarter for the other capitals? |
 | E06 | Who gives a quest: readable, and where our lists say? |
 | E07 | Is a quest offered one we call open? Which quests do our lists not hold? The game marks a quest done a moment after it is handed in: what we just handed in counts as done. |
 | E08 | Do our lists forbid a quest the character has done? The quests made for a range of levels, or that exclude one another, are read as they were then. When each side has its own quest of the same name, does the game mark both done (7064 with 7065, 93225 with 93224, 94895 with 94841)? |

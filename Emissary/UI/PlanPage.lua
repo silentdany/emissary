@@ -176,5 +176,7 @@ function PlanPage.Refresh(faction, c)
     local low = E.Hunt.Low(E.Hunt.Camp(faction, c), c) and L.HUNT_LOW or note
     note = L["HUNT_NOTE_" .. faction.hunt.prey] .. (low and "\n" .. low or "")
   end
+  local battle = not arrived and E.Battle.Source(faction)
+  if battle then note = (note and note .. "\n" or "") .. L.PLAN_BATTLE:format(E.Names.Map(battle.battle.map)) end
   Put(PlanPage.note, note, 10)
 end
