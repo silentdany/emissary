@@ -196,7 +196,8 @@ What a side hands in inside the battle, again and again, pays a capital: Ironfor
 - **Counts of items, what comes first, that they repeat:** CMaNGOS (classic-db); Forever Quest Log also says that they repeat.
 - **Items lost on leaving:** they are tied to the zone 2597 (table ItemSparse, `ZoneBound`).
 - **Seen in Forever:** ForeverDB.net counts players who did 5892, 6982, 6941, 7027, 5893, 6985 and 7001. Not yet the others: it lacks every quest without an entry in the client, like the Runecloth again and again of the capitals.
-- **The quarter of the other capitals is not known.** The client shares what a capital earns, and the cloth given to a capital is an exception nobody wrote down. The window says "should", counts it, and the first hand-in tells (`Core/Learn.lua`, `EmissaryDB.shared`). The probe looks too (E05).
+- **Seen in a chat log, on 30 December 2026** (Alliance, no talent): 7386 pays Ironforge 50, 6881 and 6781 pay 10, as we say. **The three other capitals get their quarter**, unlike the cloth: 12 for 50, and for 10 once 3, once 2. So a quarter with a half in it is not always rounded down: the window counts 2.5, and says that the game writes 2 or 3. The faction "Alliance" moves with them, we do not follow it. Not yet seen: the Horde (same rule of the client), and the supplies' quarter. `Core/Learn.lua` still corrects us if a hand-in says otherwise (`EmissaryDB.shared`).
+- **The Stormpike Guard gains too:** 5 with 7386, 1 with 6881, in the same log, as CMaNGOS has it for Classic (1 to 5 for each, 10 for the ram). It is not in their plan: the battle itself pays them, and we do not count it.
 - **Left out:** the trophies worth 500 points (7361 to 7366, 7401, 7402), Korrak (7181, 7202, 7381, 7382), and their twins from level 55 (7421 to 7428); the assault orders (6846). ForeverDB.net saw nobody do one in Forever.
 
 ## The factions of Forever
@@ -235,7 +236,7 @@ A quest of one capital gives a quarter of its points to the three others of its 
 - **Several capitals at once.** When two are paid the same, the others get nothing. When three or four are, all four get the whole.
 - **One paid more than the others.** Only that one counts as paid: the others get their quarter, whatever Classic said.
 
-Donations pass nothing on. Checked on 26 December 2026 against what Questie's players measured, donations included (nothing copied from there): 735 of 781 quests of the Alliance (94%) and 605 of 637 of the Horde (95%) give the four capitals exactly what these rules say. `Core/Learn.lua` corrects the rest: it keeps in `EmissaryDB.shared` whether a quest handed in reached the other capitals.
+Donations pass nothing on, except what is handed in inside Alterac Valley (above). Checked on 26 December 2026 against what Questie's players measured, donations included (nothing copied from there): 735 of 781 quests of the Alliance (94%) and 605 of 637 of the Horde (95%) give the four capitals exactly what these rules say. `Core/Learn.lua` corrects the rest: it keeps in `EmissaryDB.shared` whether a quest handed in reached the other capitals.
 
 The plan counts these quarters after the quests of the faction, one step for each capital. A quest never counts twice.
 

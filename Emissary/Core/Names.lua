@@ -128,6 +128,13 @@ function Names.Number(value)
   return sign .. digits
 end
 
+-- With its decimals when it has some, two at most: 2.5.
+function Names.Exact(value)
+  local cents = math.floor(value * 100 + 0.5)
+  local digits = ("%02d"):format(cents % 100):gsub("0+$", "")
+  return Names.Number(math.floor(cents / 100)) .. (digits ~= "" and L.DECIMAL .. digits or "")
+end
+
 -- Copper -> "1,080g", "12g 50s".
 function Names.Money(copper)
   local gold, silver, rest = math.floor(copper / 10000), math.floor(copper / 100) % 100, copper % 100

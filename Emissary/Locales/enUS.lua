@@ -7,6 +7,7 @@ Emissary.Locales.enUS = {
   BUTTON_RIGHT = "Right click: the little panel",
 
   THOUSANDS = ",",
+  DECIMAL = ".",
   GOLD = "%sg",
   SILVER = "%ds",
   COPPER = "%dc",
@@ -270,8 +271,8 @@ Emissary.Locales.enUS = {
 
   BATTLE_TITLE = "%s: as often as you like",
   BATTLE_HOW = "From level %d, inside the battle, as often as you like. What you pick up there is lost when you leave: hand it in before the end.",
-  BATTLE_HOME = "All of it pays %s (expected). A quarter should go to the other cities of your side: your first hand-in will tell.",
-  BATTLE_SHARE = "These quests pay %s. A quarter should come here, and it is what you read above: your first hand-in will tell.",
+  BATTLE_HOME = "All of it pays %s, and a quarter goes to the other cities of your side.",
+  BATTLE_SHARE = "These quests pay %s, and a quarter comes here: that is what you read above. For 2.5, the game writes 2 or 3.",
   BATTLE_ALONE = "These quests pay %s, and the game gives nothing of it to the other cities: you saw it yourself.",
   COLUMN_GAIN = "Points",
   COLUMN_UP_TO = "Up to %s",

@@ -393,7 +393,7 @@ describe("The hand-ins of a battle", function()
     assert.are.equal(home, E.Battle.Source(other))
     assert.is_nil(E.Battle.Source(People.Faction({ group = "NOBODY" })))
     assert.are.same({ { "Supplies", "OPEN", 25, 40 }, { "Tame", "OPEN", 10, 100 }, { "Scraps", "LOCKED", 10, 100 } }, lines(home))
-    assert.are.same({ { "Supplies", "OPEN", 6, 167 }, { "Tame", "OPEN", 2, 500 }, { "Scraps", "OPEN", 2, 500 } }, lines(other, { done = { 204 } }))
+    assert.are.same({ { "Supplies", "OPEN", 6.25, 160 }, { "Tame", "OPEN", 2.5, 400 }, { "Scraps", "OPEN", 2.5, 400 } }, lines(other, { done = { 204 } }))
   end)
 
   it("wait for their level, count the talent, and stop at the goal", function()

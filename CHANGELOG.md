@@ -2,7 +2,7 @@
 
 ## 0.7.0
 
-- Alterac Valley: what each side can hand in there again and again, from level 51, for Ironforge or Orgrimmar. Open it from the donations of a capital: what to bring, to whom, what it pays and how many times. The first hand-in tells whether the other capitals get their quarter.
+- Alterac Valley: what each side can hand in there again and again, from level 51, for Ironforge or Orgrimmar. Open it from the donations of a capital: what to bring, to whom, what it pays and how many times. The three other capitals of your side get a quarter of it.
 
 ## 0.6.2
 

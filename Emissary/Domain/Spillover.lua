@@ -28,8 +28,8 @@ function Spillover.Rate(faction, rules)
 end
 
 -- Points of a quest of `faction` for `target`, another faction of the group.
--- `standing` is ours with the target. What a city takes at home is not shared;
--- nothing says so of what it takes in a battle.
+-- `standing` is ours with the target. What a city takes at home is not shared,
+-- what it takes in a battle is (seen in the game).
 function Spillover.Gain(faction, quest, target, standing, c, rules)
   local gift = quest.donation and not quest.battle
   if quest.rep <= 0 or quest.noSpill or gift or target == faction.id then return 0 end

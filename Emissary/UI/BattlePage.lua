@@ -56,7 +56,7 @@ local function fillRow(row, line, source, c)
     end
   end
   row.who:SetText(who)
-  row.gain:SetText(L.PLUS:format(E.Names.Number(line.gain)))
+  row.gain:SetText(L.PLUS:format(E.Names.Exact(line.gain)))
   row.times:SetText(L.TIMES:format(E.Names.Number(line.times)))
 end
 

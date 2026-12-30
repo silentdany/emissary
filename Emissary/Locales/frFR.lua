@@ -7,6 +7,7 @@ Emissary.Locales.frFR = {
   BUTTON_RIGHT = "Clic droit : le petit panneau",
 
   THOUSANDS = " ",
+  DECIMAL = ",",
   GOLD = "%s po",
   SILVER = "%d pa",
   COPPER = "%d pc",
@@ -270,8 +271,8 @@ Emissary.Locales.frFR = {
 
   BATTLE_TITLE = "%s : autant de fois que voulu",
   BATTLE_HOW = "Dès le niveau %d, dans la bataille, autant de fois que voulu. Ce que vous y ramassez est perdu en sortant : remettez-le avant la fin.",
-  BATTLE_HOME = "Tout cela rapporte à %s (attendu). Un quart devrait aller aux autres villes de votre camp : votre première remise le dira.",
-  BATTLE_SHARE = "Ces quêtes rapportent à %s. Un quart devrait venir ici, et c'est lui que vous lisez plus haut : votre première remise le dira.",
+  BATTLE_HOME = "Tout cela rapporte à %s, et un quart va aux autres villes de votre camp.",
+  BATTLE_SHARE = "Ces quêtes rapportent à %s, et un quart vient ici : c'est lui que vous lisez plus haut. Pour 2,5, le jeu écrit 2 ou 3.",
   BATTLE_ALONE = "Ces quêtes rapportent à %s, et le jeu n'en donne rien aux autres villes : vous l'avez vu vous-même.",
   COLUMN_GAIN = "Points",
   COLUMN_UP_TO = "Jusqu'à %s",
